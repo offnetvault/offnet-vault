@@ -1,7 +1,7 @@
 """Build the shipped third-party notices from pinned local packages. Offline only.
 
-Every text is copied from a checksum-verified crate archive or the installed
-Rust toolchain. Nothing is written from memory. Known gaps are listed at the
+Every text is copied from a checksum-verified crate archive, the installed Rust
+toolchain or native/licenses, which records where each file came from. Nothing is written from memory. Known gaps are listed at the
 top of the output. This tool gathers texts and makes no legal decision.
 """
 import argparse
@@ -21,21 +21,24 @@ TARGET = PROJECT/'assets/THIRD-PARTY-NOTICES.txt'
 RULE = '='*78
 # Terms that sit in a source header and not in a separate notice file.
 INLINE = {'futures-channel': 'src/mpsc/queue.rs'}
-GAPS = {
-    'webview2-com': 'MIT per its package metadata. The package has no license file.',
-    'webview2-com-macros': 'MIT per its package metadata. The package has no license file.',
-    'webview2-com-sys': 'MIT per its package metadata. The package has no license file.',
-}
-# Compiled into or shipped with the reader. Their own texts are not on this PC.
+TEXTS = PROJECT/'native/licenses'
+# These crates carry no license file. The text comes from their repository.
+BARE = {name: 'webview2-rs.txt' for name in ('webview2-com', 'webview2-com-macros', 'webview2-com-sys')}
+# Compiled into or shipped with the reader and the window.
 NATIVE = [
-    ('libzim 9.8.2', 'GPL-2.0-or-later', 'App\\zim-9.dll. Full text in App\\COPYING.'),
-    ('Xapian 1.4.23', 'GPL-2.0-or-later', 'Search code inside zim-9.dll. Same license text as App\\COPYING.'),
-    ('Zstandard 1.5.7', 'BSD-3-Clause or GPL-2.0', 'Inside zim-9.dll. Copyright notice still to be added.'),
-    ('liblzma (XZ Utils)', '0BSD or public domain', 'Inside zim-9.dll. Exact version still to be confirmed.'),
-    ('zlib 1.3.1', 'Zlib', 'Inside zim-9.dll. License text still to be added.'),
-    ('ICU 74', 'Unicode-3.0 and others', 'Five icu*74.dll files. License file still to be added.'),
-    ('Microsoft WebView2 loader 1.0.3800.47', 'Microsoft WebView2 SDK license',
-     'Inside Offline Vault.exe. License file still to be added.'),
+    ('libzim 9.8.2', 'GPL-2.0-or-later', 'App\\zim-9.dll. Full text in App\\COPYING.', []),
+    ('Xapian 1.4.23', 'GPL-2.0-or-later', 'Search code inside zim-9.dll. Same license text as App\\COPYING.', []),
+    ('Zstandard 1.5.7', 'BSD-3-Clause', 'Inside zim-9.dll.', ['zstd-1.5.7.txt']),
+    ('liblzma 5.2.11 (XZ Utils)', 'Public domain', 'Inside zim-9.dll.', []),
+    ('zlib 1.3.1', 'Zlib', 'Inside zim-9.dll.', ['zlib-1.3.1.txt']),
+    ('ICU 74', 'Unicode-3.0 and others', 'Five icu*74.dll files.', ['icu-74.txt']),
+    ('Microsoft WebView2 loader 1.0.3800.47', 'BSD-3-Clause', 'Inside Offline Vault.exe.',
+     ['webview2-sdk-license.txt', 'webview2-sdk-notice.txt']),
+]
+# Release builds stop while anything is listed here.
+MISSING = [
+    'Xapian 1.4.23. A few of its files have extra copyright notices, still to be added.',
+    'liblzma 5.2.11. The statement from its authors is still to be added.',
 ]
 
 
@@ -76,8 +79,10 @@ def crate_rows(pool):
         notices.candidates(row, caches, inspect)
         if not found:
             bare.append(row['name'])
+            if row['name'] in BARE:
+                found.append(pool.add((TEXTS/BARE[row['name']]).read_text(encoding='utf8')))
         rows.append((row['name'], row['version'], row['license'], sorted(set(found))))
-    if set(bare) != set(GAPS):
+    if set(bare) != set(BARE):
         raise ValueError('Review packages without a license file: '+', '.join(sorted(bare)))
     return rows
 
@@ -106,13 +111,14 @@ def render():
     out = ['OFFLINE VAULT  /  THIRD-PARTY NOTICES', '',
            'Offline Vault includes the software below. Each project belongs to its authors',
            'and keeps its own license. The numbers point to the full texts at the end.',
-           'Some packages are build tools and may not be part of the finished program.', '',
-           'STILL MISSING FROM THIS LIST', '',
-           'This file is not complete yet. These texts were not available offline:', '']
-    out += ['- '+name+'. '+note for name, note in GAPS.items()]
-    out += ['- '+name+'. '+note for name, _, note in NATIVE if 'still to be' in note]
-    out += ['', RULE, 'READER AND WINDOWS COMPONENTS', RULE, '']
-    out += [f'{name}\n  License: {terms}\n  {note}' for name, terms, note in NATIVE]
+           'Some packages are build tools and may not be part of the finished program.', '']
+    if MISSING:
+        out += ['STILL MISSING FROM THIS LIST', '', 'This file is not complete yet.', '']
+        out += ['- '+note for note in MISSING]+['']
+    out += [RULE, 'READER AND WINDOWS COMPONENTS', RULE, '']
+    for name, terms, note, files in NATIVE:
+        refs = ', '.join('text '+str(pool.add((TEXTS/f).read_text(encoding='utf8'))) for f in files)
+        out.append(f'{name}\n  License: {terms}\n  {note}'+(f' See {refs}.' if refs else ''))
     out += ['', 'SQLite is included through the libsqlite3-sys package. Its authors have placed it',
             'in the public domain. See https://sqlite.org/copyright.html', '',
             RULE, f'RUST PACKAGES ({len(rows)})', RULE, '']
@@ -135,4 +141,4 @@ if __name__ == '__main__':
         TARGET.write_text(text, encoding='utf8', newline='\n')
     if TARGET.read_text(encoding='utf8') != text:
         raise SystemExit('Notices differ from the pinned packages. Review, then run with --write.')
-    print(packages, 'packages,', texts, 'distinct texts,', TARGET.stat().st_size, 'bytes. Known gaps are listed in the file.')
+    print(packages, 'packages,', texts, 'distinct texts,', TARGET.stat().st_size, 'bytes.', len(MISSING), 'known gaps.')

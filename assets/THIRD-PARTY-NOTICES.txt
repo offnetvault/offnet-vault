@@ -6,16 +6,10 @@ Some packages are build tools and may not be part of the finished program.
 
 STILL MISSING FROM THIS LIST
 
-This file is not complete yet. These texts were not available offline:
+This file is not complete yet.
 
-- webview2-com. MIT per its package metadata. The package has no license file.
-- webview2-com-macros. MIT per its package metadata. The package has no license file.
-- webview2-com-sys. MIT per its package metadata. The package has no license file.
-- Zstandard 1.5.7. Inside zim-9.dll. Copyright notice still to be added.
-- liblzma (XZ Utils). Inside zim-9.dll. Exact version still to be confirmed.
-- zlib 1.3.1. Inside zim-9.dll. License text still to be added.
-- ICU 74. Five icu*74.dll files. License file still to be added.
-- Microsoft WebView2 loader 1.0.3800.47. Inside Offline Vault.exe. License file still to be added.
+- Xapian 1.4.23. A few of its files have extra copyright notices, still to be added.
+- liblzma 5.2.11. The statement from its authors is still to be added.
 
 ==============================================================================
 READER AND WINDOWS COMPONENTS
@@ -28,20 +22,20 @@ Xapian 1.4.23
   License: GPL-2.0-or-later
   Search code inside zim-9.dll. Same license text as App\COPYING.
 Zstandard 1.5.7
-  License: BSD-3-Clause or GPL-2.0
-  Inside zim-9.dll. Copyright notice still to be added.
-liblzma (XZ Utils)
-  License: 0BSD or public domain
-  Inside zim-9.dll. Exact version still to be confirmed.
+  License: BSD-3-Clause
+  Inside zim-9.dll. See text 154.
+liblzma 5.2.11 (XZ Utils)
+  License: Public domain
+  Inside zim-9.dll.
 zlib 1.3.1
   License: Zlib
-  Inside zim-9.dll. License text still to be added.
+  Inside zim-9.dll. See text 155.
 ICU 74
   License: Unicode-3.0 and others
-  Five icu*74.dll files. License file still to be added.
+  Five icu*74.dll files. See text 156.
 Microsoft WebView2 loader 1.0.3800.47
-  License: Microsoft WebView2 SDK license
-  Inside Offline Vault.exe. License file still to be added.
+  License: BSD-3-Clause
+  Inside Offline Vault.exe. See text 157, text 158.
 
 SQLite is included through the libsqlite3-sys package. Its authors have placed it
 in the public domain. See https://sqlite.org/copyright.html
@@ -331,39 +325,39 @@ version_check 0.9.5
 want 0.3.2
   MIT · texts 112
 webview2-com 0.39.1
-  MIT · no license file in the package
+  MIT · texts 113
 webview2-com-macros 0.8.1
-  MIT · no license file in the package
+  MIT · texts 113
 webview2-com-sys 0.39.1
-  MIT · no license file in the package
+  MIT · texts 113
 winapi 0.3.9
-  MIT/Apache-2.0 · texts 32, 113
+  MIT/Apache-2.0 · texts 32, 114
 windows 0.62.2
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-collections 0.3.2
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-core 0.62.2
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-future 0.3.2
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-implement 0.60.2
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-interface 0.59.3
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-link 0.101.0
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-link 0.2.1
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-numerics 0.3.1
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-result 0.4.1
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-strings 0.5.1
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-sys 0.61.2
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 windows-threading 0.2.1
-  MIT OR Apache-2.0 · texts 114, 115
+  MIT OR Apache-2.0 · texts 115, 116
 writeable 0.6.4
   Unicode-3.0 · texts 57
 yoke 0.8.4
@@ -371,13 +365,13 @@ yoke 0.8.4
 yoke-derive 0.8.4
   Unicode-3.0 · texts 57
 zerocopy 0.8.66
-  BSD-2-Clause OR Apache-2.0 OR MIT · texts 116, 117, 118
+  BSD-2-Clause OR Apache-2.0 OR MIT · texts 117, 118, 119
 zerofrom 0.1.8
   Unicode-3.0 · texts 57
 zerofrom-derive 0.1.8
   Unicode-3.0 · texts 57
 zeroize 1.9.2
-  Apache-2.0 OR MIT · texts 8, 119
+  Apache-2.0 OR MIT · texts 8, 120
 zerotrie 0.2.5
   Unicode-3.0 · texts 57
 zerovec 0.11.9
@@ -454,7 +448,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 anstyle-1.0.14
 URL: https://crates.io/crates/anstyle/1.0.14
 Authors:
@@ -463,7 +457,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 anstyle-parse-1.0.0
 URL: https://crates.io/crates/anstyle-parse/1.0.0
 Authors:
@@ -472,7 +466,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 anstyle-query-1.1.5
 URL: https://crates.io/crates/anstyle-query/1.1.5
 Authors:
@@ -481,7 +475,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 anstyle-wincon-3.0.11
 URL: https://crates.io/crates/anstyle-wincon/3.0.11
 Authors:
@@ -490,7 +484,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 anyhow-1.0.102
 URL: https://crates.io/crates/anyhow/1.0.102
 Authors: David Tolnay <dtolnay@gmail.com>
@@ -508,7 +502,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
-[text 121]
+[text 122]
 📦 bitflags-2.11.0
 URL: https://crates.io/crates/bitflags/2.11.0
 Authors: The Rust Project Developers
@@ -526,7 +520,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
-[text 122]
+[text 123]
 📦 cc-1.2.59
 URL: https://crates.io/crates/cc/1.2.59
 Authors: Alex Crichton <alex@alexcrichton.com>
@@ -562,7 +556,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 clap_builder-4.6.0
 URL: https://crates.io/crates/clap_builder/4.6.0
 Authors:
@@ -571,7 +565,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 clap_derive-4.6.0
 URL: https://crates.io/crates/clap_derive/4.6.0
 Authors:
@@ -580,7 +574,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 clap_lex-1.1.0
 URL: https://crates.io/crates/clap_lex/1.1.0
 Authors:
@@ -589,7 +583,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 colorchoice-1.0.5
 URL: https://crates.io/crates/colorchoice/1.0.5
 Authors:
@@ -598,7 +592,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 crossbeam-deque-0.8.6
 URL: https://crates.io/crates/crossbeam-deque/0.8.6
 Authors:
@@ -632,21 +626,21 @@ Authors: Ted Driggs <ted.driggs@outlook.com>
 License: MIT
 Notices:
 LICENSE
-[text 123]
+[text 124]
 📦 darling_core-0.23.0
 URL: https://crates.io/crates/darling_core/0.23.0
 Authors: Ted Driggs <ted.driggs@outlook.com>
 License: MIT
 Notices:
 LICENSE
-[text 123]
+[text 124]
 📦 darling_macro-0.23.0
 URL: https://crates.io/crates/darling_macro/0.23.0
 Authors: Ted Driggs <ted.driggs@outlook.com>
 License: MIT
 Notices:
 LICENSE
-[text 123]
+[text 124]
 📦 dlmalloc-0.2.14
 URL: https://crates.io/crates/dlmalloc/0.2.14
 Authors: Alex Crichton <alex@alexcrichton.com>
@@ -673,7 +667,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 env_logger-0.10.2
 URL: https://crates.io/crates/env_logger/0.10.2
 Authors:
@@ -682,7 +676,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 env_logger-0.11.10
 URL: https://crates.io/crates/env_logger/0.11.10
 Authors:
@@ -691,7 +685,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 equivalent-1.0.2
 URL: https://crates.io/crates/equivalent/1.0.2
 Authors:
@@ -700,7 +694,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
-[text 124]
+[text 125]
 📦 errno-0.3.14
 URL: https://crates.io/crates/errno/0.3.14
 Authors: Chris Wong <lambda.fairy@gmail.com>, Dan Gohman <dev@sunfishcode.online>
@@ -709,7 +703,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
-[text 125]
+[text 126]
 📦 fastrand-2.4.1
 URL: https://crates.io/crates/fastrand/2.4.1
 Authors: Stjepan Glavina <stjepang@gmail.com>
@@ -862,7 +856,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 126]
+[text 127]
 📦 id-arena-2.3.0
 URL: https://crates.io/crates/id-arena/2.3.0
 Authors: Nick Fitzgerald <fitzgen@gmail.com>, Aleksey Kladov <aleksey.kladov@gmail.com>
@@ -878,7 +872,7 @@ Authors: Ted Driggs <ted.driggs@outlook.com>
 License: MIT/Apache-2.0
 Notices:
 LICENSE
-[text 127]
+[text 128]
 📦 indexmap-1.9.3
 URL: https://crates.io/crates/indexmap/1.9.3
 Authors:
@@ -887,7 +881,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
-[text 128]
+[text 129]
 📦 indexmap-2.13.1
 URL: https://crates.io/crates/indexmap/2.13.1
 Authors:
@@ -896,7 +890,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
-[text 128]
+[text 129]
 📦 is-terminal-0.4.17
 URL: https://crates.io/crates/is-terminal/0.4.17
 Authors: softprops <d.tangren@gmail.com>, Dan Gohman <dev@sunfishcode.online>
@@ -905,7 +899,7 @@ Notices:
 LICENSE-MIT
 [text 3]
 LICENSE-MIT-atty
-[text 129]
+[text 130]
 📦 is_terminal_polyfill-1.70.2
 URL: https://crates.io/crates/is_terminal_polyfill/1.70.2
 Authors:
@@ -914,7 +908,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 itertools-0.15.0
 URL: https://crates.io/crates/itertools/0.15.0
 Authors: bluss
@@ -975,11 +969,11 @@ Authors: Dan Gohman <dev@sunfishcode.online>
 License: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 Notices:
 COPYRIGHT
-[text 130]
+[text 131]
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 log-0.4.29
@@ -1006,9 +1000,9 @@ Authors: The Motor OS Project Developers
 License: MIT OR Apache-2.0
 Notices:
 LICENSE-APACHE
-[text 132]
-LICENSE-MIT
 [text 133]
+LICENSE-MIT
+[text 134]
 📦 once_cell-1.21.4
 URL: https://crates.io/crates/once_cell/1.21.4
 Authors: Aleksey Kladov <aleksey.kladov@gmail.com>
@@ -1026,7 +1020,7 @@ Notices:
 LICENSE-APACHE
 [text 32]
 LICENSE-MIT
-[text 120]
+[text 121]
 📦 ppv-lite86-0.2.21
 URL: https://crates.io/crates/ppv-lite86/0.2.21
 Authors: The CryptoCorrosion Contributors
@@ -1069,14 +1063,14 @@ Authors:
 License: MIT
 Notices:
 LICENSE-MIT.md
-[text 134]
+[text 135]
 📦 quick-xml-0.37.5
 URL: https://crates.io/crates/quick-xml/0.37.5
 Authors:
 License: MIT
 Notices:
 LICENSE-MIT.md
-[text 134]
+[text 135]
 📦 quickcheck-1.1.0
 URL: https://crates.io/crates/quickcheck/1.1.0
 Authors: Andrew Gallant <jamslam@gmail.com>
@@ -1101,21 +1095,21 @@ Authors:
 License: MIT OR Apache-2.0 OR LGPL-2.1-or-later
 Notices:
 AUTHORS
-[text 135]
+[text 136]
 📦 r-efi-6.0.0
 URL: https://crates.io/crates/r-efi/6.0.0
 Authors:
 License: MIT OR Apache-2.0 OR LGPL-2.1-or-later
 Notices:
 AUTHORS
-[text 136]
+[text 137]
 📦 r-efi-alloc-2.1.0
 URL: https://crates.io/crates/r-efi-alloc/2.1.0
 Authors:
 License: MIT OR Apache-2.0 OR LGPL-2.1-or-later
 Notices:
 AUTHORS
-[text 137]
+[text 138]
 📦 rand-0.10.1
 URL: https://crates.io/crates/rand/0.10.1
 Authors: The Rand Project Developers, The Rust Project Developers
@@ -1166,11 +1160,11 @@ Authors: The Rand Project Developers
 License: MIT OR Apache-2.0
 Notices:
 COPYRIGHT
-[text 138]
+[text 139]
 LICENSE-APACHE
 [text 77]
 LICENSE-MIT
-[text 139]
+[text 140]
 📦 rand_core-0.9.5
 URL: https://crates.io/crates/rand_core/0.9.5
 Authors: The Rand Project Developers, The Rust Project Developers
@@ -1262,11 +1256,11 @@ Authors: Dan Gohman <dev@sunfishcode.online>, Jakub Konka <kubkon@jakubkonka.com
 License: Apache-2.0 WITH LLVM-exception OR Apache-2.0 OR MIT
 Notices:
 COPYRIGHT
-[text 140]
+[text 141]
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 ryu-1.0.23
@@ -1284,7 +1278,7 @@ Authors: Andrew Gallant <jamslam@gmail.com>
 License: Unlicense/MIT
 Notices:
 LICENSE-MIT
-[text 141]
+[text 142]
 UNLICENSE
 [text 6]
 📦 semver-1.0.28
@@ -1390,7 +1384,7 @@ Authors: Danny Guo <danny@dannyguo.com>, maxbachmann <oss@maxbachmann.de>
 License: MIT
 Notices:
 LICENSE
-[text 142]
+[text 143]
 📦 syn-2.0.117
 URL: https://crates.io/crates/syn/2.0.117
 Authors: David Tolnay <dtolnay@gmail.com>
@@ -1406,7 +1400,7 @@ Authors: Jason White <rust@jasonwhite.io>, Baojun Wang <wangbj@gmail.com>
 License: BSD-2-Clause
 Notices:
 LICENSE
-[text 143]
+[text 144]
 📦 tempfile-3.27.0
 URL: https://crates.io/crates/tempfile/3.27.0
 Authors: Steven Allen <steven@stebalien.com>, The Rust Project Developers, Ashley Mannix <ashleymannix@live.com.au>, Jason White <me@jasonwhite.io>
@@ -1442,7 +1436,7 @@ Authors: erick.tryzelaar <erick.tryzelaar@gmail.com>, kwantam <kwantam@gmail.com
 License: MIT OR Apache-2.0
 Notices:
 COPYRIGHT
-[text 144]
+[text 145]
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
@@ -1464,7 +1458,7 @@ Notices:
 LICENSE-APACHE
 [text 7]
 LICENSE-MIT
-[text 145]
+[text 146]
 📦 vex-sdk-0.27.1
 URL: https://crates.io/crates/vex-sdk/0.27.1
 Authors: Tropical
@@ -1494,7 +1488,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 wasip3-0.4.0+wasi-0.3.0-rc-2026-01-06
@@ -1509,7 +1503,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 wasm-encoder-0.244.0
@@ -1538,7 +1532,7 @@ Authors: Andrew Gallant <jamslam@gmail.com>
 License: Unlicense OR MIT
 Notices:
 LICENSE-MIT
-[text 141]
+[text 142]
 UNLICENSE
 [text 6]
 📦 windows-link-0.2.1
@@ -1547,18 +1541,18 @@ Authors:
 License: MIT OR Apache-2.0
 Notices:
 license-apache-2.0
-[text 114]
-license-mit
 [text 115]
+license-mit
+[text 116]
 📦 windows-sys-0.61.2
 URL: https://crates.io/crates/windows-sys/0.61.2
 Authors:
 License: MIT OR Apache-2.0
 Notices:
 license-apache-2.0
-[text 114]
-license-mit
 [text 115]
+license-mit
+[text 116]
 📦 wit-bindgen-0.51.0
 URL: https://crates.io/crates/wit-bindgen/0.51.0
 Authors: Alex Crichton <alex@alexcrichton.com>
@@ -1567,7 +1561,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 wit-bindgen-0.62.0
@@ -1578,7 +1572,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 wit-bindgen-core-0.51.0
@@ -1589,7 +1583,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 wit-bindgen-rust-0.51.0
@@ -1600,7 +1594,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 wit-bindgen-rust-macro-0.51.0
@@ -1611,7 +1605,7 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-Apache-2.0_WITH_LLVM-exception
-[text 131]
+[text 132]
 LICENSE-MIT
 [text 3]
 📦 wit-component-0.244.0
@@ -1630,29 +1624,29 @@ Notices:
 LICENSE-APACHE
 [text 8]
 LICENSE-MIT
-[text 146]
+[text 147]
 📦 zerocopy-0.8.48
 URL: https://crates.io/crates/zerocopy/0.8.48
 Authors: Joshua Liebow-Feeser <joshlf@google.com>, Jack Wrenn <jswrenn@amazon.com>
 License: BSD-2-Clause OR Apache-2.0 OR MIT
 Notices:
 LICENSE-APACHE
-[text 116]
-LICENSE-BSD
 [text 117]
-LICENSE-MIT
+LICENSE-BSD
 [text 118]
+LICENSE-MIT
+[text 119]
 📦 zerocopy-derive-0.8.48
 URL: https://crates.io/crates/zerocopy-derive/0.8.48
 Authors: Joshua Liebow-Feeser <joshlf@google.com>, Jack Wrenn <jswrenn@amazon.com>
 License: BSD-2-Clause OR Apache-2.0 OR MIT
 Notices:
 LICENSE-APACHE
-[text 116]
-LICENSE-BSD
 [text 117]
-LICENSE-MIT
+LICENSE-BSD
 [text 118]
+LICENSE-MIT
+[text 119]
 📦 zmij-1.0.21
 URL: https://crates.io/crates/zmij/1.0.21
 Authors: David Tolnay <dtolnay@gmail.com>
@@ -1660,16 +1654,16 @@ License: MIT
 Notices:
 LICENSE-MIT
 [text 3]
-MIT [text 147]
+MIT [text 148]
 Apache-2.0 [text 8]
-Unicode-3.0 [text 148]
-BSD-2-Clause [text 149]
-ISC [text 150]
-LLVM-exception [text 151]
-NCSA [text 152]
+Unicode-3.0 [text 149]
+BSD-2-Clause [text 150]
+ISC [text 151]
+LLVM-exception [text 152]
+NCSA [text 153]
 
 ==============================================================================
-FULL TEXTS (152)
+FULL TEXTS (158)
 ==============================================================================
 
 -------- text 1 -------------------------------------------------------------
@@ -7491,7 +7485,9 @@ THE SOFTWARE.
 
 -------- text 113 -----------------------------------------------------------
 
-Copyright (c) 2015-2018 The winapi-rs Developers
+MIT License
+
+Copyright (c) 2021 Bill Avery
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -7512,6 +7508,28 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 -------- text 114 -----------------------------------------------------------
+
+Copyright (c) 2015-2018 The winapi-rs Developers
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-------- text 115 -----------------------------------------------------------
 
                                  Apache License
                            Version 2.0, January 2004
@@ -7715,7 +7733,7 @@ SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
--------- text 115 -----------------------------------------------------------
+-------- text 116 -----------------------------------------------------------
 
     MIT License
 
@@ -7739,7 +7757,7 @@ SOFTWARE.
     OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
     SOFTWARE
 
--------- text 116 -----------------------------------------------------------
+-------- text 117 -----------------------------------------------------------
 
                                  Apache License
                            Version 2.0, January 2004
@@ -7943,7 +7961,7 @@ SOFTWARE.
    See the License for the specific language governing permissions and
    limitations under the License.
 
--------- text 117 -----------------------------------------------------------
+-------- text 118 -----------------------------------------------------------
 
 Copyright 2019 The Fuchsia Authors.
 
@@ -7970,7 +7988,7 @@ THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
--------- text 118 -----------------------------------------------------------
+-------- text 119 -----------------------------------------------------------
 
 Copyright 2023 The Fuchsia Authors
 
@@ -7998,7 +8016,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
--------- text 119 -----------------------------------------------------------
+-------- text 120 -----------------------------------------------------------
 
 Copyright (c) 2018-2026 The RustCrypto Project Developers
 
@@ -8026,7 +8044,7 @@ OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR
 IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
 DEALINGS IN THE SOFTWARE.
 
--------- text 120 -----------------------------------------------------------
+-------- text 121 -----------------------------------------------------------
 
 Copyright (c) Individual contributors
 
@@ -8050,7 +8068,7 @@ SOFTWARE.
 
 
 
--------- text 121 -----------------------------------------------------------
+-------- text 122 -----------------------------------------------------------
 
 Copyright (c) 2018 Josh Stone
 
@@ -8080,7 +8098,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 122 -----------------------------------------------------------
+-------- text 123 -----------------------------------------------------------
 
 The MIT License (MIT)
 
@@ -8106,7 +8124,7 @@ THE SOFTWARE.
 
 
 
--------- text 123 -----------------------------------------------------------
+-------- text 124 -----------------------------------------------------------
 
 MIT License
 
@@ -8132,7 +8150,7 @@ SOFTWARE.
 
 
 
--------- text 124 -----------------------------------------------------------
+-------- text 125 -----------------------------------------------------------
 
 Copyright (c) 2016--2023
 
@@ -8162,7 +8180,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 125 -----------------------------------------------------------
+-------- text 126 -----------------------------------------------------------
 
 Copyright (c) 2014 Chris Wong
 
@@ -8192,7 +8210,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 126 -----------------------------------------------------------
+-------- text 127 -----------------------------------------------------------
 
 Copyright (c) 2016 The humantime Developers
 
@@ -8223,7 +8241,7 @@ SOFTWARE.
 
 
 
--------- text 127 -----------------------------------------------------------
+-------- text 128 -----------------------------------------------------------
 
 MIT License
 
@@ -8247,7 +8265,7 @@ SOFTWARE.
 
 
 
--------- text 128 -----------------------------------------------------------
+-------- text 129 -----------------------------------------------------------
 
 Copyright (c) 2016--2017
 
@@ -8277,7 +8295,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 129 -----------------------------------------------------------
+-------- text 130 -----------------------------------------------------------
 
 Portions of this project are derived from atty, which bears the following
 copyright notice and permission notice:
@@ -8305,7 +8323,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 130 -----------------------------------------------------------
+-------- text 131 -----------------------------------------------------------
 
 Short version for non-lawyers:
 
@@ -8339,7 +8357,7 @@ at your option.
 
 
 
--------- text 131 -----------------------------------------------------------
+-------- text 132 -----------------------------------------------------------
 
                                  Apache License
                            Version 2.0, January 2004
@@ -8563,7 +8581,7 @@ Software.
 
 
 
--------- text 132 -----------------------------------------------------------
+-------- text 133 -----------------------------------------------------------
 
                               Apache License
                         Version 2.0, January 2004
@@ -8769,7 +8787,7 @@ limitations under the License.
 
 
 
--------- text 133 -----------------------------------------------------------
+-------- text 134 -----------------------------------------------------------
 
 Copyright (c) 2023 The Motor OS Project Developers
 
@@ -8799,7 +8817,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 134 -----------------------------------------------------------
+-------- text 135 -----------------------------------------------------------
 
 The MIT License (MIT)
 
@@ -8827,7 +8845,7 @@ THE SOFTWARE.
 
 
 
--------- text 135 -----------------------------------------------------------
+-------- text 136 -----------------------------------------------------------
 
 LICENSE:
         This project is triple-licensed under the MIT License, the Apache
@@ -8906,7 +8924,7 @@ AUTHORS: (ordered alphabetically)
 
 
 
--------- text 136 -----------------------------------------------------------
+-------- text 137 -----------------------------------------------------------
 
 LICENSE:
         This project is triple-licensed under the MIT License, the Apache
@@ -8986,7 +9004,7 @@ AUTHORS: (ordered alphabetically)
 
 
 
--------- text 137 -----------------------------------------------------------
+-------- text 138 -----------------------------------------------------------
 
 LICENSE:
         This project is triple-licensed under the MIT License, the Apache
@@ -9053,7 +9071,7 @@ AUTHORS: (ordered alphabetically)
 
 
 
--------- text 138 -----------------------------------------------------------
+-------- text 139 -----------------------------------------------------------
 
 Copyrights in the Rand project are retained by their contributors. No
 copyright assignment is required to contribute to the Rand project.
@@ -9067,7 +9085,7 @@ licensed under the Apache License, Version 2.0 <LICENSE-APACHE> or
 
 
 
--------- text 139 -----------------------------------------------------------
+-------- text 140 -----------------------------------------------------------
 
 Copyright (c) 2018-2026 The Rand Project Developers
 
@@ -9097,7 +9115,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 140 -----------------------------------------------------------
+-------- text 141 -----------------------------------------------------------
 
 Short version for non-lawyers:
 
@@ -9131,7 +9149,7 @@ at your option.
 
 
 
--------- text 141 -----------------------------------------------------------
+-------- text 142 -----------------------------------------------------------
 
 The MIT License (MIT)
 
@@ -9157,7 +9175,7 @@ THE SOFTWARE.
 
 
 
--------- text 142 -----------------------------------------------------------
+-------- text 143 -----------------------------------------------------------
 
 The MIT License (MIT)
 
@@ -9185,7 +9203,7 @@ SOFTWARE.
 
 
 
--------- text 143 -----------------------------------------------------------
+-------- text 144 -----------------------------------------------------------
 
 The below Copyright and License apply uniformly to all files in this
 repository, unless a different copyright/license is mentioned
@@ -9224,7 +9242,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 
--------- text 144 -----------------------------------------------------------
+-------- text 145 -----------------------------------------------------------
 
 Licensed under the Apache License, Version 2.0
 <LICENSE-APACHE or
@@ -9236,7 +9254,7 @@ according to those terms.
 
 
 
--------- text 145 -----------------------------------------------------------
+-------- text 146 -----------------------------------------------------------
 
 Copyright (c) 2016 Joe Wilm
 
@@ -9266,7 +9284,7 @@ DEALINGS IN THE SOFTWARE.
 
 
 
--------- text 146 -----------------------------------------------------------
+-------- text 147 -----------------------------------------------------------
 
 The MIT License (MIT)
 
@@ -9292,7 +9310,7 @@ SOFTWARE.
 
 
 
--------- text 147 -----------------------------------------------------------
+-------- text 148 -----------------------------------------------------------
 
 MIT License
 
@@ -9304,7 +9322,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
--------- text 148 -----------------------------------------------------------
+-------- text 149 -----------------------------------------------------------
 
 UNICODE LICENSE V3
 
@@ -9346,7 +9364,7 @@ not be used in advertising or otherwise to promote the sale, use or other
 dealings in these Data Files or Software without prior written
 authorization of the copyright holder.
 
--------- text 149 -----------------------------------------------------------
+-------- text 150 -----------------------------------------------------------
 
 Copyright (c) <year> <owner>
 
@@ -9358,7 +9376,7 @@ Redistribution and use in source and binary forms, with or without modification,
 
 THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
--------- text 150 -----------------------------------------------------------
+-------- text 151 -----------------------------------------------------------
 
 ISC License
 
@@ -9368,7 +9386,7 @@ Permission to use, copy, modify, and/or distribute this software for any purpose
 
 THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
--------- text 151 -----------------------------------------------------------
+-------- text 152 -----------------------------------------------------------
 
 ---- LLVM Exceptions to the Apache 2.0 License ----
 
@@ -9386,7 +9404,7 @@ THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES WITH RE
    the License, but only in their entirety and only with respect to the Combined
    Software.
 
--------- text 152 -----------------------------------------------------------
+-------- text 153 -----------------------------------------------------------
 
 Copyright (c) <YEAR> <OWNER ORGANIZATION NAME>.  All rights reserved.
 
@@ -9416,3 +9434,694 @@ CONTRIBUTORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS WITH THE
 SOFTWARE.
+
+-------- text 154 -----------------------------------------------------------
+
+BSD License
+
+For Zstandard software
+
+Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without modification,
+are permitted provided that the following conditions are met:
+
+ * Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+
+ * Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+ * Neither the name Facebook, nor Meta, nor the names of its contributors may
+   be used to endorse or promote products derived from this software without
+   specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-------- text 155 -----------------------------------------------------------
+
+Copyright notice:
+
+ (C) 1995-2022 Jean-loup Gailly and Mark Adler
+
+  This software is provided 'as-is', without any express or implied
+  warranty.  In no event will the authors be held liable for any damages
+  arising from the use of this software.
+
+  Permission is granted to anyone to use this software for any purpose,
+  including commercial applications, and to alter it and redistribute it
+  freely, subject to the following restrictions:
+
+  1. The origin of this software must not be misrepresented; you must not
+     claim that you wrote the original software. If you use this software
+     in a product, an acknowledgment in the product documentation would be
+     appreciated but is not required.
+  2. Altered source versions must be plainly marked as such, and must not be
+     misrepresented as being the original software.
+  3. This notice may not be removed or altered from any source distribution.
+
+  Jean-loup Gailly        Mark Adler
+  jloup@gzip.org          madler@alumni.caltech.edu
+
+-------- text 156 -----------------------------------------------------------
+
+UNICODE LICENSE V3
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright © 2016-2023 Unicode, Inc.
+
+NOTICE TO USER: Carefully read the following legal agreement. BY
+DOWNLOADING, INSTALLING, COPYING OR OTHERWISE USING DATA FILES, AND/OR
+SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGREE TO BE BOUND BY, ALL OF THE
+TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, DO NOT
+DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.
+
+Permission is hereby granted, free of charge, to any person obtaining a
+copy of data files and any associated documentation (the "Data Files") or
+software and any associated documentation (the "Software") to deal in the
+Data Files or Software without restriction, including without limitation
+the rights to use, copy, modify, merge, publish, distribute, and/or sell
+copies of the Data Files or Software, and to permit persons to whom the
+Data Files or Software are furnished to do so, provided that either (a)
+this copyright and permission notice appear with all copies of the Data
+Files or Software, or (b) this copyright and permission notice appear in
+associated Documentation.
+
+THE DATA FILES AND SOFTWARE ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY
+KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT OF
+THIRD PARTY RIGHTS.
+
+IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE
+BE LIABLE FOR ANY CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES,
+OR ANY DAMAGES WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS,
+WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION,
+ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DATA
+FILES OR SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder shall
+not be used in advertising or otherwise to promote the sale, use or other
+dealings in these Data Files or Software without prior written
+authorization of the copyright holder.
+
+----------------------------------------------------------------------
+
+Third-Party Software Licenses
+
+This section contains third-party software notices and/or additional
+terms for licensed third-party software components included within ICU
+libraries.
+
+----------------------------------------------------------------------
+
+ICU License - ICU 1.8.1 to ICU 57.1
+
+COPYRIGHT AND PERMISSION NOTICE
+
+Copyright (c) 1995-2016 International Business Machines Corporation and others
+All rights reserved.
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, and/or sell copies of the Software, and to permit persons
+to whom the Software is furnished to do so, provided that the above
+copyright notice(s) and this permission notice appear in all copies of
+the Software and that both the above copyright notice(s) and this
+permission notice appear in supporting documentation.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF THIRD PARTY RIGHTS. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR
+HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR ANY CLAIM, OR ANY
+SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER
+RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF
+CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF OR IN
+CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+Except as contained in this notice, the name of a copyright holder
+shall not be used in advertising or otherwise to promote the sale, use
+or other dealings in this Software without prior written authorization
+of the copyright holder.
+
+All trademarks and registered trademarks mentioned herein are the
+property of their respective owners.
+
+----------------------------------------------------------------------
+
+Chinese/Japanese Word Break Dictionary Data (cjdict.txt)
+
+ #     The Google Chrome software developed by Google is licensed under
+ # the BSD license. Other software included in this distribution is
+ # provided under other licenses, as set forth below.
+ #
+ #  The BSD License
+ #  http://opensource.org/licenses/bsd-license.php
+ #  Copyright (C) 2006-2008, Google Inc.
+ #
+ #  All rights reserved.
+ #
+ #  Redistribution and use in source and binary forms, with or without
+ # modification, are permitted provided that the following conditions are met:
+ #
+ #  Redistributions of source code must retain the above copyright notice,
+ # this list of conditions and the following disclaimer.
+ #  Redistributions in binary form must reproduce the above
+ # copyright notice, this list of conditions and the following
+ # disclaimer in the documentation and/or other materials provided with
+ # the distribution.
+ #  Neither the name of  Google Inc. nor the names of its
+ # contributors may be used to endorse or promote products derived from
+ # this software without specific prior written permission.
+ #
+ #
+ #  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+ # CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ # INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ # MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ # DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ # LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ # CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ # SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR
+ # BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+ # LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+ # NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+ # SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+ #
+ #
+ #  The word list in cjdict.txt are generated by combining three word lists
+ # listed below with further processing for compound word breaking. The
+ # frequency is generated with an iterative training against Google web
+ # corpora.
+ #
+ #  * Libtabe (Chinese)
+ #    - https://sourceforge.net/project/?group_id=1519
+ #    - Its license terms and conditions are shown below.
+ #
+ #  * IPADIC (Japanese)
+ #    - http://chasen.aist-nara.ac.jp/chasen/distribution.html
+ #    - Its license terms and conditions are shown below.
+ #
+ #  ---------COPYING.libtabe ---- BEGIN--------------------
+ #
+ #  /*
+ #   * Copyright (c) 1999 TaBE Project.
+ #   * Copyright (c) 1999 Pai-Hsiang Hsiao.
+ #   * All rights reserved.
+ #   *
+ #   * Redistribution and use in source and binary forms, with or without
+ #   * modification, are permitted provided that the following conditions
+ #   * are met:
+ #   *
+ #   * . Redistributions of source code must retain the above copyright
+ #   *   notice, this list of conditions and the following disclaimer.
+ #   * . Redistributions in binary form must reproduce the above copyright
+ #   *   notice, this list of conditions and the following disclaimer in
+ #   *   the documentation and/or other materials provided with the
+ #   *   distribution.
+ #   * . Neither the name of the TaBE Project nor the names of its
+ #   *   contributors may be used to endorse or promote products derived
+ #   *   from this software without specific prior written permission.
+ #   *
+ #   * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ #   * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ #   * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ #   * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ #   * REGENTS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ #   * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ #   * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ #   * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ #   * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ #   * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ #   * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ #   * OF THE POSSIBILITY OF SUCH DAMAGE.
+ #   */
+ #
+ #  /*
+ #   * Copyright (c) 1999 Computer Systems and Communication Lab,
+ #   *                    Institute of Information Science, Academia
+ #       *                    Sinica. All rights reserved.
+ #   *
+ #   * Redistribution and use in source and binary forms, with or without
+ #   * modification, are permitted provided that the following conditions
+ #   * are met:
+ #   *
+ #   * . Redistributions of source code must retain the above copyright
+ #   *   notice, this list of conditions and the following disclaimer.
+ #   * . Redistributions in binary form must reproduce the above copyright
+ #   *   notice, this list of conditions and the following disclaimer in
+ #   *   the documentation and/or other materials provided with the
+ #   *   distribution.
+ #   * . Neither the name of the Computer Systems and Communication Lab
+ #   *   nor the names of its contributors may be used to endorse or
+ #   *   promote products derived from this software without specific
+ #   *   prior written permission.
+ #   *
+ #   * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ #   * "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ #   * LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ #   * FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ #   * REGENTS OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT,
+ #   * INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ #   * (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ #   * SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ #   * HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ #   * STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ #   * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ #   * OF THE POSSIBILITY OF SUCH DAMAGE.
+ #   */
+ #
+ #  Copyright 1996 Chih-Hao Tsai @ Beckman Institute,
+ #      University of Illinois
+ #  c-tsai4@uiuc.edu  http://casper.beckman.uiuc.edu/~c-tsai4
+ #
+ #  ---------------COPYING.libtabe-----END--------------------------------
+ #
+ #
+ #  ---------------COPYING.ipadic-----BEGIN-------------------------------
+ #
+ #  Copyright 2000, 2001, 2002, 2003 Nara Institute of Science
+ #  and Technology.  All Rights Reserved.
+ #
+ #  Use, reproduction, and distribution of this software is permitted.
+ #  Any copy of this software, whether in its original form or modified,
+ #  must include both the above copyright notice and the following
+ #  paragraphs.
+ #
+ #  Nara Institute of Science and Technology (NAIST),
+ #  the copyright holders, disclaims all warranties with regard to this
+ #  software, including all implied warranties of merchantability and
+ #  fitness, in no event shall NAIST be liable for
+ #  any special, indirect or consequential damages or any damages
+ #  whatsoever resulting from loss of use, data or profits, whether in an
+ #  action of contract, negligence or other tortuous action, arising out
+ #  of or in connection with the use or performance of this software.
+ #
+ #  A large portion of the dictionary entries
+ #  originate from ICOT Free Software.  The following conditions for ICOT
+ #  Free Software applies to the current dictionary as well.
+ #
+ #  Each User may also freely distribute the Program, whether in its
+ #  original form or modified, to any third party or parties, PROVIDED
+ #  that the provisions of Section 3 ("NO WARRANTY") will ALWAYS appear
+ #  on, or be attached to, the Program, which is distributed substantially
+ #  in the same form as set out herein and that such intended
+ #  distribution, if actually made, will neither violate or otherwise
+ #  contravene any of the laws and regulations of the countries having
+ #  jurisdiction over the User or the intended distribution itself.
+ #
+ #  NO WARRANTY
+ #
+ #  The program was produced on an experimental basis in the course of the
+ #  research and development conducted during the project and is provided
+ #  to users as so produced on an experimental basis.  Accordingly, the
+ #  program is provided without any warranty whatsoever, whether express,
+ #  implied, statutory or otherwise.  The term "warranty" used herein
+ #  includes, but is not limited to, any warranty of the quality,
+ #  performance, merchantability and fitness for a particular purpose of
+ #  the program and the nonexistence of any infringement or violation of
+ #  any right of any third party.
+ #
+ #  Each user of the program will agree and understand, and be deemed to
+ #  have agreed and understood, that there is no warranty whatsoever for
+ #  the program and, accordingly, the entire risk arising from or
+ #  otherwise connected with the program is assumed by the user.
+ #
+ #  Therefore, neither ICOT, the copyright holder, or any other
+ #  organization that participated in or was otherwise related to the
+ #  development of the program and their respective officials, directors,
+ #  officers and other employees shall be held liable for any and all
+ #  damages, including, without limitation, general, special, incidental
+ #  and consequential damages, arising out of or otherwise in connection
+ #  with the use or inability to use the program or any product, material
+ #  or result produced or otherwise obtained by using the program,
+ #  regardless of whether they have been advised of, or otherwise had
+ #  knowledge of, the possibility of such damages at any time during the
+ #  project or thereafter.  Each user will be deemed to have agreed to the
+ #  foregoing by his or her commencement of use of the program.  The term
+ #  "use" as used herein includes, but is not limited to, the use,
+ #  modification, copying and distribution of the program and the
+ #  production of secondary products from the program.
+ #
+ #  In the case where the program, whether in its original form or
+ #  modified, was distributed or delivered to or received by a user from
+ #  any person, organization or entity other than ICOT, unless it makes or
+ #  grants independently of ICOT any specific warranty to the user in
+ #  writing, such person, organization or entity, will also be exempted
+ #  from and not be held liable to the user for any such damages as noted
+ #  above as far as the program is concerned.
+ #
+ #  ---------------COPYING.ipadic-----END----------------------------------
+
+----------------------------------------------------------------------
+
+Lao Word Break Dictionary Data (laodict.txt)
+
+ # Copyright (C) 2016 and later: Unicode, Inc. and others.
+ # License & terms of use: http://www.unicode.org/copyright.html
+ # Copyright (c) 2015 International Business Machines Corporation
+ # and others. All Rights Reserved.
+ #
+ # Project: https://github.com/rober42539/lao-dictionary
+ # Dictionary: https://github.com/rober42539/lao-dictionary/laodict.txt
+ # License: https://github.com/rober42539/lao-dictionary/LICENSE.txt
+ #          (copied below)
+ #
+ #	This file is derived from the above dictionary version of Nov 22, 2020
+ #  ----------------------------------------------------------------------
+ #  Copyright (C) 2013 Brian Eugene Wilson, Robert Martin Campbell.
+ #  All rights reserved.
+ #
+ #  Redistribution and use in source and binary forms, with or without
+ #  modification, are permitted provided that the following conditions are met:
+ #
+ #  Redistributions of source code must retain the above copyright notice, this
+ #  list of conditions and the following disclaimer. Redistributions in binary
+ #  form must reproduce the above copyright notice, this list of conditions and
+ #  the following disclaimer in the documentation and/or other materials
+ #  provided with the distribution.
+ #
+ # THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+ # "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+ # LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS
+ # FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE
+ # COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT,
+ # INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+ # (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR
+ # SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ # HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT,
+ # STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ # ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED
+ # OF THE POSSIBILITY OF SUCH DAMAGE.
+ #  --------------------------------------------------------------------------
+
+----------------------------------------------------------------------
+
+Burmese Word Break Dictionary Data (burmesedict.txt)
+
+ #  Copyright (c) 2014 International Business Machines Corporation
+ #  and others. All Rights Reserved.
+ #
+ #  This list is part of a project hosted at:
+ #    github.com/kanyawtech/myanmar-karen-word-lists
+ #
+ #  --------------------------------------------------------------------------
+ #  Copyright (c) 2013, LeRoy Benjamin Sharon
+ #  All rights reserved.
+ #
+ #  Redistribution and use in source and binary forms, with or without
+ #  modification, are permitted provided that the following conditions
+ #  are met: Redistributions of source code must retain the above
+ #  copyright notice, this list of conditions and the following
+ #  disclaimer.  Redistributions in binary form must reproduce the
+ #  above copyright notice, this list of conditions and the following
+ #  disclaimer in the documentation and/or other materials provided
+ #  with the distribution.
+ #
+ #    Neither the name Myanmar Karen Word Lists, nor the names of its
+ #    contributors may be used to endorse or promote products derived
+ #    from this software without specific prior written permission.
+ #
+ #  THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+ #  CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES,
+ #  INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES OF
+ #  MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+ #  DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS
+ #  BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+ #  EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED
+ #  TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+ #  DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON
+ #  ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR
+ #  TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF
+ #  THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ #  SUCH DAMAGE.
+ #  --------------------------------------------------------------------------
+
+----------------------------------------------------------------------
+
+Time Zone Database
+
+  ICU uses the public domain data and code derived from Time Zone
+Database for its time zone support. The ownership of the TZ database
+is explained in BCP 175: Procedure for Maintaining the Time Zone
+Database section 7.
+
+ # 7.  Database Ownership
+ #
+ #    The TZ database itself is not an IETF Contribution or an IETF
+ #    document.  Rather it is a pre-existing and regularly updated work
+ #    that is in the public domain, and is intended to remain in the
+ #    public domain.  Therefore, BCPs 78 [RFC5378] and 79 [RFC3979] do
+ #    not apply to the TZ Database or contributions that individuals make
+ #    to it.  Should any claims be made and substantiated against the TZ
+ #    Database, the organization that is providing the IANA
+ #    Considerations defined in this RFC, under the memorandum of
+ #    understanding with the IETF, currently ICANN, may act in accordance
+ #    with all competent court orders.  No ownership claims will be made
+ #    by ICANN or the IETF Trust on the database or the code.  Any person
+ #    making a contribution to the database or code waives all rights to
+ #    future claims in that contribution or in the TZ Database.
+
+----------------------------------------------------------------------
+
+Google double-conversion
+
+Copyright 2006-2011, the V8 project authors. All rights reserved.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+    * Redistributions of source code must retain the above copyright
+      notice, this list of conditions and the following disclaimer.
+    * Redistributions in binary form must reproduce the above
+      copyright notice, this list of conditions and the following
+      disclaimer in the documentation and/or other materials provided
+      with the distribution.
+    * Neither the name of Google Inc. nor the names of its
+      contributors may be used to endorse or promote products derived
+      from this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+----------------------------------------------------------------------
+
+File: aclocal.m4 (only for ICU4C)
+Section: pkg.m4 - Macros to locate and utilise pkg-config.
+
+
+Copyright © 2004 Scott James Remnant <scott@netsplit.com>.
+Copyright © 2012-2015 Dan Nicholson <dbn.lists@gmail.com>
+
+This program is free software; you can redistribute it and/or modify
+it under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 2 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, write to the Free Software
+Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA
+02111-1307, USA.
+
+As a special exception to the GNU General Public License, if you
+distribute this file as part of a program that contains a
+configuration script generated by Autoconf, you may include it under
+the same distribution terms that you use for the rest of that
+program.
+
+
+(The condition for the exception is fulfilled because
+ICU4C includes a configuration script generated by Autoconf,
+namely the `configure` script.)
+
+----------------------------------------------------------------------
+
+File: config.guess (only for ICU4C)
+
+
+This file is free software; you can redistribute it and/or modify it
+under the terms of the GNU General Public License as published by
+the Free Software Foundation; either version 3 of the License, or
+(at your option) any later version.
+
+This program is distributed in the hope that it will be useful, but
+WITHOUT ANY WARRANTY; without even the implied warranty of
+MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+General Public License for more details.
+
+You should have received a copy of the GNU General Public License
+along with this program; if not, see <https://www.gnu.org/licenses/>.
+
+As a special exception to the GNU General Public License, if you
+distribute this file as part of a program that contains a
+configuration script generated by Autoconf, you may include it under
+the same distribution terms that you use for the rest of that
+program.  This Exception is an additional permission under section 7
+of the GNU General Public License, version 3 ("GPLv3").
+
+
+(The condition for the exception is fulfilled because
+ICU4C includes a configuration script generated by Autoconf,
+namely the `configure` script.)
+
+----------------------------------------------------------------------
+
+File: install-sh (only for ICU4C)
+
+
+Copyright 1991 by the Massachusetts Institute of Technology
+
+Permission to use, copy, modify, distribute, and sell this software and its
+documentation for any purpose is hereby granted without fee, provided that
+the above copyright notice appear in all copies and that both that
+copyright notice and this permission notice appear in supporting
+documentation, and that the name of M.I.T. not be used in advertising or
+publicity pertaining to distribution of the software without specific,
+written prior permission.  M.I.T. makes no representations about the
+suitability of this software for any purpose.  It is provided "as is"
+without express or implied warranty.
+
+-------- text 157 -----------------------------------------------------------
+
+Copyright (C) Microsoft Corporation. All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are
+met:
+
+   * Redistributions of source code must retain the above copyright
+notice, this list of conditions and the following disclaimer.
+   * Redistributions in binary form must reproduce the above
+copyright notice, this list of conditions and the following disclaimer
+in the documentation and/or other materials provided with the
+distribution.
+   * The name of Microsoft Corporation, or the names of its contributors
+may not be used to endorse or promote products derived from this
+software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+"AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+-------- text 158 -----------------------------------------------------------
+
+NOTICES AND INFORMATION
+Do Not Translate or Localize
+
+This software incorporates material from third parties. Microsoft makes certain
+open source code available at https://3rdpartysource.microsoft.com, or you may
+send a check or money order for US $5.00, including the product name, the open
+source component name, and version number, to:
+
+Source Code Compliance Team
+Microsoft Corporation
+One Microsoft Way
+Redmond, WA 98052
+USA
+
+Notwithstanding any other terms, you may reverse engineer this software to the
+extent required to debug changes to any libraries licensed under the GNU Lesser
+General Public License.
+
+----------------------------------------------------------------
+
+Antlr3.Runtime 3.5.2-rc1 - BSD 3-Clause
+
+[The "BSD license"]
+Copyright (c) 2011 The ANTLR Project
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---------------------------------------------------------
+
+---------------------------------------------------------
+
+StringTemplate4 4.0.9-rc1 - BSD 3-Clause
+
+[The "BSD license"]
+Copyright (c) 2011 The ANTLR Project
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions
+are met:
+
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ 3. Neither the name of the copyright holder nor the names of its
+    contributors may be used to endorse or promote products derived from
+    this software without specific prior written permission.
+
+THIS SOFTWARE IS PROVIDED BY THE AUTHOR ``AS IS'' AND ANY EXPRESS OR
+IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
+OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED.
+IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR ANY DIRECT, INDIRECT,
+INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT
+NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+---------------------------------------------------------

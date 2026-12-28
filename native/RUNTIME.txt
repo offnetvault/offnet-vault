@@ -7,4 +7,4 @@ https://files.pythonhosted.org/packages/62/80/de104dc819d7bb3aa33c896e8bbac624ad
 SHA-256 dca423764a70bfe9420f0f5f4697ed6d9f2615f63b7bd37a75c0e616522d988e
 https://github.com/openzim/libzim/tree/9.8.2
 https://github.com/openzim/python-libzim
-See THIRD-PARTY-NOTICES.txt for the other bundled software and any notices still to be added.
+See THIRD-PARTY-NOTICES.txt for the other bundled software.
