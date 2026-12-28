@@ -26,20 +26,19 @@ TEXTS = PROJECT/'native/licenses'
 BARE = {name: 'webview2-rs.txt' for name in ('webview2-com', 'webview2-com-macros', 'webview2-com-sys')}
 # Compiled into or shipped with the reader and the window.
 NATIVE = [
-    ('libzim 9.8.2', 'GPL-2.0-or-later', 'App\\zim-9.dll. Full text in App\\COPYING.', []),
-    ('Xapian 1.4.23', 'GPL-2.0-or-later', 'Search code inside zim-9.dll. Same license text as App\\COPYING.', []),
-    ('Zstandard 1.5.7', 'BSD-3-Clause', 'Inside zim-9.dll.', ['zstd-1.5.7.txt']),
-    ('liblzma 5.2.11 (XZ Utils)', 'Public domain', 'Inside zim-9.dll.', []),
+    ('libzim 9.8.2', 'GPL-2.0-or-later', 'App\\zim-9.dll. Full text in App\\COPYING. A few files have extra notices.',
+     ['reader-files.txt']),
+    ('Xapian 1.4.23', 'GPL-2.0-or-later', 'Search code inside zim-9.dll. Same license text as App\\COPYING.',
+     ['reader-files.txt']),
+    ('Zstandard 1.5.7', 'BSD-3-Clause', 'Inside zim-9.dll.', ['zstd-1.5.7.txt', 'reader-files.txt']),
+    ('liblzma 5.2.11 (XZ Utils)', 'Public domain', 'Inside zim-9.dll.', ['xz-5.2.11.txt']),
     ('zlib 1.3.1', 'Zlib', 'Inside zim-9.dll.', ['zlib-1.3.1.txt']),
     ('ICU 74', 'Unicode-3.0 and others', 'Five icu*74.dll files.', ['icu-74.txt']),
     ('Microsoft WebView2 loader 1.0.3800.47', 'BSD-3-Clause', 'Inside Offline Vault.exe.',
      ['webview2-sdk-license.txt', 'webview2-sdk-notice.txt']),
 ]
 # Release builds stop while anything is listed here.
-MISSING = [
-    'Xapian 1.4.23. A few of its files have extra copyright notices, still to be added.',
-    'liblzma 5.2.11. The statement from its authors is still to be added.',
-]
+MISSING = []
 
 
 def body(text):

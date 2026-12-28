@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.21','Free software you can share','Offline Vault now uses the GNU GPL, version 3 or any later version. Everyone may use, share and change it. The app folder lists the software inside it, and the source code is available next to the download.'],
  ['0.46.20','Security information in plain words','Download & Store, catalog details, Downloads and the final approval screen explain what was checked, what was not and what is only advice. Red means a rule stops the download. Amber is advice and the choice stays yours.'],
  ['0.46.19','Find your downloads','Follow selections from AI Hub and Download & Store into Downloads. See the destination, saved bytes and next step. Check Needs attention for connection and source errors.'],
  ['0.46.18','Your saved library','My library, Dashboard and Security & health separate saved titles from optional catalog files. See incomplete downloads and missing previously verified files separately. Full catalog keeps the complete inventory available.'],

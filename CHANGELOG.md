@@ -1,8 +1,12 @@
 # What changed
 
-## Next version
+## 0.46.21
+
+The first version made for sharing.
 
 - Offline Vault is now free software under the GNU GPL, version 3 or any later version.
+- License notices for everything inside the app are complete, as far as we know. If you find a gap, please report it.
+- The source code of the book reader is available next to the download.
 
 ## 0.46.20
 

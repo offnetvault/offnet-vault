@@ -12,7 +12,13 @@ The book reader uses six ready-made files that are not stored in this repository
 
 ## Keep the reader source with each release
 
-The book reader is GPL software, so every release also carries its matching source code. Keep one ZIP named `local\reader-source.zip` with the source archives for libzim 9.8.2 and Xapian 1.4.23, the build scripts used for that libzim release and the license files of its other parts. `release.ps1` copies it next to the download and stops if it is missing. It only changes when the reader files change.
+The book reader is GPL software, so every release also carries its source code. [reader_source.py](../maintenance/reader_source.py) lists the exact files, addresses and checksums. Save them under `local\downloads`, then pack them:
+
+```powershell
+python maintenance/reader_source.py
+```
+
+This makes `local\reader-source.zip`. `release.ps1` copies it next to the download and stops if it is missing. You only need to repeat this when the reader files change.
 
 ## Build and test
 
