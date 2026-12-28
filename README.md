@@ -41,6 +41,12 @@ The [quick start](docs/QUICK-START.md) covers this on one page, including how to
 - Some AI models need a separate app and a strong PC to run. You can still save them.
 - Windows only for now.
 
+## License
+
+Offline Vault is free software under the [GNU General Public License](LICENSE), version 3 or any later version. Anyone may use, share and change it. If you share a changed version, share its source code too. It comes with no warranty.
+
+Using the app does not require you to accept or sign anything. The software it includes keeps its own licenses, listed in the [third-party notices](assets/THIRD-PARTY-NOTICES.txt). Models, books and tools you download have their own licenses as well.
+
 ## Help and more
 
 [Report a problem](../../issues/new/choose) · [What changed](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Build it yourself](docs/BUILDING.md)

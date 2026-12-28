@@ -1,5 +1,9 @@
 # What changed
 
+## Next version
+
+- Offline Vault is now free software under the GNU GPL, version 3 or any later version.
+
 ## 0.46.20
 
 - Clear security information before you choose a file, in Downloads and on the final approval screen.

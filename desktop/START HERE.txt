@@ -51,5 +51,8 @@ GOOD TO KNOW
   and shows a temporary password. Never type your Windows password there.
 - To choose a different library, hold Shift while opening the app.
 
-The full guide is App\QUICKSTART.txt. License texts are in App\COPYING and
-App\THIRD-PARTY-NOTICES.txt.
+Offline Vault is free software under the GNU GPL, version 3 or any later
+version. It comes with no warranty. The full text is in LICENSE.txt.
+Included software is listed in App\COPYING and App\THIRD-PARTY-NOTICES.txt.
+
+The full guide is App\QUICKSTART.txt.
