@@ -1,0 +1,92 @@
+[
+  [
+    "Qwen",
+    "Violet orbit",
+    "q38 q9b q4b coder embed q8b tiny qwen4 q38-8bit next qwen4-8bit src9 src4 src27 src35 srccode srcembed",
+    "291a6a 7953de d6aaff f5eaff"
+  ],
+  [
+    "gpt-oss",
+    "Solar grid",
+    "oss20 oss120",
+    "541c35 d85530 ffad49 fff0a9"
+  ],
+  [
+    "Gemma",
+    "Glacial prism",
+    "gem26 translate gem12 gem31 gem26-8bit srcgem",
+    "073959 038597 5ff4db c5ffff"
+  ],
+  [
+    "Llama",
+    "Andean sunrise",
+    "llama3b",
+    "432e62 cc5b72 fda36e fff3ce"
+  ],
+  [
+    "GLM",
+    "Signal tower",
+    "ocr glm47",
+    "122657 225cd3 72d6ff c2fcff"
+  ],
+  [
+    "Whisper",
+    "Sound waves",
+    "turbo base-en whisper-v3",
+    "0a3945 078278 52d9af d4ffc8"
+  ],
+  [
+    "Mistral",
+    "Desert wind",
+    "mistral119",
+    "732f33 e77a38 fdc257 fff4cb"
+  ],
+  [
+    "Devstral",
+    "Code canyon",
+    "devstral",
+    "34245d 72478b f37880 fff6de"
+  ],
+  [
+    "BGE",
+    "Constellation",
+    "bge",
+    "0f274d 1466a4 52b5df e3fdff"
+  ],
+  [
+    "Piper",
+    "Paper flight",
+    "piper",
+    "174453 00858f 6ddacf f9ffd4"
+  ],
+  [
+    "Kokoro",
+    "Lotus lake",
+    "kokoro",
+    "5b1b50 bb3d81 f990b1 ffeddc"
+  ],
+  [
+    "SDXL",
+    "Artist’s aperture",
+    "sdxl",
+    "3e1f56 8342c6 ff889d ffe7bb"
+  ],
+  [
+    "Z-Image",
+    "Lightning",
+    "zimage",
+    "183b48 3b8357 a8e35d fffec7"
+  ],
+  [
+    "FLUX",
+    "Twin currents",
+    "flux",
+    "282764 5d4fd7 66ceff e9fbff"
+  ],
+  [
+    "Wan",
+    "Cinema strip",
+    "wan",
+    "491a43 9f3562 ee896a fff1cb"
+  ]
+]

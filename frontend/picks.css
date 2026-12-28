@@ -1,0 +1,101 @@
+/* Vault picks sit beside the existing Store selection and review. */
+.pickLinks,.pickTop,.pickTop label,.pickButtons,.pickFit{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pickLinks{margin-left:auto}
+button.pickLink,.storeTabs [data-id="picks"][aria-pressed=false]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+button.pickLink:hover,.storeTabs [data-id="picks"][aria-pressed=false]:hover{background:color-mix(in srgb,var(--accent) 15%,var(--panel))}
+.pickHead{border-block:1px solid var(--line);padding:14px 4px 16px;margin-bottom:3px;min-width:0}
+.pickTop{justify-content:space-between}
+.pickTop label{color:var(--accent);min-width:0;flex-wrap:nowrap}
+.pickTop select{font-size:18px;background:transparent;color:var(--text);padding:0 5px 0 0;font-weight:650;letter-spacing:-.025em;min-width:0;max-width:100%;border:0}
+.pickTop option{color:var(--text);background:var(--panel);font-size:15px}
+.pickHead p{color:var(--text);font-size:14px;margin:5px 0 2px}
+.pickHead small{line-height:1.4}
+.pickRow{padding:14px;gap:16px}
+.pickRow .storeItem .cover{width:clamp(104px,12cqw,169px);aspect-ratio:1.24}
+.pickRow .storeWords b{display:block;font-size:17px}
+.pickRow .storeWords small{line-height:1.4}
+.pickLabel{display:block;text-transform:uppercase;letter-spacing:.09em;font-size:10.5px;color:var(--accent);font-weight:680;margin:0 0 5px}
+.pickButtons{flex-direction:column;align-items:stretch;flex:none;gap:5px}
+.pickButtons button{min-width:96px}
+.pickButtons .pickOptions{color:var(--sub);font-size:12px;background:transparent;flex-direction:row-reverse;gap:2px;padding:0 4px;min-height:29px;border-color:transparent}
+.pickOptions svg{width:15px;height:15px}
+.pickOptions:hover{color:var(--accent);background:var(--soft)}
+.chosen .pickButtons button:first-child{color:var(--accent)}
+.pickFit{font-size:12px;gap:4px 10px;margin-top:7px}
+.pickDetails h3{margin:6px 0}
+.pickDetails p{color:var(--text);font-size:14px;line-height:1.5;margin:8px 0 12px}
+.pickDetails summary{cursor:pointer;font-size:14px;color:var(--accent)}
+.pickDetails details small{display:block;margin:6px 0}
+@container(max-width:900px){
+ .pickRow{padding:12px;gap:10px}
+ .pickRow .storeItem .cover{width:76px;aspect-ratio:.85}
+ .pickButtons button{padding-inline:8px;min-width:80px}
+ .pickButtons button:first-child svg{display:none}
+}
+@container(max-width:520px){
+ .pickLinks{margin:0}
+ .pickRow{grid-template-columns:100%;gap:12px}
+ .pickButtons{flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:8px}
+ .pickButtons button:first-child{min-width:108px}
+ .pickButtons button:first-child svg{display:inline}
+ .pickButtons .pickOptions{padding-inline:6px;min-height:35px}
+ .pickRow .storeItem{align-items:flex-start;gap:12px}
+ .pickRow .storeItem .cover{width:clamp(58px,18cqw,85px);aspect-ratio:.83}
+ .pickRow .storeWords b{font-size:16px}
+ .pickTop select{font-size:16px}
+ .pickTop label{gap:4px}
+ .pickTop label>svg{display:none}
+ .pickTop{gap:6px}
+ .pickTop button svg{display:none}
+ .pickTop button.soft{font-size:12px}
+ .pickHead{padding:9px 0}
+ .storeTabs{gap:5px}
+ .storeTabs button{font-size:12px;padding-inline:9px}
+ .pickTop button{min-height:36px;padding-inline:9px}
+ .pickHead p{margin-top:10px}
+}
+/* The chooser uses the same selection and source review as the catalog. */
+.guideFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,32%);gap:12px;margin:2px 0 6px}
+.guideFilters label{min-width:0;font-size:13px;color:var(--sub);font-weight:550}
+.guideFilters select{display:block;width:100%;min-width:0;background:var(--panel);color:var(--text);padding:6px 8px;margin-top:6px}
+.guideFilters select:hover{border-color:var(--accent)}
+.guideCard{padding:clamp(16px,2.1cqw,26px);background:linear-gradient(120deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--panel) 62%);border-radius:18px;border:1px solid var(--line)}
+.guideCard.chosen{border-color:var(--accent)}
+.guideLabel,.guideSpace,.guideFacts,.guideActions{display:flex;align-items:center;gap:9px}
+.guideLabel{justify-content:space-between;margin-bottom:14px;min-height:34px}
+.guideLabel .pickLabel{margin:0}
+.guideLabel button{background:transparent;border-color:transparent;flex-direction:row-reverse;padding:0 3px;color:var(--sub);gap:4px}
+.guideLabel button:hover{color:var(--accent)}
+.guideLabel svg,.guideFacts svg{width:15px}
+.guideCard .storeItem{width:100%;border-radius:10px;gap:clamp(12px,1.6cqw,22px);padding:0}
+.guideCard .cover{width:clamp(100px,15cqw,202px);aspect-ratio:1.18}
+.guideCard .storeWords b{font-size:clamp(18px,1.8cqw,24px);line-height:1.25}
+.guideCard .storeWords small{font-size:14px;line-height:1.5;margin:6px 0 10px}
+.guideFacts{font-size:13px;color:var(--accent);gap:2px}
+.guideSpace{margin:18px 0 14px;padding-top:15px;border-top:1px solid var(--line);font-size:14px}
+.guideSpace svg{color:var(--green)}
+.guideActions{flex-wrap:wrap}
+.guideCard p{font-size:13px;color:var(--sub);margin-top:10px}
+.guideEmpty{padding:24px 14px;overflow-wrap:anywhere}
+.guideEmpty button{max-width:100%}
+@container(max-width:890px){
+ .guideFilters{grid-template-columns:100%;gap:8px}
+ .guideFilters label{display:flex;align-items:center;justify-content:space-between;gap:10px}
+ .guideFilters select{width:58%;margin:0;font-size:13px}
+}
+@container(max-width:780px){
+ .guideCard .storeItem{align-items:flex-start}
+ .guideCard .cover{width:68px;aspect-ratio:.84}
+ .guideCard .storeWords small{font-size:13px}
+}
+@container(max-width:430px){
+ .guideFilters label{display:block}
+ .guideFilters select{width:100%;margin-top:4px}
+ .guideActions button{width:100%}
+ .guideCard{padding:14px}
+ .guideCard .cover{width:52px}
+ .guideCard .storeWords b{font-size:16px}
+ .guideFacts{font-size:12px}
+ .guideLabel button{font-size:12px}
+ .guideSpace{font-size:13px}
+}

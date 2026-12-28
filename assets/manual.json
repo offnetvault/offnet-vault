@@ -1,0 +1,308 @@
+[
+  {
+    "name": "Project NOMAD",
+    "group": "Computer setup",
+    "folder": "Projects",
+    "source": "https://github.com/Crosstalk-Solutions/project-nomad",
+    "related": [],
+    "example": 32,
+    "check": "Keep a Linux setup record, service versions, configuration templates and a test of offline startup. Defer the second PC."
+  },
+  {
+    "name": "Platform support",
+    "group": "Computer setup",
+    "folder": "Manuals",
+    "source": "https://www.amd.com/en/support/download/drivers.html",
+    "related": [],
+    "example": 0.1,
+    "check": "Record CPU architecture, memory, OS version and supported compute backends. Include the relevant compatibility notes."
+  },
+  {
+    "name": "Piper",
+    "group": "Creative tools",
+    "folder": "Python-Wheels",
+    "source": "https://github.com/OHF-Voice/piper1-gpl",
+    "related": [
+      "piper"
+    ],
+    "example": 2,
+    "check": "Keep the speech engine, dependency wheels and voice license. Test a short sentence with the matching configuration."
+  },
+  {
+    "name": "AnythingLLM Desktop",
+    "group": "Creative tools",
+    "folder": "Installers",
+    "source": "https://github.com/Mintplex-Labs/anything-llm",
+    "related": [],
+    "example": 3,
+    "check": "Review the full installer, local model settings and an offline chat test. Omit personal database files."
+  },
+  {
+    "name": "Kiwix Desktop",
+    "group": "Reference & maps",
+    "folder": "Installers",
+    "source": "https://github.com/kiwix/kiwix-desktop",
+    "related": [
+      "kiwix"
+    ],
+    "example": 1,
+    "check": "Keep the desktop reader and its notices if needed. Test opening a ZIM and searching offline. The catalog includes a different reader."
+  },
+  {
+    "name": "SumatraPDF",
+    "group": "Reference & maps",
+    "folder": "Installers",
+    "source": "https://github.com/sumatrapdfreader/sumatrapdf",
+    "related": [],
+    "example": 0.2,
+    "check": "Record the portable build, publisher, license and a test PDF or e-book."
+  },
+  {
+    "name": "Zeal",
+    "group": "Developer tools",
+    "folder": "Manuals",
+    "source": "https://github.com/zealdocs/zeal/releases",
+    "related": [
+      "zeal"
+    ],
+    "example": 5,
+    "check": "List specific docset versions, licenses, hashes and an offline query for each. Check for the existing app first."
+  },
+  {
+    "name": "Git for Windows",
+    "group": "Developer tools",
+    "folder": "Projects",
+    "source": "https://github.com/git-for-windows/git/releases",
+    "related": [
+      "git"
+    ],
+    "example": 5,
+    "check": "Check the existing portable Git. Preserve project history, submodules and license files. Test restoring a clean checkout."
+  },
+  {
+    "name": "NAPS2",
+    "group": "Reference & maps",
+    "folder": "Installers",
+    "source": "https://github.com/cyanfish/naps2/releases",
+    "related": [
+      "naps"
+    ],
+    "example": 1,
+    "check": "Review scanner compatibility and separate OCR language packs. Test a sample scan."
+  },
+  {
+    "name": "Tesseract OCR",
+    "group": "Reference & maps",
+    "folder": "Installers",
+    "source": "https://github.com/tesseract-ocr/tesseract",
+    "related": [],
+    "example": 1,
+    "check": "Record the build distributor and matching language pack versions and licenses. Test a scanned page."
+  },
+  {
+    "name": "Kokoro ONNX",
+    "group": "Creative tools",
+    "folder": "Python-Wheels",
+    "source": "https://github.com/thewh1teagle/kokoro-onnx",
+    "related": [
+      "kokoro"
+    ],
+    "example": 3,
+    "check": "Keep engine and runtime wheels, model and voice license records and a known speech sample."
+  },
+  {
+    "name": "Organic Maps",
+    "group": "Reference & maps",
+    "folder": "Maps",
+    "source": "https://github.com/organicmaps/organicmaps",
+    "related": [],
+    "example": 8,
+    "check": "Record region names, map dates and licenses. Check phone storage separately and test in airplane mode."
+  },
+  {
+    "name": "ComfyUI",
+    "group": "Creative tools",
+    "folder": "Workflows",
+    "source": "https://github.com/Comfy-Org/ComfyUI",
+    "related": [
+      "sdxl",
+      "zimage",
+      "flux",
+      "wan",
+      "sd-win"
+    ],
+    "example": 20,
+    "check": "List the runtime, node versions, adapters, model licenses and workflow JSON. Review code separately before running it."
+  },
+  {
+    "name": "uv",
+    "group": "Developer tools",
+    "folder": "Python-Wheels",
+    "source": "https://github.com/astral-sh/uv/releases",
+    "related": [
+      "uv"
+    ],
+    "example": 3,
+    "check": "Confirm the saved runtime, interpreter versions, lockfiles and wheels needed to rebuild each environment."
+  },
+  {
+    "name": "Kiwix Tools",
+    "group": "Reference & maps",
+    "folder": "Installers",
+    "source": "https://github.com/kiwix/kiwix-tools",
+    "related": [
+      "kiwix"
+    ],
+    "example": 1,
+    "check": "Review required command-line binaries, platform, bundled libraries, licenses and the result of a local reader test."
+  },
+  {
+    "name": "Repair information",
+    "group": "Reference & maps",
+    "folder": "Manuals",
+    "source": "https://www.ifixit.com/Guide",
+    "related": [
+      "repair-0"
+    ],
+    "example": 3,
+    "check": "List exact device models, manual editions, source and use terms. Confirm diagrams are present in local copies."
+  },
+  {
+    "name": "Other offline libraries",
+    "group": "Reference & maps",
+    "folder": "Manuals",
+    "source": "https://library.kiwix.org/",
+    "related": [
+      "wiki",
+      "dictionary",
+      "stack"
+    ],
+    "example": 25,
+    "check": "Choose exact additional ZIM editions and check size, language, license and digest. Compare with existing titles."
+  },
+  {
+    "name": "Personal records and projects",
+    "group": "Personal backup",
+    "folder": "Projects",
+    "source": "",
+    "related": [],
+    "example": 50,
+    "check": "Estimate locally without listing private filenames. Record recovery instructions and test a separate protected backup."
+  },
+  {
+    "name": "Windows installation media",
+    "group": "Computer setup",
+    "folder": "OS-Media",
+    "source": "https://www.microsoft.com/software-download/windows11",
+    "related": [
+      "rufus"
+    ],
+    "example": 10,
+    "check": "Record edition, architecture, language, ISO hash, license terms and a boot test plan on spare media."
+  },
+  {
+    "name": "Radeon and motherboard drivers",
+    "group": "Computer setup",
+    "folder": "Drivers",
+    "source": "https://www.amd.com/en/support/download/drivers.html",
+    "related": [],
+    "example": 6,
+    "check": "Match hardware IDs and OS build to complete graphics, chipset, network and storage driver packages. Record signers and versions."
+  },
+  {
+    "name": "Visual C++ runtimes",
+    "group": "Computer setup",
+    "folder": "Installers",
+    "source": "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist",
+    "related": [],
+    "example": 0.2,
+    "check": "Check x86 and x64 requirements, runtime versions, publisher signatures and redistribution terms."
+  },
+  {
+    "name": "Python and packages",
+    "group": "Developer tools",
+    "folder": "Python-Wheels",
+    "source": "https://www.python.org/downloads/windows/",
+    "related": [
+      "python"
+    ],
+    "example": 8,
+    "check": "Check the catalog interpreter. Record exact wheels, architecture, hashes and license metadata. Test installation without network access."
+  },
+  {
+    "name": "FFmpeg",
+    "group": "Creative tools",
+    "folder": "Installers",
+    "source": "https://ffmpeg.org/download.html",
+    "related": [],
+    "example": 1,
+    "check": "Record the build source, codecs, libraries and license notices. Keep a short test clip."
+  },
+  {
+    "name": "LibreOffice",
+    "group": "Reference & maps",
+    "folder": "Installers",
+    "source": "https://www.libreoffice.org/download/",
+    "related": [],
+    "example": 3,
+    "check": "Review a full offline installer, local help, dictionaries and licenses. Confirm a sample document opens correctly."
+  },
+  {
+    "name": "OpenStax textbooks",
+    "group": "Reference & maps",
+    "folder": "Manuals",
+    "source": "https://openstax.org/subjects",
+    "related": [],
+    "example": 6,
+    "check": "List each textbook edition, source, license and PDF size. Check illustrations and accessibility."
+  },
+  {
+    "name": "Python manuals",
+    "group": "Developer tools",
+    "folder": "Manuals",
+    "source": "https://docs.python.org/3/download.html",
+    "related": [
+      "devdocs-6"
+    ],
+    "example": 0.5,
+    "check": "Match docs to each Python version. Check the existing reader copy and include the applicable notices."
+  },
+  {
+    "name": "Visual Studio Code",
+    "group": "Developer tools",
+    "folder": "Installers",
+    "source": "https://code.visualstudio.com/download",
+    "related": [],
+    "example": 3,
+    "check": "List the editor version, compiler, SDKs, reviewed extensions and individual licenses. Exclude tokens from settings."
+  },
+  {
+    "name": "Node.js",
+    "group": "Developer tools",
+    "folder": "Installers",
+    "source": "https://nodejs.org/en/download",
+    "related": [],
+    "example": 4,
+    "check": "Record runtime and package versions, hashes, licenses, lockfiles and offline dependencies. Review install scripts before use."
+  },
+  {
+    "name": "Local maps and paper copies",
+    "group": "Reference & maps",
+    "folder": "Maps",
+    "source": "",
+    "related": [
+      "travel"
+    ],
+    "example": 2,
+    "check": "Record map source, revision, offline terms and routes to print. Include local emergency contact information with a review date."
+  },
+  {
+    "name": "Reference samples",
+    "group": "Creative tools",
+    "folder": "Test-Files",
+    "source": "",
+    "related": [],
+    "example": 1,
+    "check": "Use non-sensitive test prompts, PDFs, images and recordings. Record expected output and required licenses."
+  }
+]

@@ -1,0 +1,4 @@
+* text=auto eol=lf
+assets/* -text
+assets/guide.txt whitespace=cr-at-eol
+*.bin binary

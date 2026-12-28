@@ -1,0 +1,1197 @@
+OFFLINE VAULT  /  0.46.20   •   WINDOWS DESKTOP
+
+Getting started
+
+Open Offline Vault.exe. On a new installation, choose Create a Vault and
+review an empty folder on a local drive. Setup copies the built-in index.
+Only files you choose to download will take up collection space. On disk
+starts empty. Browse catalog lists available items. AI models can be saved
+even when the computer would struggle to run them.
+
+My library opens on saved titles. Choose All items + catalog in the filter
+to include optional downloads. Dashboard compares saved titles with verified
+files. A title can include more than one file. Security & health counts a
+previously verified file as missing if it can no longer be found. Check the
+drive before restoring anything. Expand Full catalog for all 325 entries.
+
+Open a Vault expects the folder containing Kit. A new installation has
+its own local settings. Keep the original App\State and Vault together
+when upgrading. Export portable settings and backup file lists separately.
+Restore a backup starts with an empty destination on another drive. Review
+the backup drive, saved list and selected files before approving a copy.
+
+Choosing your first item
+
+Try Help me choose on an empty library or in Download & Store. Pick a task
+and a maximum size for the whole title. Suggestions use the offline catalog.
+Space estimates count what you already have and leave room on the drive.
+Open a title to see its source and files. You can store a model without
+running it. Add to selection only changes the list for this session.
+Choose See selection and Review files to check every selected title.
+You can stop there. A download needs network access and your approval.
+
+Folder setup on Windows
+
+Keep the Vault folder path within the 180 limit shown as you type.
+A long pasted path stays visible so you can shorten it before review.
+Vault checks that it can save local settings before creating the library.
+If that check fails, make sure the program folder is writable and has
+space. Review the folder again. If an earlier attempt already saved the
+catalog, choose Open a Vault and select the folder containing Kit.
+Keep the catalog and any unfinished downloads in place.
+
+To return to setup, hold Shift while opening the desktop app after closing
+all work. The --setup option also opens these choices. Opening manually
+starts offline. Review the drive and queue before enabling network access.
+
+Tour the app
+
+On the first idle launch, choose Start tour or Skip tour. Use Next and
+Back or the right and left arrow keys. Press Esc to leave at any step.
+Library guide > Replay tour works even after you skip. The regular app
+remembers your choice for this profile. The tour starts no transfers.
+
+Privacy and local data
+
+To forget the last location, close Vault, hold Shift and open the Windows
+desktop app. Choose Forget last Vault location and check the folder before
+confirming. This works with the drive disconnected. It stops automatic
+opening through setup. An original installation still opens its usual
+library. Files, settings, history, downloads and verification stay intact.
+Other records can still contain paths. Choose Open a Vault on the same
+folder to use its profile again. Setup saves the location again.
+
+In My library > Recent, pause history, remove one item or confirm Clear
+history to clear recent items and reading positions. To change your start
+page, open Download & Store > Start here, check the box and choose a page.
+
+Open Library guide > Privacy & local data. Even with automatic opening
+off, setup stores the folder location. Keep App\State, App\PreviewState
+and any exported settings, reports and file lists private. These can
+reveal your interests and local paths. Use a private Windows account.
+Desktop and preview use separate WebView2 InPrivate sessions. Vault saves
+favorites, article bookmarks and preferences in its own settings database.
+Private browsing does not erase Vault history, saved files or old browser
+data. WebView2 can leave runtime files under local app data. The browser
+edition follows your usual browser settings. Vault does not encrypt the
+library or its settings. The desktop checks a fresh window key before
+sharing private data. This does not protect files from programs that can
+already read them.
+
+The desktop and browser editions need the Microsoft Visual C++ x64
+runtime. If Vault reports a missing or unreadable runtime file, keep
+the message for the PC administrator. Do not replace individual DLLs.
+
+For a new standalone installation, Setup checks disk space and looks
+for WebView2 locally. Allow extra space for settings and downloads.
+If the desktop cannot open, run Open Vault.cmd in the installed folder.
+
+For a standalone copy installed by this version of Windows Setup, close
+Vault and reopen that Setup file to review removal or restore. Keep the
+Setup backup folder intact. Portable and original copies stay separate.
+
+Browser access
+
+The normal desktop app needs no password. For the browser edition, keep
+the Vault command window visible. Check that the browser address matches
+the exact local address shown there. Enter vault as the username and the
+temporary Browser password shown in that window. Never use a Windows
+password. Do not save, share or redirect the password. If you cancel the
+prompt, reload the page. The password changes on each server start.
+People using this browser profile may share access while Vault runs.
+Closing a tab leaves the server running.
+Choose Stop server, review the warning and confirm. All tabs using that
+server will disconnect. Wait for its command window to close before
+unplugging the drive. Close any remaining Vault tabs.
+
+Saving before close
+
+The desktop checks for pending bookmarks and preferences when you close
+the window or choose Stop library server. If saving fails or takes more
+than five seconds, choose No to stay in Vault. Wait for slow saves or
+check the settings drive and try the change again. Choosing Yes may lose
+unsaved changes. Pause active work or stop a model before closing.
+This check cannot protect edits during a crash or power loss.
+
+If the desktop display stops
+
+Vault tries once to restore a failed display using the same service.
+Check Downloads before repeating an action. Unsaved changes may be lost.
+If the desktop closes, reopen it and check any paused or interrupted work.
+The preview has its own settings. Older browser and runtime files may
+remain on this PC. The browser edition uses your browser's own recovery.
+
+Feedback and support
+
+Open the heart at the top or use Library guide > Feedback & issues.
+Choose feedback, a bug, a feature request or a security concern. Type a
+short description without private details. Select words and choose Hide
+selected text to remove them. The preview also hides some sensitive lines.
+Check the whole text yourself. The filter can miss things. Including the
+app version is optional. Edit to make changes, or confirm the preview to
+save an unencrypted text file on this PC. Discarding clears the draft
+but keeps any files you already saved. Keep security concerns private.
+Each attempt needs your approval. If saving cannot start, the reviewed
+text stays on screen. Check the box again to retry or copy the text to
+a local file. Look for the saved file before closing the draft.
+This build sends nothing and has no contact or donation link.
+
+App updates
+
+Use App updates to see the installed version and recent changes. Choose
+Check installed files to compare the service and six reader libraries.
+This check does not inspect your saved library or verify the publisher.
+Choose Check signatures for a separate offline Windows check of the
+launcher and service. No expected publisher is configured. This private
+build is unsigned. There is no online revocation check or malware scan.
+
+To compare a local package, hold Ctrl and select both the original ZIP
+and its .zip.sha256 file. Choose Check files. Check the source separately.
+A matching checksum cannot prove who made the ZIP. This build is
+unsigned. It has no public release feed or trusted signing key. No update
+is downloaded or installed. Model and repository checks are separate
+under Project updates.
+
+Vault picks
+
+Choose Vault picks in My library, AI Hub or Download & Store. Starter
+picks shows one idea per topic. Use the menu to see All picks or open
+a topic to compare options. Search across the list by name or purpose.
+Choose a title for its source, format, required files and license label.
+A missing license label means you need to check the original terms.
+
+Add only the titles you want. No separate runtime or alternative version
+is selected for you. Estimate on this PC compares GGUF weights with local
+memory. The estimate is optional and has no effect on storage eligibility.
+This dated list works offline and is independent of online popularity.
+
+Download & Store
+
+Start with one title or open Collections. Add a group and remove unwanted
+items before review. The list uses the local catalog and includes catalog-
+only personal collections. It counts shared items once. Use AI Hub or
+GitHub for publisher listings and Downloads for previously added files.
+
+Select a title for details. Can I store it? compares remaining bytes with
+drive space and leaves 5 GB free. Can I run it? offers a local memory
+estimate for GGUF models. The estimate does not affect storage eligibility.
+
+Review files shows the proposed sources and locations. Expand a filename
+for its exact URL, path and checksum. In Offline mode this is read-only.
+To download from the catalog, use Network settings and choose Restricted.
+Review again. Approve download starts the selected files. No model or
+installer runs. An approval can expire or become invalid after a change.
+
+Pause in the progress bar. Review unfinished items to resume. For errors
+or items set aside, open Downloads. On disk lists saved catalog items.
+Open folder reveals the files. A checksum verifies the expected bytes.
+A completed backup record is historical. Check that the copy still exists
+on another physical drive before relying on it.
+
+Selections here are temporary and separate from the Downloads draft.
+Choose Start here on My library or Download & Store to switch tasks.
+Check the box to remember your choice. Choose My library with the same
+box checked to return to normal startup. Preview always opens the library.
+
+Storage and download folders
+
+Use Storage > Add folder with the regular app idle. Select a drive and
+an empty or new folder, or paste its full local path. Review the path
+before saving. Keep .offline-vault-location in place. That small file
+helps Vault recognise the folder if its drive letter changes.
+
+Choose Change under AI models or GitHub releases for future additions.
+In Confirm download, use Change folder to redirect unstarted items.
+Review the new paths before approving a transfer. Started items stay
+in their assigned location, even if paused. Keep the main archive
+connected. Select Storage > Refresh after plugging drives back in.
+If a drive letter changes, use Reconnect for the same folder.
+
+Copy a completed addition
+
+In Storage, use Copy & switch > Choose item. Select a verified model or
+GitHub release, then review the destination and required space. This
+uses local files only. Vault checks every part against its saved SHA-256
+before changing which copy it uses. The previous files stay on disk.
+Select Switch back to recheck the earlier copy. Both folders must be
+connected. Each vision adapter is a separate addition.
+
+If interrupted, choose Review & resume in Storage. Vault compares each
+saved prefix before appending. If it differs, review a fresh copy. That
+option leaves the previous temporary bytes in place and needs additional
+space. Files with a conflicting final name are never overwritten. A copy
+on the same physical drive cannot protect against a drive failure.
+
+The 325 original files stay in the main archive. Backup & recovery
+also includes eligible additions from all connected Vault locations.
+Keep the regular State profile with its assignments. Preview and
+temporary profiles have separate settings and inventories.
+
+Search your Vault
+
+Use the top box to find models, tools and books by name, filename,
+publisher or repository. Local search includes on-disk items, downloads,
+catalog entries and saved listings. Use Current view to return to filtered
+cards. In Downloads, the first search filters the queue. Choose All Vault
+results to broaden it. Escape clears the search.
+
+Choose Search online for a provider lookup. Use the regular app in Online
+mode. Review the provider and terms before approving one request. The
+provider receives your IP and query. A lookup returns up to 30 listings,
+capped at 6 MB. The results stay in memory. Inspecting a release or
+adding it to Downloads takes another step. Matching a repository alone
+does not mean you have the same version. Compare checksums and sizes.
+
+Models use Hugging Face. GitHub and Software use GitHub. Paste a public
+project URL to review the repository name without tracking parameters.
+Books uses Open Library for publication details only. Look inside saved
+archives with the reader or Ask my library.
+
+Find your way around
+
+My library has filters for AI, GitHub, Wiki & books, Software and Added by
+you. Original catalog cards include available titles. Completed additions
+appear here automatically. A matching saved vision adapter is linked in
+the model details. Select an added card for file checks or Open folder.
+Bookmark or organize a completed addition from the library. Custom
+collections can mix additions with original items. These collections
+stay in this profile. Use Portable settings for favorites on another PC.
+
+Use AI Hub for My models, Local AI, Creative studio, Ask my library,
+Discover models and Original weights. Choose All uses to filter by task.
+Labels for added models are suggestions based on filenames. Compare
+memory uses estimates from your computer profiles. It cannot predict
+runtime compatibility. New additions are never launched automatically.
+
+Press Ctrl+K to search across the library. In Downloads it searches the
+queue instead. Choose Security & health for archive checks, addition
+checks, offline readiness and activity. Storage includes Computers.
+Backup & recovery includes the recovery tools.
+
+The Dashboard ring measures total space used on the connected archive
+drive. Original archive counts only the 325 original files. Downloads
+counts additions, including vision files. Library cards group attached
+vision files with their model. Storage shows the current destination.
+Its calculator cannot register drives or change where downloads go.
+
+Download a saved addition
+
+1. Open Downloads > Queue. Search by model, file, or publisher.
+2. Choose Download beside one model, or tick several boxes and choose
+   Download selected. The optional matching vision file lets a compatible
+   model process images. Turn off Include vision files for text only.
+   Split models keep all required parts. Check the total before approval.
+3. Check the publisher, size, free space and destination. Expand Sources,
+   locations and checksums to see every file. Cancel keeps the saved queue.
+4. Only Approve download starts this batch. Files are stored in Additions
+   on the archive drive. No downloaded content starts or installs itself.
+
+Offline blocks transfers. Restricted allows the original catalog and
+a specifically approved batch of saved additions. Discovery stays off.
+Online enables manual discovery. For an additions batch, the default
+returns to Restricted when the batch stops. To change that choice, use
+Keep Online afterward before approval. A manual switch to Offline wins.
+
+Choose Later for an item to keep its partial files and skip it. Restore
+returns it to review. Pause item saves that addition in Paused while
+other approved items continue. Pause all holds the active batch.
+Open Downloads > Paused to resume one addition or review all paused
+items in their saved order. A search narrows Resume shown to matches.
+Review the destination and remaining bytes, then approve. Cancelling
+the review keeps the pause. Original selections use Original archive.
+Drag to reorder waiting additions, or use the dots menu.
+Remove from queue is reversible under Removed. It never deletes data.
+Select all covers visible queued additions, with matching vision files
+if enabled. Previously ticked items remain selected across searches.
+The final review lists everything. Clear resets your selection.
+
+The bell at the top shows current issues, paused additions and the
+most recent job. Marking an alert as read leaves the underlying issue
+intact. Open Job history to see past reports, including resolved errors.
+
+Open the bell > Settings to choose which completed or failed downloads
+and checks can interrupt you. Windows banners, taskbar flashes and system
+sounds start off. Enable them separately in the regular profile. They
+apply while the desktop app is open in the background. A banner uses
+generic text and a temporary tray icon. Windows may suppress it.
+
+Set Quiet hours using this PC's clock. For example, 22:00 to 08:00
+crosses midnight. The bell also has 15 minute, 1 hour and 4 hour snoozes.
+Use End snooze to resume early. A quiet schedule still applies. Muting
+alerts keeps the bell and history available. Snoozing never pauses a
+job. Vault does not replay muted Windows alerts after a restart.
+
+Needs attention keeps failures separate. A direct connection timeout
+can retry five times. Vault can continue with the next approved file
+when a source times out or is unavailable. Three consecutive source
+failures stop the batch. Disk or checksum errors require inspection. Original
+archive tracks every fixed file, including items in Later. Expand Transfer
+settings & reports for detailed reports, speed tests and preferences.
+
+Compare two sources
+
+In Downloads, choose Compare sources and pick two additions. Selecting
+two queued items first opens them together. Completed, paused and Later
+items are also available. This view only reads records already in Vault.
+It never sends a search or starts a download.
+
+Expand an item's status and Compare saved records for the pinned version,
+previous inspection and changes to individual files. Follow up on source
+conflicts before retrying. A listed signature is a filename. Vault has not
+verified it. Project notices may concern other versions. An older inspection
+or a failed lookup can leave some checks unknown. The original collection
+has its own File security view.
+
+Read the three dots beside a saved addition
+
+Select the status to open a local summary. In Confirm download, expand
+the arrow beside each status to inspect that item before approving.
+Ready to download refers to the listing. It cannot guarantee safety.
+Red means stop. Vault blocks that download. Check the source and files.
+Blue means ready for review. The listing matches and expected checksums
+are available. The file check is still pending until the download ends.
+Amber means review the evidence before using the item.
+Programs, archives and projects with advisories also require caution.
+Green means every part matched at the last check. Vault uses file size
+and modification time to reuse saved results. Verify locally reads the
+files again after confirmation. A match cannot rule out malware or
+confirm who owns a publisher account.
+
+Check drive speed
+
+Open Downloads > Transfer settings & reports > Speed test. CPU only is selected by default. A quick
+read samples 32 MiB. Compare drive reads the same 256 MiB range three
+times (768 MiB total), bypasses the Windows file cache and shows the
+median speed. It prefers the full Gutenberg file when available.
+The time estimate assumes one read of the complete collection. Allow
+other jobs to finish first. No files or verification records are written.
+Use Storage > Drive connection to refresh the link information at any time.
+
+Choose your covers
+
+1. Open an item from the library. Select Edit cover on its banner.
+2. Keep This item selected for one cover. On a model, you can instead
+   choose its family. The count includes that family's original weights.
+3. Choose one of the 15 built-in illustrations or select Choose picture.
+   Use a still PNG, JPG or WebP file up to 5 MiB, 16 megapixels and
+   8192 pixels per side. Adjust the framing if needed. The grid and
+   banner crop differently. The original picture stays unchanged.
+4. Select Save cover. Cancel discards the preview. Family changes keep
+   individual choices unless you select Replace individual covers too.
+5. Use Restore original to return to the built-in default. Use family
+   cover removes an individual exception and follows the family again.
+
+The editor works offline. Pictures are copied to this profile's settings
+database, including embedded metadata. Choose pictures you trust.
+Identical files share storage. The total picture allowance is 64 MiB.
+The regular and preview profiles keep their own choices. A temporary
+reader session forgets changes when it closes. Cover art does not verify
+a publisher or change a model, its filename, its digest or a queue.
+
+Organize your library
+
+Choose the three layout buttons for Grid, List or Compact. Compact
+keeps the variant, file status and size visible in smaller rows.
+Vault remembers your layout. Recently updated sorts by file changes.
+Recent shows the cards and articles you opened, newest first.
+
+Recent keeps the last 24 items in this profile by default. Each book
+remembers one HTML article and its approximate scroll position.
+Use Continue reading in My library or Knowledge & books, or open Recent
+and choose an article. The book must be available in the local reader.
+Changing the window size or page layout can change the exact position.
+Use the bookmark button to keep an article in Favorites.
+The reader keeps links and resources within the current book. A link
+that leaves the book may be unavailable. Close the reader to switch books.
+
+In Recent, Pause history stops new entries and hides Continue reading.
+Existing entries remain available. Use the X on an entry to remove it,
+or Clear history to remove all entries and reading positions. Neither
+action affects favorites or files. Recent stays out of settings exports.
+Copies of the entire profile contain the history at the time of copying.
+
+AI models and Original weights share 15 family illustrations. Use All
+families to narrow the list. Look for the exact variant in the title
+and the format badge. Details shows the format and total package size.
+The filters Verified and Check file use the last known file status.
+
+Choose Collections, then New collection. Name it, search for items,
+check the ones to keep together and choose Save collection. Select
+matches adds every visible match. You can also open an item and choose
+Organize. A downloaded model and its attached vision adapter share one
+card. You can search by model, variant or publisher. Disconnected items
+stay in the collection unless you uncheck them. Reconnect the drive
+and reopen My library to see those cards. Removing a collection keeps
+the files and bookmarks intact.
+
+Choose a family, file status or search term and select Save filter.
+The saved view remembers the section, search, filter and sort order.
+Reopen it from Collections. A filter updates as items change. A
+collection keeps the items you selected. Vault saves up to 24 of each
+in this profile. Temporary sessions are discarded when closed.
+
+Dashboard shows current or last job, total bytes saved and verified
+files separately. A scan can advance without adding downloaded bytes.
+
+Storage → Review extras lists 30 optional checklist entries. Input extra
+space in decimal GB. Only count files you would add to this drive.
+Use 208 GB example fills in illustrative allowances. Actual file sizes
+and current sources still need checking. Amounts last for this tab only.
+The planner cannot start a transfer. The 325 original files are unchanged.
+
+Compare local models in 0.33.0
+
+Open AI Hub > Compare models. Compare variants fills
+the three slots with related catalog files. You can also choose a custom
+set and a memory profile. Each size counts the weight files, including
+all listed shards. Allow additional space for the runtime and context.
+Matching file sizes and SHA-256 values describe the catalog entries.
+Use Security & health to check actual Vault files. Keep the pinned originals.
+Select added models and saved listings alongside catalog files. Include
+linked vision files if needed. Typical uses and memory fit are estimates.
+Vault launcher support and past tests are separate. Past tests apply to
+specific weights and do not predict LM Studio compatibility.
+
+To compare a file already stored on this PC, choose Check LM Studio files.
+Select local GGUF or Safetensors files, including each part of a split set.
+Preview the sizes, then choose Check files. Only matching sizes are read,
+one file at a time. Stop or close to cancel. The selected data streams to
+the Vault service on this PC. No folders are scanned. No files are added,
+moved or launched. Results last only for this check. A match means the size
+and SHA-256 agree with saved information. It does not certify safety.
+
+Local AI speed samples appear for the matching model in this tab. Your
+quality rating is optional. Use the same prompt when comparing answers.
+Closing the tab clears these samples and ratings.
+
+Review sources in 0.19
+
+For a stopped transfer, open Downloads and select Review other items
+to leave affected items on the checklist without retrying them. Review
+the selection, then review sources. The rest stays stopped until you
+approve a new transfer. Review retry is a separate action.
+
+Check a complete file
+
+Open a saved item and choose File security. For originals you can also
+use Security & health, then Security beside a file in the inventory.
+Check file type reads the first 4 KB or less offline. A match only means
+the opening bytes look right. An unknown type means Vault cannot tell.
+If a file looks wrong, keep it closed and review the source.
+
+For an optional antivirus scan, use the regular Windows app in Online
+mode while the vault is idle. Choose Review Defender scan, check the
+path and confirm Scan this file. No automatic scans. Depending on system
+settings, Windows may contact Microsoft, submit samples or quarantine
+data independently of Vault. Closing the dialog leaves a scan running.
+A scan error, unclear result or alert needs review in Windows Security.
+A result never guarantees safety. Changed or unavailable files need a
+fresh check. Checks stay in the local profile.
+
+In File security, original GitHub files have an Original release panel.
+Online mode lets you review the three metadata endpoints before checking
+the exact version. This requests no executable, installer or signature.
+A 404 means that version could not be reached. It never substitutes a
+different file. Advisory counts refer to the entire project.
+
+If Windows briefly locks a completed file, the app retries the final
+rename locally. It checks the bytes again before retrying. If the file
+stays locked, close the program using it and review the saved queue.
+Leave the partial in place. A complete matching partial can finish locally.
+
+Open a library item and select File security to see source URLs, saved
+checks and missing information. A trusted hash alone cannot confirm who
+published the file. For a complete Windows EXE up to 512 MiB, Check
+locally reads the file without running it. Confirm the certificate
+fingerprint independently for that repository and release. Leaving the
+fields empty only inspects the embedded signature. Current revocation
+status and detached signature files are outside this offline check.
+
+Review sources shows the expected bytes, mirrors, destination and program
+types. Approve download starts the selected queue. Approve schedule saves
+a daily window that may start immediately. Approvals expire after ten
+minutes. Opening a new review cancels the previous approval. Existing
+saved jobs still follow recovery and pause settings. Online metadata
+requests have separate prompts. Library guide lists Components & licenses.
+
+Performance in 0.18
+
+During a transfer, the visible window requests live counters about every
+1.3 seconds. A full inventory is refreshed on file and phase changes,
+when returning to the window, periodically and before queue reviews.
+External file changes may take about 15 seconds plus one polling interval
+to appear. Use Archive health and Quick scan for a fresh inventory.
+
+Search and sorting reuse the same covers. The range downloader can read
+ahead by up to two more ranges while waiting for a slow response when no
+speed limit is set. The connection count still follows your profile.
+The final digest check is required before any file is published.
+
+Start in the extracted folder
+
+  Preview desktop.cmd     Open the offline desktop preview for testing.
+  Offline Vault.exe       Open the regular library in a Windows app.
+
+The desktop opens the familiar library in its own window. No terminal or
+browser tab is needed. Your collection stays in place.
+Keep the matching App files with the desktop executable.
+
+Preview uses App\PreviewState and blocks transfers and model launches.
+The regular desktop shares App\State with Open Vault.cmd, including
+its saved network mode, recovery and schedules. Close that browser service
+through Library guide before switching to desktop. Keep only one writer
+active for the archive. A second desktop launch returns to its window.
+
+Minimize to keep working. To close, pause active jobs and stop any local
+model first. Closing the window stops its own service. A schedule cannot
+run while the app is closed. Save any notes you want to keep before closing.
+
+The desktop needs WebView2 with InPrivate support. If it is unavailable,
+use Preview offline.cmd and open http://127.0.0.1:8748/ in your browser,
+or Project\Open Vault.cmd for the regular browser edition. The browser
+version requires its terminal to stay open. Canvas access may stay blocked.
+Instructions below that say to use Open Vault.cmd also work in the regular
+desktop app.
+
+Look for newer model generations
+
+1. Open AI Hub > Discover models and choose New generations. You can also open it
+   from Project updates. The original catalog and saved results work offline.
+2. Filter by family. Compare from selects the highest generation on disk
+   by default, or a catalog entry when none are present. Choose another
+   model to see higher version numbers. Expand the options for details.
+3. In the regular app, Online mode enables Review publisher checks. Check
+   the account names before choosing Check selected. Each search saves up
+   to 30 recent listings. Third-party accounts are optional. No files are
+   downloaded. Single repository revisions are still tracked in Project updates.
+4. Higher numbers alone cannot establish quality or authenticity. Review
+   the source and files before deciding whether to add a separate release.
+   Unknown model names and older listings may be absent from the results.
+
+Bring over favorites and appearance
+
+1. To make a copy in the Rust app, choose Favorites and Export settings.
+   For the original Python library, wait for any active job to finish.
+   Stop the old server from its guide, then use Export old favorites.cmd
+   in the Project folder. Open the export page in the browser profile you
+   used with that library. Save the JSON locally and keep it private.
+2. Start Open Vault.cmd for your regular settings. Under Favorites choose
+   Import and open the JSON. Review the item lists and counts. The preview
+   stores its settings separately. You can test a copy there first.
+3. Favorites and articles are checked by default. Theme, layout, draft and
+   the last recorded queue are optional. Choose Apply selected. Items
+   already on disk are skipped when adding to the draft. No transfer or
+   schedule starts. A queue that was never recorded cannot be recovered.
+4. A saved article in a missing book stays listed under Favorites. Choose
+   it for book details. The article can open once the book is available.
+
+Search by meaning on this PC (optional, regular app only)
+
+1. Open the regular Vault desktop app. Choose Ask your library
+   and choose Semantic. Keywords remains available without any model.
+2. Choose Vulkan for the GPU or CPU for a processor-only session.
+   Choose Review launch. Check the files and select Verify and start.
+   The app checks the stored Qwen3 Embedding 0.6B and runtime first.
+3. Under Book index choose Rust and leave Titles per run at 12.
+   Choose Index next 12, then Start indexing. Keep this tab open.
+4. With Rust checked, type "How can I install the compiler on my computer?"
+   Choose Find passages. Open the Installation article to check the match.
+5. Choose Stop model when finished. To ask a chat model about the
+   passages, review and start it in Local AI after stopping search.
+
+Each run covers 12, 100 or 500 more titles, up to 30,000 per book.
+Opening samples up to two passages at the start of each article.
+Wider adds up to four samples across the rest of the extracted text.
+Extraction reads up to 1 MiB per article. Neither mode indexes every word.
+Coverage stays fixed when you resume. Keep your current index unless
+you want to clear it and rebuild with a different setting.
+The estimate counts vector data only. Database storage needs extra space.
+A time estimate appears after the first batch in this model session.
+Results show passage numbers and character ranges in the extracted text.
+Save sources includes these locations and passage checksums.
+Pause saves progress after the current group of up to four titles.
+After a restart, launch the model again and choose Index next to continue.
+Clear index removes the selected book's search data. The book stays intact.
+The index lives with your regular settings. Keep those files private.
+
+Compare sources and check the reader
+
+1. Open Ask your library. Select the Python and Rust books only.
+2. Turn on Search article text. Search for "Do tuples require a comma?"
+3. Choose Compare two. In the two lists, choose Python's 6. Expressions
+   and Rust's Tuple and tuple indexing expressions. Read either article.
+   All passages restores your earlier selection. No model is needed.
+4. For an optional AI comparison, use the regular launcher. In Local AI
+   review a trusted model and choose Verify and start. When it is ready,
+   choose Ask your library. In Compare two, choose Review with AI.
+   Inspect the book names and passages before sending. The judgment is
+   the model's. Check its claims against the highlighted words and their
+   surrounding context. Save sources includes the order and quotations.
+5. Open Offline readiness and choose Run check. The test compares the
+   executable with its local list, checks six reader libraries and the
+   catalog, then tries the Python manual or Rust if Python is absent.
+   The manual test checks its hash and opens a matching article. Save
+   report exports this result without local drive paths. The rest of the
+   archive requires a separate integrity check.
+
+To try a temporary session, run Project\Temporary reader.cmd and open
+http://127.0.0.1:8749/ on this PC. Temporary Vault settings go to the
+host's temporary directory. Shut down the service to discard them.
+A crash may leave temporary files. Your browser may retain history.
+Bookmarks for this session do not carry over to the regular service.
+
+Try Local AI
+
+For an offline demonstration, use Preview offline.cmd and open Local AI.
+You can review a model and the expected checksums. Preview cannot start
+the runtime, run a benchmark or send text to another model.
+
+To run a model, use Project\Open Vault.cmd and choose Local AI.
+Start with Qwen3.5 0.8B and CPU. Choose Review launch. Confirm only if
+you trust both the model and the llama.cpp b13368 Windows program.
+Verify and start checks the ZIP and text weights, unpacks the server
+into a temporary folder and starts it on this PC. Large models take
+longer to verify. Cancel launch stops preparation. No installation,
+internet download or change to the archive is required.
+
+Vault passes a temporary session key directly to the Windows process
+through a one-use pipe. If delivery fails, the launch stops. Vault writes
+no new session key file. Use Stop model to finish normally. An interruption
+can leave temporary runtime files. Older releases may also have left key
+files. This version leaves older folders alone. Keep your account private.
+
+Once ready, Test speed offers a single fixed, short sample prompt.
+Compare output tokens per second and total response time. The last six
+samples stay in this tab. Ask your library selects this session
+for cited answers. Search first, review the passages, then Send once.
+Search article text scans the available full-text indexes even when
+titles match. Highlighting and ranking run locally without a model.
+
+Stop model closes the server started by Vault. Closing a browser tab
+leaves the service running. Stop the model or close the Vault service
+before disconnecting the drive.
+
+Try Vulkan and an offline question
+
+Select Vulkan in the Runtime list to try a compatible graphics card.
+After launch, check the GPU layer count and device name. The model
+buffer excludes other graphics memory use. An unconfirmed result means
+Vault could not establish GPU use. Short requests can finish faster on
+CPU even when the GPU generates tokens faster.
+
+For a first question, choose Ask your library on the running model.
+Expand the books, choose Clear and select Python. Enable Search article
+text. Type "Are tuples immutable?" and choose Find sources. Select only
+the Programming FAQ passage about immutable objects. Use Ask local
+model, review the exact passages and choose Send once to local model.
+
+Vault reopens each article and checks the selected passage. For a Vault
+model, the answer includes the lines it picked. Read article opens the
+original. Match each claim to the words in the quote. A model can
+choose the wrong line. Save sources includes the citation mapping.
+A separate server can supply numbered citations without quoted lines.
+
+Memory estimates
+
+Open Local AI or Computers. Windows reports the RAM it can use, available
+RAM, logical processor count and dedicated memory for each graphics
+adapter. The app keeps this snapshot in the open tab. Refresh updates it.
+No machine scan is saved. Select a memory pool to see matching GGUF
+weights. Include catalog adds missing models to the comparison only.
+Use Computers and Review new profile to edit a budget before saving it.
+
+Windows readings are shown in binary GiB. Model sizes and editable
+profiles use decimal GB. Initial budgets round memory down to whole GB
+and set aside 25 percent for RAM or 20 percent for dedicated graphics,
+with minimum reserves where possible. Available RAM can be lower.
+The estimate excludes adapters and does not measure model compatibility.
+
+Start with Dashboard
+
+Open Dashboard from the sidebar or the Archive overview strip beneath
+the featured item. The ring shows the share of original bytes saved,
+including partial downloads. The file count includes full size matches.
+Verified counts require recorded checksum results in this app.
+
+Projected free space assumes the remaining original files fit on the
+archive drive. Allow room for repairs, backups, additions and other uses.
+Click an area under Library coverage to browse that part of the library.
+
+Estimate completion
+
+Choose Completion estimate in Dashboard or Estimate time in Downloads.
+Select the whole collection, a draft, a running original queue or a
+schedule when available. Enter your expected speed in MB/s or Mbps.
+Changing units converts the value. A configured speed limit still applies.
+
+The initial 10 MB/s is an example when there is no measured rate. Later
+estimates can use the current download or recent verified transfers.
+Turn on daily hours to try an overnight window and a daily target.
+The calculator considers usage already recorded today. Zero GB means
+unlimited. It never starts a transfer or changes the real schedule.
+Verification, source delays and failed files can add time.
+
+Review a repair
+
+Open Recovery to compare originals, partial files and copies in Repairs.
+An ordinary missing file without a repair copy belongs in Downloads.
+Healthy partial downloads can resume there too.
+
+In the regular app, use Verify copy for a complete repair. It works
+offline. If the original and its download partial are both absent, choose
+Review restore. Check both paths and the space estimate. Confirm only
+the file you intend to recover and choose Restore & verify. This uses
+the separate repair copy and keeps it. No internet access is required.
+
+The app checks the restored copy before placing it in the catalog.
+If you pause or lose power, open Recovery and review Resume restore.
+A .vaultcopy file holds the unfinished local copy. A prefix mismatch
+or a destination conflict stops recovery. Both files remain in place.
+Local restores do not replace existing originals or download partials.
+
+See your files and check local speed
+
+In Downloads, choose All files. Search by filename or item, then try the
+Pending filter to see missing and partial files. The inventory covers all
+325 original files. Export report saves the entire snapshot as JSON.
+A matching size alone does not establish that the contents are intact.
+
+Choose Speed test to compare local checksum speeds. The normal test uses
+32 MiB of generated data in memory and reports the median of three runs.
+The optional drive test reads the first 32 MiB of one available catalog
+file. That read can come from Windows cache. It does not change the file
+or mark it verified. Results stay in the current tab. Both tests work
+offline. Run them while the archive is idle and no schedule is set.
+
+Review a download or verification
+
+In Downloads, choose File report for the latest job. Job history also
+opens earlier reports. The colors show file counts. Filter by outcome or
+search for a file. The report describes that job, while All files shows
+the current original inventory. Preview and regular jobs are separate.
+
+A reviewed original download can move on when a source is unavailable.
+A file with no response or a failed checksum can still stop the job.
+Three consecutive source failures, rate limits and disk errors stop it.
+Previously saved files and partials stay in place. An unresolved source
+error leaves the job incomplete and suspends a scheduled queue at the end.
+
+Review retry selects affected original items that still need downloads.
+Review all unfinished files in those items before starting. A retry uses
+the same catalog versions. For damaged files, inspect Archive health.
+A deliberately paused job can be reviewed from Downloads.
+
+Choose a health check
+
+Quick scan compares names and sizes. Check changes reads new or changed
+files and reuses successful checks with matching identity, date, length
+and catalog checksum. Silent damage may escape this check. Use Full
+verification after finishing the collection and for periodic deep checks.
+Only present files are read. Review the missing count separately.
+
+Archive health and Storage can show Windows disk health and USB speed.
+These use a local metadata query. Some devices cannot provide a reading.
+If a SuperSpeed drive is using USB 2, wait until jobs stop, exit the app,
+and safely eject before trying another port or cable.
+
+Network settings includes a separate optional daily response limit in GB.
+Zero leaves it disabled. The app can reject a chunk after it has arrived.
+Other apps, requests in progress and overhead still use internet data.
+After a crash up to 4 MiB can be counted early. The limit resets at local
+midnight. Downloads and discovery share it. Local reading remains available.
+
+Pause and continue a health check
+
+In the regular app, open Archive health and choose Full verification.
+You can stay Offline. Choose Pause in Downloads and wait for confirmation.
+In Downloads or Archive health, choose Review paused scan, then Resume scan.
+The review shows how many checks and saved bytes can be reused. Eligible
+SHA-256 files of at least 256 MiB save progress every 256 MiB and when
+paused. Changed files and invalid checkpoints require another full read.
+The report flags files that disappeared since the previous scan.
+
+Review fresh scan starts an independent pass after confirmation. Starting
+a new verification or download replaces the previous resume point. Saved
+files and job history remain. The offline preview can display controls
+but cannot start checks or downloads.
+
+Tune performance for your archive drive
+
+Open Downloads and choose Tune performance. Pick the preset for the drive
+holding the archive. Use HDD for a mechanical drive even when the
+app itself is on an SSD.
+
+           Connections     Block workers     Files checked at once
+HDD             3                4                      1
+SSD             5                6                      3
+Quiet           1                1                      1
+
+You can customize each number. Save while idle. Saving does not start a
+job or change internet permissions. Preview settings stay in PreviewState.
+The regular app has its own settings. Use Network settings to change the
+speed limit while downloading. The limit is shared across connections.
+
+A large transfer can request several sections at once. It writes the file
+in order. Check the lower progress bar for the full checksum. Reading bytes
+from the drive takes time even when little or no data is arriving online.
+During a resumed transfer, Saved bytes checked tracks the old portion.
+New data written tracks bytes added since resume. The reader can fetch
+the next batch while workers check the previous one.
+The block workers check separate Kiwix pieces in parallel. Increasing file
+readers helps only when checking multiple files and can slow down an HDD.
+
+After an unexpected shutdown, start the regular app with the same archive
+and state folder. It tries to resume the previously running selection.
+Unfinished files need a full checksum. An interrupted health check can
+reuse completed files whose identity and metadata still match. A fresh
+manual verification reads the selected files again. To stop deliberately,
+choose Pause and wait for confirmation before closing or unplugging.
+
+GitHub projects in 0.38.0
+
+1. Open GitHub > Library projects. Paste an owner/project name, an HTTPS
+   GitHub link to a project, release, commit or setup guide, then choose
+   Preview link. You can also use View project for a saved project.
+2. Check the owner, ref, path and section. For a branch containing a slash,
+   verify where the branch ends and the path begins. Use a full commit link
+   for an unambiguous source reference. No online request is made here.
+3. Choose a target. Windows x64 is the initial filter unless the link has
+   a supported platform hint. Windows with WSL2 suggests Linux packages.
+   File names are suggestions only. Expand Other platforms for alternatives.
+4. Expand Source & security for the saved evidence. Choose Latest stable
+   or Specific tag. A release link fills in its exact tag. Saved tags opens
+   earlier reviews offline. To inspect another tag, type it exactly.
+   In Online mode, select Review tag online or Review latest online and
+   check the metadata request. A missing tag never switches to latest.
+   Only eligible stable release files with SHA-256 can be added. Use
+   Review addition, check the file and choose Add to queue. Decide
+   separately in Downloads. A matching hash does not prove software safe.
+5. Offline materials shows separately stored guides and source snapshots
+   when a compatible local record exists. Read offline checks the saved
+   guide against its local checksum and displays plain text. It never runs
+   commands. A source ZIP listing checks file size only. Keep the original
+   companion folder in a separate backup. These files are outside the queue.
+
+6. Select Plan offline files to prepare a local list. Paste a full 40-digit
+   commit ID, open a commit link or choose Use saved commit when available.
+   A branch name or release tag alone cannot fix the source revision.
+7. Check the guide, README, license or Source ZIP you want to review.
+   Other document paths accepts one path per line, up to eight documents
+   in all. Check case, spelling, the release context and the proposed folder.
+8. Choose Review plan. Expand a request to see the proposed address. Unknown
+   sizes count toward the maximum. Local records show possible matches and
+   older copies. A branch guide alone cannot confirm the selected commit.
+9. Save plan stores just your choices in the regular profile. Open them in
+   GitHub > Library projects > Saved file plans. Review checks current local
+   storage again. Remove saved plan affects only that list entry. Plans
+   cannot download, extract, install or run anything. Back up existing
+   companion files separately. No offline setup or signature is confirmed.
+
+10. To compare a release with a snapshot, enter its exact tag under
+    Include a release. In Online mode only, choose Review GitHub requests.
+    Check the addresses, data sent and combined 6 MB response limit. Back
+    to plan stays local. Check online gives permission once, for five minutes.
+    GitHub receives the project, commit and any branch and tag. Vault looks
+    up document paths locally in the returned file listing.
+11. Compare the current branch and release tag with your fixed commit.
+    A moved branch leaves your selection alone. A different tag commit
+    blocks joint release selection. Review missing, ambiguous, unsupported
+    or oversized paths. Setup clues come from filenames and tree entries.
+    You still need to confirm required software and offline operation.
+12. A matching exact release can offer a file with a published SHA-256.
+    Choose one to see its proposed location, checksum and combined budget.
+    Review release only opens its separate Add to queue decision. Downloads
+    requires another approval. Documents and ZIPs stay in the plan only.
+13. Vault remembers up to 24 metadata summaries, separate from saved plans.
+    Reopen the same selection to see a previous result offline. A failed
+    check can invalidate the exact tag review. Recheck before relying on it.
+
+Try Model discovery, GitHub and Project updates
+
+1. Compare three models. Change the computer at the top and compare each
+   weight size with the available memory. Allow space for runtime overhead,
+   context and any separate vision adapter. These are estimates.
+2. In GitHub, open Library projects. Review a source and choose Follow.
+   In Project updates, choose Following. You can filter by name while offline.
+   Preview preferences stay separate from the regular app.
+3. For new releases, use the regular app in Online mode. In Model discovery,
+   choose Publisher releases. Enter a publisher such as Qwen, then choose
+   Check online. The first check saves a baseline. Later checks mark entries
+   absent from that baseline or the most recent results. GitHub offers a
+   Rising projects list with optional topic filters.
+4. Project updates compares known sources. Choose Review checks to see which
+   repository names would go to each service. Check now starts the lookup.
+   Stop checks takes effect between requests. A new revision might only
+   change documentation. New model families may use another repository.
+5. Use Review and Inspect files to see an exact release. Check the account,
+   license, published SHA-256 and any warnings. Signature files are listed
+   without verification. A matching hash alone cannot show a file is safe.
+   Missing advisory information means the app could not check advisories.
+6. Standard numbered GGUF sets need every part and a digest for each one.
+   Review the combined size before choosing Add to queue. Additions are
+   separate from the original 325 files. Starting a transfer takes another
+   review under Downloads and a click on Approve download.
+
+Back up your library
+
+Open Backup & recovery > Backups. The first card combines eligible files
+from the original collection and additions. Expand the counts to see
+exclusions and locations. Unavailable files and unverified additions
+stay out. Split model parts stay together. Vision files are separate.
+
+Select the entire eligible library, a category, favorites or a kit.
+Use the checkboxes to customize that selection. Search narrows the list
+without changing checkmarks. Save file list exports a private checklist.
+
+Choose a separate physical drive and select Review destination. The app
+rejects the archive volume and any selected addition's source volume.
+Two letters may still share one physical disk. Use NTFS, exFAT or ReFS.
+Review reads the destination without copying. Confirm the label, space
+and file list. A previous check applies to that destination only.
+
+Use the regular app for copying. The drive does not need internet.
+A full check reads every destination file. For faster repeat backups,
+Reuse previous checks skips unchanged files with a matching record
+in this profile. It can miss hidden damage. Leave it off for a full
+check. New and resumed files always need a complete checksum.
+
+After you confirm, Vault copies to OfflineVault-Backup and preserves
+existing files. Conflicts stop the job. A paused backup is incomplete.
+Keep the drive connected until the job stops. Use Load selection in
+Backup history, choose the same drive and review again to resume.
+Saved .vaultcopy bytes are compared with the source before appending.
+
+Optional Windows reader files go in a Reader folder. Read offline.cmd
+opens the original catalog service. Visit the printed address. For
+temporary settings, use Open temporary.cmd on port 8749. The reader
+needs writable temporary storage. Close other previews first.
+Added files are stored under Additions. The list in Kit/Sets records
+their sources and hashes. Save an independent file list before you
+need to recover an addition on a different PC. Keep this separate
+from the library copy. Private settings and queues stay on this PC.
+
+Compare a backup with this library
+
+Open Backup & recovery > Restore files. Connect a different local
+drive with an OfflineVault-Backup folder. Choose it, select Find backups,
+then choose a list by date, size or ID and select Compare files. Only
+the selected drive is inspected for backup lists. Nothing is copied,
+run, queued or downloaded. Select Refresh drives after reconnecting.
+
+Use Missing here to see which files have matching sizes in the backup.
+Already here means this profile has matching local verification records.
+Needs review includes incomplete sets, unknown releases, disconnected
+folders and conflicts. Expand a row for per-file details. A split model
+appears as one entry. Search by file, project or library location.
+Compare again after a change. Dates show when a list changed on disk.
+
+The estimate includes only missing files with enough information to
+identify a destination. Folders on one volume share a 5 GB reserve.
+This preview reads metadata and past records. It cannot confirm the
+contents of the files, the author or a list's source. Never use an
+unknown backup on the strength of a matching size or a checksum alone.
+
+Lists must be saved under OfflineVault-Backup/Kit/Sets. Up to 256
+directory entries and 64 MiB of lists are examined per search, with a
+limit of 8 MiB and 4,096 library files per list. Keep all backups if
+a list is incomplete or skipped.
+
+Restore missing files
+
+In the regular app, select entries under Missing here or choose Select
+all eligible entries. Select all covers the full comparison even when
+you are filtering it. Select Review restore and check the destination
+of every file. Vault uses the assigned library folders. Existing files
+stay in place. See below for new or disconnected additions.
+
+Only proceed with your own trusted backup drive. Check the confirmation
+box and select Restore & verify. A new review is required after five
+minutes or a change to the selection. Vault checks the backup before
+copying, reads back each restored file, and rechecks existing parts of
+a split model. It does not run the files or contact a provider. Leave
+both drives connected until the job stops.
+
+To pause, choose Pause on Restore files. To continue after interruption,
+compare the same backup and review the missing entries again. Vault
+compares saved bytes with the backup before resuming. Under Resume
+options, Start a fresh copy leaves the previous temporary bytes in place
+and needs additional space. If a file conflicts or a check fails, review
+the files again. Completed entries remain on disk. If a file was saved
+before a power loss, use Security & health for a new checksum check.
+
+Preview mode only compares files. Recovery still handles individual
+original files from Repairs.
+
+Prepare for a different PC
+
+1. In Backup & recovery > Backups, select all eligible items you plan
+   to protect. Confirm the additions you want are included. Click Save
+   file list. Keep the JSON on separate trusted storage. This list only
+   records the files. Make a separate backup of the actual data.
+2. For personal settings, scroll to Portable settings and click Export.
+   Review and select favorites, bookmarked articles, layout or theme.
+   Click Save selected. This private file can reveal what you read.
+   It excludes transfer selections, permissions and device settings.
+3. On a new regular profile with an initialized Vault library, compare
+   the backup in Restore files. Open Needs review and expand New to
+   this PC. Choose Review on this PC, select your independent file list
+   and choose a destination. Confirm the release and its source before
+   restoring. If the list is missing or untrusted, skip this addition.
+   The backup's own Kit/Sets list cannot be used as the reference.
+4. If the original assigned folder is unavailable, reconnect it or
+   choose another folder for this item. Register folders under Storage.
+   Existing files must pass the full check. Verify & use switches to a
+   complete matching copy. The old folder and defaults stay untouched.
+5. Return to Backups > Portable settings > Import. Choose the settings
+   file. Review and select only what you want. Apply selected merges
+   bookmarks and sets any selected appearance options. Favorites of
+   unknown additions are skipped. Restore those additions and import
+   again. Legacy settings and draft queues use the older Import dialog.
+
+Handle one new or disconnected addition at a time. Matching lists and
+file checks do not prove who published a file. Vault neither launches
+the restored files nor runs a virus scan during this process.
+
+Other views
+
+1. Choose Ask your library. Expand the book list. Select the Python and
+   Rust reference books, search for tuple, then choose Read article.
+   You can also select Wikipedia and search for Solar System.
+   Save sources writes a local JSON file with passages and article paths.
+2. Choose Computers. Compare the example desktop, 64 GB and 128 GB PCs.
+   Set your actual memory and reserve. Use Within budget to filter.
+3. Open Downloads and review the remaining list. Preview cannot start jobs.
+4. Use Library guide and Stop library server, or press Ctrl+C in the
+   service window. Close the service before unplugging a drive.
+
+For a separate server, use the regular service in Project.
+Start your own trusted local chat server. In Local AI, choose port 8080,
+1234 or 11434 on 127.0.0.1. Check server reads /v1/models without sending
+a question. Choose a listed model, then Use for questions. The choice
+stays in this tab. If you skip selection, the default remains local-model
+on port 8080 for single-model servers without a model list.
+The regular app allows these requests even when internet transfers are
+disabled. The separate server controls how it processes your text.
+Ask local model lets you check the question, titles and up to six passages.
+Send once allows that request. A separate server may log or forward text.
+Check the citations against the original articles. The app checks reference
+numbers only. External servers remain under your control.
+
+Checking GitHub and Hugging Face sources
+
+Use Inspect files in Online mode. The first eligible inspection records
+the provider identifier when available and a fingerprint of the files.
+A later inspection compares the identifier and the file list for the
+same version. A conflict blocks new additions from that inspection.
+The eight most recent eligible versions per source are remembered.
+Older reviews need a fresh inspection before adding to the queue.
+A match cannot prove publisher identity. Check signatures independently.
+
+Regular service
+
+Use Open Vault.cmd for checked startup. Keep Offline Vault.exe in place.
+Starting the service inside App directly skips the launcher's checks.
+The browser opens http://127.0.0.1:8747 on this PC. Keep the service running.
+To reopen it, use Open Vault.cmd from the same installation. If the port
+is busy, Vault checks the running program and profile. If the check fails,
+use your existing Vault window or check which program is using port 8747.
+Do not enter the address manually while the other program is running.
+The old library on port 8746 remains independent.
+
+The first start is offline. This is an app preference. It does not disconnect
+Windows, change a firewall, or pause the original downloader. Read and search
+downloaded archives offline. Allow time for the first search on a hard disk.
+
+To finish the original collection when ready
+  1. Let any original downloader finish first. Never run two writers.
+  2. Open Archive health and use Quick scan. Review any conflicts.
+  3. Choose Restricted in Network settings to keep discovery off.
+  4. Open Downloads > Original archive > Review remaining. Check the total.
+  5. Use Pause before stopping. Relaunch to recover an interrupted job.
+  6. When downloads finish, run Full verification under Archive health.
+     For the original target, expect 325 verified and zero missing,
+     partial or conflicting files. A full check reads the entire archive.
+
+Use Online only when you also want to refresh discovery or get additions.
+Metadata is cached. An external website you open uses your normal browser.
+A published hash is not a guarantee of safety. Never run untrusted software.
+Repair copies go under Repairs and must be reviewed separately. The app
+never automatically replaces the original. The other downloads go to
+Additions, outside the 325 targets.
+
+Keep the Vault drive connected. Preserve App and its private State folder
+when upgrading the program.
+To close, use Library guide and Stop library server before disconnecting.
+The State folder contains settings, jobs, bookmarks and verification records.
+Do not copy its database while running. See README.md for more details.
+
+For a separate offline view, use Preview offline.cmd and open the printed
+address yourself. Preview settings stay separate. Quit before switching
+versions. The normal app uses the same port as the earlier Rust version.
+
+To schedule catalog items, open Downloads > Original archive.
+Use First or Up and then Review. Scheduling is optional. Choose Restricted
+or Online before scheduling. The window uses this PC's local time and
+may run overnight. Keep the app and computer running. The daily target
+is approximate and resets at local midnight. Pause or Offline suspends
+the schedule. Cancel it and review the desired selection to enable it again.
+Job history holds the last 50 Rust selections for review.
+
+Windows installation and removal
+
+This Windows x64 copy is unsigned. Windows may warn before it runs.
+The desktop requires Microsoft Edge WebView2. No Python setup is needed.
+
+  ZIP     Extract the whole folder to a new writable location.
+  Setup   Review the folder and Start menu shortcut. This creates a
+          versioned copy for the current Windows account. Existing copies
+          stay in place. The desktop and your library do not open by
+          themselves after installation. There is no automatic updater.
+
+Open Offline Vault.exe or the versioned Start menu shortcut. Create your
+library in a separate folder outside the program. The desktop and browser
+scripts use Offline Vault.exe to check the service and six reader files
+before starting. Keep the matching launcher and App folder together.
+If a check fails, stop and restore the matching program files. Leave the
+library and both settings folders in place. The checks cannot verify the
+publisher or a modified launcher.
+
+Updating a standalone copy on the same PC
+1. Finish or pause work. Check schedules and pending recovery. Stay
+   offline. Close both the regular and preview sessions.
+2. Back up the entire previous program folder and the library separately.
+   Keep all unfinished files with the library. Keep your original backup.
+3. Prepare a fresh copy of the new version. Before its first start, copy
+   App\State and App\PreviewState, if present, to the new App folder.
+   Only copy profiles from the same trusted installation. Never merge
+   existing folders. Stop if the destination already has either profile.
+4. Open just the new version. Confirm the location, bookmarks, network
+   mode and queue before any transfer. Keep the earlier copy closed.
+   To undo a trial before new work, close the new copy and return to the
+   unchanged old one. After new work, review and back up both profiles
+   before switching. Never restore old settings over current work.
+
+Removing a standalone copy
+Close both sessions and back up the library and private settings first.
+Move only the launcher, three launch scripts, START HERE.txt and the
+program files in App to a separate holding folder. The App program files
+are OfflineVault.exe, the six DLLs listed in SHA256SUMS.txt, that manifest,
+QUICKSTART.txt, RUNTIME.txt and COPYING. Leave State, PreviewState, Vault
+folders, partial downloads and all other files in place. Remove only the
+shortcut for that version. The setup file does not register an automatic
+uninstaller. WebView2 profile data can remain in local app data.
+The original development installation uses a separate backup procedure.
+
+FIND YOUR DOWNLOADS
+Use View in Downloads after adding a catalog item. Download & Store
+selections last in this window. Add to queue saves a choice for later.
+Check the destination and bytes in Downloads. Review the files and
+approve before starting. For a stopped transfer, open Needs attention
+and the file report. Reconnecting alone does not restart a stopped job.
+
+SECURITY INFORMATION
+Open a title, or choose Why? View checks on a row in Downloads. Vault
+explains what it checked, what it could not check and what is advice.
+Red means a rule stops the download. Amber is advice. You still choose.
+Grey means there is no result yet or the drive is offline. Integrity
+passed means the file matches its checksum. It does not prove safety.

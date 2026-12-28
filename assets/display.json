@@ -1,0 +1,270 @@
+{
+ "readers": {
+  "repair-0": {
+   "name": "iFixit",
+   "role": "Repair guides",
+   "note": "Illustrated repair guides for phones, laptops, appliances and more.",
+   "link": "https://download.kiwix.org/zim/ifixit/"
+  },
+  "repair-1": {
+   "name": "Restarters",
+   "role": "Repair guides",
+   "note": "Repair guides in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/other/"
+  },
+  "repair-2": {
+   "name": "FreeCAD",
+   "role": "Repair guides",
+   "note": "Repair guides in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/other/"
+  },
+  "devdocs-0": {
+   "name": "PowerShell",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "devdocs-1": {
+   "name": "C++",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "devdocs-2": {
+   "name": "CSS",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "devdocs-3": {
+   "name": "HTML",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "devdocs-4": {
+   "name": "JavaScript",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "devdocs-5": {
+   "name": "Git",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "devdocs-6": {
+   "name": "Python",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "devdocs-7": {
+   "name": "Rust",
+   "role": "Documentation",
+   "note": "Documentation in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/devdocs/"
+  },
+  "computers-0": {
+   "name": "Super User",
+   "role": "Computing",
+   "note": "Computing in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "computers-1": {
+   "name": "Ask Ubuntu",
+   "role": "Computing",
+   "note": "Computing in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "computers-2": {
+   "name": "Server Fault",
+   "role": "Computing",
+   "note": "Computing in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "computers-3": {
+   "name": "Raspberry Pi",
+   "role": "Computing",
+   "note": "Computing in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "computers-4": {
+   "name": "Unix & Linux",
+   "role": "Computing",
+   "note": "Computing in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "practical-0": {
+   "name": "Home Improvement",
+   "role": "Practical skills",
+   "note": "Practical skills in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "practical-1": {
+   "name": "Gardening",
+   "role": "Practical skills",
+   "note": "Practical skills in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "practical-2": {
+   "name": "Electronics",
+   "role": "Practical skills",
+   "note": "Practical skills in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "practical-3": {
+   "name": "Motor Vehicles",
+   "role": "Practical skills",
+   "note": "Practical skills in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  },
+  "practical-4": {
+   "name": "Appropedia",
+   "role": "Practical skills",
+   "note": "Practical skills in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/other/"
+  },
+  "education-0": {
+   "name": "Wikibooks",
+   "role": "Learning",
+   "note": "Open textbooks and how-to guides on hundreds of subjects.",
+   "link": "https://download.kiwix.org/zim/wikibooks/"
+  },
+  "education-1": {
+   "name": "Open Textbook Library",
+   "role": "Learning",
+   "note": "Learning in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/other/"
+  },
+  "education-2": {
+   "name": "freeCodeCamp",
+   "role": "Learning",
+   "note": "Learning in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/freecodecamp/"
+  },
+  "education-3": {
+   "name": "PhET simulations",
+   "role": "Learning",
+   "note": "Learning in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/phet/"
+  },
+  "travel": {
+   "name": "Wikivoyage",
+   "role": "Travel guides",
+   "note": "A guide to destinations, routes and places to stay.",
+   "link": "https://download.kiwix.org/zim/wikivoyage/"
+  },
+  "wiki": {
+   "name": "Wikipedia",
+   "role": "Encyclopedia",
+   "note": "Explore the English encyclopedia, complete with images, without going online.",
+   "link": "https://download.kiwix.org/zim/wikipedia/"
+  },
+  "books": {
+   "name": "Project Gutenberg",
+   "role": "Classic books",
+   "note": "An English collection of public domain literature and historical texts.",
+   "link": "https://download.kiwix.org/zim/gutenberg/"
+  },
+  "dictionary": {
+   "name": "Wiktionary",
+   "role": "Dictionary",
+   "note": "Dictionary in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/wiktionary/"
+  },
+  "stack": {
+   "name": "Stack Overflow",
+   "role": "Programming",
+   "note": "Programming in English. Open the archive to search and read offline.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/"
+  }
+ },
+ "presets": {
+  "First-run.txt": [
+   "llama-win",
+   "q38",
+   "q9b",
+   "q4b"
+  ],
+  "Desktop-Essentials.txt": [
+   "llama-win",
+   "q38",
+   "q9b",
+   "q4b",
+   "whisper-win",
+   "gem26",
+   "oss20",
+   "coder",
+   "ocr",
+   "embed",
+   "turbo",
+   "q8b",
+   "llama3b",
+   "tiny",
+   "base-en",
+   "kiwix",
+   "repair",
+   "devdocs",
+   "computers",
+   "practical",
+   "education",
+   "travel",
+   "kobold",
+   "ollama",
+   "zip",
+   "restic",
+   "rufus",
+   "rescue",
+   "git",
+   "rg",
+   "zeal",
+   "pandoc",
+   "naps",
+   "uv",
+   "python"
+  ],
+  "Archive-Start.txt": [
+   "llama-win",
+   "q38",
+   "q9b",
+   "q4b",
+   "whisper-win",
+   "gem26",
+   "oss20",
+   "coder",
+   "ocr",
+   "embed",
+   "turbo",
+   "q8b",
+   "llama3b",
+   "tiny",
+   "base-en",
+   "kiwix",
+   "repair",
+   "devdocs",
+   "computers",
+   "practical",
+   "education",
+   "travel",
+   "wiki",
+   "kobold",
+   "ollama",
+   "zip",
+   "restic",
+   "rufus",
+   "rescue",
+   "git",
+   "rg",
+   "zeal",
+   "pandoc",
+   "naps",
+   "uv",
+   "python",
+   "qwen4",
+   "src9",
+   "src4"
+  ]
+ }
+}

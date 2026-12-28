@@ -1,0 +1,3127 @@
+{
+ "date": "2026-12-22",
+ "groups": [
+  {
+   "id": "first",
+   "title": "First run on Windows",
+   "note": "Start here on the RX 7900 XTX. Includes Vulkan and CPU builds, Qwen3.8 27B, Qwen3.5 9B and a 4B fallback."
+  },
+  {
+   "id": "desktop",
+   "title": "Everyday models",
+   "note": "Add a second model family, reasoning, code, OCR, embeddings and transcription after the first run works."
+  },
+  {
+   "id": "portable",
+   "title": "Small PCs and fallback",
+   "note": "CPU-friendly choices for a laptop or 16–32 GB mini PC. Test with a short context."
+  },
+  {
+   "id": "reference",
+   "title": "Repair and technical library",
+   "note": "Kiwix reader, repair guides, reference books, software documentation and technical Q&A."
+  },
+  {
+   "id": "encyclopedia",
+   "title": "Wikipedia and large libraries",
+   "note": "Choose individual collections if needed. Kiwix reader is in the reference group."
+  },
+  {
+   "id": "toolkit",
+   "title": "Recovery and Windows tools",
+   "note": "Portable utilities, alternate AI interfaces, Python and recovery media. Keep drivers separately."
+  },
+  {
+   "id": "more",
+   "title": "Alternative models",
+   "note": "Additional coding, translation, search, language and vision models. Pick based on real tasks."
+  },
+  {
+   "id": "media",
+   "title": "Images, speech and video",
+   "note": "Model components, image runtime and voices. Save workflow dependencies, FFmpeg and voice engines manually."
+  },
+  {
+   "id": "mini64",
+   "title": "64 GB and up",
+   "note": "Try the 4-bit Qwen4 build first. The larger 8-bit files are optional upgrades for image and language tasks."
+  },
+  {
+   "id": "mini128",
+   "title": "128 GB and up",
+   "note": "Budget per computer. Run one large model at a time. These are candidates for testing on high-memory systems."
+  },
+  {
+   "id": "originals",
+   "title": "Original model archives",
+   "note": "Complete upstream file sets for later conversion or customization. These are separate from ready-to-run GGUFs."
+  },
+  {
+   "id": "platforms",
+   "title": "Future computer runtimes",
+   "note": "Choose a build for the actual OS and processor. Save drivers, OS packages and system libraries separately."
+  }
+ ],
+ "items": [
+  {
+   "id": "llama-win",
+   "group": "first",
+   "name": "llama.cpp for Windows",
+   "role": "Windows x64",
+   "note": "Keep the two ZIPs separate. Try Vulkan on the RX 7900 XTX and CPU if drivers are unavailable.  Release b13368.",
+   "link": "https://github.com/ggml-org/llama.cpp/releases/tag/b13368",
+   "files": [
+    {
+     "path": "Software/llama-win/llama-b13368-bin-win-cpu-x64.zip",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cpu-x64.zip",
+     "size": 27446602,
+     "method": "sha256",
+     "digest": "6ddc1b22f4d41c191097cb1474e6ccc64d76f006c2b178cb04c61e64cddc103f"
+    },
+    {
+     "path": "Software/llama-win/llama-b13368-bin-win-vulkan-x64.zip",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-vulkan-x64.zip",
+     "size": 30696248,
+     "method": "sha256",
+     "digest": "77549767d85ad0fa04d8c5823394baad7b24ee032e2f444b065c65d51e125a07"
+    }
+   ],
+   "bytes": 58142850
+  },
+  {
+   "id": "q38",
+   "group": "first",
+   "name": "Qwen3.8 27B",
+   "role": "Daily assistant",
+   "note": "Primary assistant for the Radeon. Start with an 8K context and low reasoning effort. Include the projector to inspect screenshots.",
+   "link": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+   "files": [
+    {
+     "path": "Models/q38/Qwen3.8-27B-UD-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-UD-Q4_K_M.gguf",
+     "size": 16564259744,
+     "method": "sha256",
+     "digest": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+    },
+    {
+     "path": "Models/q38/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/mmproj-F16.gguf",
+     "size": 927607488,
+     "method": "sha256",
+     "digest": "cbb841a9ee0636b2ec172f5bb8df2ea8dfeb01e90fe7c6126581d662a0b4e43e"
+    },
+    {
+     "path": "Models/q38/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/README.md",
+     "size": 6945,
+     "method": "git-blob-sha1",
+     "digest": "37bc3dcc6f6ad7a8d915501b7efb5f6e3dfa7abb"
+    }
+   ],
+   "bytes": 17491874177
+  },
+  {
+   "id": "q9b",
+   "group": "first",
+   "name": "Qwen3.5 9B",
+   "role": "Compact chat",
+   "note": "Compact assistant on a second PC. This is the ready-to-run copy. The original 9B checkpoint is a separate choice for customization.",
+   "link": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/3885219b6810b007914f3a7950a8d1b469d598a5",
+   "files": [
+    {
+     "path": "Models/q9b/Qwen3.5-9B-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/Qwen3.5-9B-Q4_K_M.gguf",
+     "size": 5680522464,
+     "method": "sha256",
+     "digest": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8"
+    },
+    {
+     "path": "Models/q9b/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/mmproj-F16.gguf",
+     "size": 918166080,
+     "method": "sha256",
+     "digest": "f70dc3509053962b0d0d3ee8a7eacebf5d60aa560cad78254ae8698516ae029f"
+    },
+    {
+     "path": "Models/q9b/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/resolve/3885219b6810b007914f3a7950a8d1b469d598a5/README.md",
+     "size": 78888,
+     "method": "git-blob-sha1",
+     "digest": "b876513d670a4d8a0b63b2f3016dea1a5659b245"
+    }
+   ],
+   "bytes": 6598767432
+  },
+  {
+   "id": "q4b",
+   "group": "first",
+   "name": "Qwen3.5 4B",
+   "role": "CPU fallback",
+   "note": "A small chat model for a laptop or a desktop waiting for GPU drivers. Try it in the CPU build of llama.cpp.",
+   "link": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/tree/e87f176479d0855a907a41277aca2f8ee7a09523",
+   "files": [
+    {
+     "path": "Models/q4b/Qwen3.5-4B-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
+     "size": 2740937888,
+     "method": "sha256",
+     "digest": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4"
+    },
+    {
+     "path": "Models/q4b/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/mmproj-F16.gguf",
+     "size": 672423616,
+     "method": "sha256",
+     "digest": "cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864"
+    },
+    {
+     "path": "Models/q4b/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-4B-GGUF/resolve/e87f176479d0855a907a41277aca2f8ee7a09523/README.md",
+     "size": 78906,
+     "method": "git-blob-sha1",
+     "digest": "265d2de0d83ddb04cb105d27413ba83e87bc41dd"
+    }
+   ],
+   "bytes": 3413440410
+  },
+  {
+   "id": "whisper-win",
+   "group": "desktop",
+   "name": "whisper.cpp",
+   "role": "Windows x64",
+   "note": "Use with Whisper Turbo or base.en and a WAV recording.  Release b5907.",
+   "link": "https://github.com/ggml-org/whisper.cpp/releases/tag/b5907",
+   "files": [
+    {
+     "path": "Software/whisper-win/whisper-bin-x64.zip",
+     "url": "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip",
+     "size": 9168428,
+     "method": "sha256",
+     "digest": "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b"
+    }
+   ],
+   "bytes": 9168428
+  },
+  {
+   "id": "gem26",
+   "group": "desktop",
+   "name": "Gemma 4 26B A4B IT",
+   "role": "Vision",
+   "note": "A second model family for diagrams, screenshots and charts. Supply page images for scanned documents.",
+   "link": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/tree/c099eb48e663fd284577b04978a94ffccb261841",
+   "files": [
+    {
+     "path": "Models/gem26/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-UD-Q4_K_M.gguf",
+     "size": 16947541728,
+     "method": "sha256",
+     "digest": "f2c28b3dc4776931ac6f879e11f203dec637ea0f14267a86ec8f6165f63f293f"
+    },
+    {
+     "path": "Models/gem26/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/mmproj-F16.gguf",
+     "size": 1193058784,
+     "method": "sha256",
+     "digest": "418a6d8723067cd712235facbbc5cba6c8fbbd413fc1292d2aace5a027d5a42f"
+    },
+    {
+     "path": "Models/gem26/README.md",
+     "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/README.md",
+     "size": 28516,
+     "method": "git-blob-sha1",
+     "digest": "4a9834f29bb0224f005465beccd29a61c87b5960"
+    }
+   ],
+   "bytes": 18140629028
+  },
+  {
+   "id": "oss20",
+   "group": "desktop",
+   "name": "gpt-oss 20B",
+   "role": "Reasoning",
+   "note": "Text-only problem solving, math and a second opinion on code. Keep the native MXFP4 version.",
+   "link": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/tree/41e8a94d15d62070b36cf4553a0250717ecf46b8",
+   "files": [
+    {
+     "path": "Models/oss20/gpt-oss-20b-MXFP4.gguf",
+     "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/gpt-oss-20b-MXFP4.gguf",
+     "size": 12109566624,
+     "method": "sha256",
+     "digest": "27cd6c432c7672cb812a92f611cf3ba7bbc35928262bb1e1253ff4ee6ae35901"
+    },
+    {
+     "path": "Models/oss20/README.md",
+     "url": "https://huggingface.co/ggml-org/gpt-oss-20b-GGUF/resolve/41e8a94d15d62070b36cf4553a0250717ecf46b8/README.md",
+     "size": 478,
+     "method": "git-blob-sha1",
+     "digest": "295fee6ab20a13315cfba14ffba95482f1c6e9fc"
+    }
+   ],
+   "bytes": 12109567102
+  },
+  {
+   "id": "coder",
+   "group": "desktop",
+   "name": "Qwen3-Coder 30B A3B Instruct",
+   "role": "Coding",
+   "note": "Dedicated text model for programming, code reviews and debugging. Save your repositories and build dependencies too.",
+   "link": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/tree/b17cb02dd882d5b6ab62fc777ad2995f19668350",
+   "files": [
+    {
+     "path": "Models/coder/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/resolve/b17cb02dd882d5b6ab62fc777ad2995f19668350/Qwen3-Coder-30B-A3B-Instruct-Q4_K_M.gguf",
+     "size": 18556689568,
+     "method": "sha256",
+     "digest": "fadc3e5f8d42bf7e894a785b05082e47daee4df26680389817e2093056f088ad"
+    },
+    {
+     "path": "Models/coder/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF/resolve/b17cb02dd882d5b6ab62fc777ad2995f19668350/README.md",
+     "size": 8413,
+     "method": "git-blob-sha1",
+     "digest": "7beb1f278127fd8ff363ddeb88f18a227b031ef3"
+    }
+   ],
+   "bytes": 18556697981
+  },
+  {
+   "id": "ocr",
+   "group": "desktop",
+   "name": "GLM-OCR",
+   "role": "Scanned pages",
+   "note": "Extract text from page images with llama.cpp and the matching projector. Keep OCR prompts and a sample page.",
+   "link": "https://huggingface.co/ggml-org/GLM-OCR-GGUF/tree/65a42de1148dbed2297e922b5dbc7d9b70c36578",
+   "files": [
+    {
+     "path": "Models/ocr/GLM-OCR-Q8_0.gguf",
+     "url": "https://huggingface.co/ggml-org/GLM-OCR-GGUF/resolve/65a42de1148dbed2297e922b5dbc7d9b70c36578/GLM-OCR-Q8_0.gguf",
+     "size": 950433408,
+     "method": "sha256",
+     "digest": "45bc244a6446aff850521dc41f18bc8d7105ad5f0c2c8c28af04e7cc4f4d50b1"
+    },
+    {
+     "path": "Models/ocr/mmproj-GLM-OCR-Q8_0.gguf",
+     "url": "https://huggingface.co/ggml-org/GLM-OCR-GGUF/resolve/65a42de1148dbed2297e922b5dbc7d9b70c36578/mmproj-GLM-OCR-Q8_0.gguf",
+     "size": 484403648,
+     "method": "sha256",
+     "digest": "9c4b58e33e316ed142eb5dcb41abec3844d3e6e5dc361ffb782c3fa9d175141f"
+    },
+    {
+     "path": "Models/ocr/README.md",
+     "url": "https://huggingface.co/ggml-org/GLM-OCR-GGUF/resolve/65a42de1148dbed2297e922b5dbc7d9b70c36578/README.md",
+     "size": 239,
+     "method": "git-blob-sha1",
+     "digest": "84a29e7f8b5d7e1efe7b17eb2d3ea66c7a5596ba"
+    }
+   ],
+   "bytes": 1434837295
+  },
+  {
+   "id": "embed",
+   "group": "desktop",
+   "name": "Qwen3 Embedding 0.6B",
+   "role": "Search",
+   "note": "Find passages by meaning. Use an embedding server with a compatible indexer. Save both your documents and the search index.",
+   "link": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/tree/370f27d7550e0def9b39c1f16d3fbaa13aa67728",
+   "files": [
+    {
+     "path": "Models/embed/Qwen3-Embedding-0.6B-Q8_0.gguf",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/Qwen3-Embedding-0.6B-Q8_0.gguf",
+     "size": 639150592,
+     "method": "sha256",
+     "digest": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439"
+    },
+    {
+     "path": "Models/embed/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF/resolve/370f27d7550e0def9b39c1f16d3fbaa13aa67728/README.md",
+     "size": 11889,
+     "method": "git-blob-sha1",
+     "digest": "7c61a2fd3e95c941b3e42eae96e9a264c299a6f0"
+    }
+   ],
+   "bytes": 639162481
+  },
+  {
+   "id": "turbo",
+   "group": "desktop",
+   "name": "Whisper large-v3-turbo",
+   "role": "Transcription",
+   "note": "Transcribe recordings and dictate offline with whisper.cpp. Keep FFmpeg for audio conversion.",
+   "link": "https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1",
+   "files": [
+    {
+     "path": "Models/turbo/ggml-large-v3-turbo.bin",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3-turbo.bin",
+     "size": 1624555275,
+     "method": "sha256",
+     "digest": "1fc70f774d38eb169993ac391eea357ef47c88757ef72ee5943879b7e8e2bc69"
+    },
+    {
+     "path": "Models/turbo/README.md",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
+     "size": 3196,
+     "method": "git-blob-sha1",
+     "digest": "bb0749e3c17cdf1d040a7e95fbf45610a212ec0a"
+    }
+   ],
+   "bytes": 1624558471
+  },
+  {
+   "id": "q8b",
+   "group": "portable",
+   "name": "Qwen3 8B",
+   "role": "Smaller PC",
+   "note": "Text chat and lookups on a modest desktop. Chris Sherwood’s general off-grid pick.",
+   "link": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/tree/7c41481f57cb95916b40956ab2f0b139b296d974",
+   "files": [
+    {
+     "path": "Models/q8b/Qwen3-8B-Q4_K_M.gguf",
+     "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+     "size": 5027783488,
+     "method": "sha256",
+     "digest": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785"
+    },
+    {
+     "path": "Models/q8b/LICENSE",
+     "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/LICENSE",
+     "size": 11544,
+     "method": "git-blob-sha1",
+     "digest": "6f9739bb281a3d2ade8fb5f6dd6dde597a739c80"
+    },
+    {
+     "path": "Models/q8b/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/README.md",
+     "size": 7577,
+     "method": "git-blob-sha1",
+     "digest": "3b55dd0ba5cb12c559f87dea67edf8c48154ec62"
+    }
+   ],
+   "bytes": 5027802609
+  },
+  {
+   "id": "llama3b",
+   "group": "portable",
+   "name": "Llama 3.2 3B Instruct",
+   "role": "Fallback",
+   "note": "Small text-only fallback. Read Meta’s Llama 3.2 terms before using.",
+   "link": "https://huggingface.co/unsloth/Llama-3.2-3B-Instruct-GGUF/tree/e7d0997e49c9cb00d88b4c1a6a16aa894b0bbc31",
+   "files": [
+    {
+     "path": "Models/llama3b/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/Llama-3.2-3B-Instruct-GGUF/resolve/e7d0997e49c9cb00d88b4c1a6a16aa894b0bbc31/Llama-3.2-3B-Instruct-Q4_K_M.gguf",
+     "size": 2019377600,
+     "method": "sha256",
+     "digest": "6c99cc00ae910f6a532a80022cb4bc1939094527a089c29294b841c0bd87f74d"
+    },
+    {
+     "path": "Models/llama3b/README.md",
+     "url": "https://huggingface.co/unsloth/Llama-3.2-3B-Instruct-GGUF/resolve/e7d0997e49c9cb00d88b4c1a6a16aa894b0bbc31/README.md",
+     "size": 5798,
+     "method": "git-blob-sha1",
+     "digest": "c5e45723c0fb2ca252501d1b32920d7b510a9f2e"
+    }
+   ],
+   "bytes": 2019383398
+  },
+  {
+   "id": "tiny",
+   "group": "portable",
+   "name": "Qwen3.5 0.8B",
+   "role": "Tiny fallback",
+   "note": "Simple tasks on limited hardware. Check its answers carefully.",
+   "link": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/tree/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+   "files": [
+    {
+     "path": "Models/tiny/Qwen3.5-0.8B-Q8_0.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/Qwen3.5-0.8B-Q8_0.gguf",
+     "size": 811843840,
+     "method": "sha256",
+     "digest": "0ad885ffd4bb022fc4f0d33a3308fa108ef8613159d3b3a67e23abca056b7a6c"
+    },
+    {
+     "path": "Models/tiny/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/mmproj-F16.gguf",
+     "size": 204987232,
+     "method": "sha256",
+     "digest": "56e4c6cfe73b0c82e3e82bc518d7591997e61d81f723fc41a586f4fa69ea2453"
+    },
+    {
+     "path": "Models/tiny/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3.5-0.8B-GGUF/resolve/6ab461498e2023f6e3c1baea90a8f0fe38ab64d0/README.md",
+     "size": 62950,
+     "method": "git-blob-sha1",
+     "digest": "a2a3a7c996504b109d8d81bf3e000b3f7cf241b6"
+    }
+   ],
+   "bytes": 1016894022
+  },
+  {
+   "id": "base-en",
+   "group": "portable",
+   "name": "Whisper base.en",
+   "role": "CPU speech",
+   "note": "A small English transcription option if your main computer is unavailable.",
+   "link": "https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1",
+   "files": [
+    {
+     "path": "Models/base-en/ggml-base.en.bin",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-base.en.bin",
+     "size": 147964211,
+     "method": "sha256",
+     "digest": "a03779c86df3323075f5e796cb2ce5029f00ec8869eee3fdfb897afe36c6d002"
+    },
+    {
+     "path": "Models/base-en/README.md",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
+     "size": 3196,
+     "method": "git-blob-sha1",
+     "digest": "bb0749e3c17cdf1d040a7e95fbf45610a212ec0a"
+    }
+   ],
+   "bytes": 147967407
+  },
+  {
+   "id": "kiwix",
+   "group": "reference",
+   "name": "Kiwix JS reader",
+   "role": "Windows x64",
+   "note": "Unpack to read ZIM archives. Kiwix Desktop is an alternative in the manual checklist.  Release v3.9.3.",
+   "link": "https://github.com/kiwix/kiwix-js-pwa/releases/tag/v3.9.3",
+   "files": [
+    {
+     "path": "Software/kiwix/kiwix_js_windows-3.9.3-N-win-x64.zip",
+     "url": "https://github.com/kiwix/kiwix-js-pwa/releases/download/v3.9.3/kiwix_js_windows-3.9.3-N-win-x64.zip",
+     "size": 228393486,
+     "method": "sha256",
+     "digest": "f1abc945d1d0d9ff89d84048e796c6d59c03701974d0f1c8a25842c9da035a15"
+    }
+   ],
+   "bytes": 228393486
+  },
+  {
+   "id": "repair",
+   "group": "reference",
+   "name": "Repair manuals",
+   "role": "Kiwix ZIM",
+   "note": "iFixit, Restarters and the FreeCAD wiki.",
+   "link": "https://download.kiwix.org/zim/ifixit/",
+   "files": [
+    {
+     "path": "Library/ifixit_en_all_2026-12.zim",
+     "url": "https://download.kiwix.org/zim/ifixit/ifixit_en_all_2026-12.zim",
+     "size": 4261438116,
+     "method": "sha256",
+     "digest": "42a7940cd71c44468055fd7d40837d45e51f2762a4e7da33a28f7ee3e2e6e003"
+    },
+    {
+     "path": "Library/restarters_en_all_maxi_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/other/restarters_en_all_maxi_2026-10.zim",
+     "size": 17044635,
+     "method": "sha256",
+     "digest": "c57dddaee3d82f735292ee62b4e29e9dd90ba898d5ae691863d2c56eb99999bd"
+    },
+    {
+     "path": "Library/wiki.freecad.org_en_all_maxi_2026-12.zim",
+     "url": "https://download.kiwix.org/zim/other/wiki.freecad.org_en_all_maxi_2026-12.zim",
+     "size": 166446965,
+     "method": "sha256",
+     "digest": "f0b1eb76bcec2556f4e43def260da304470f6bc5ec45531ee07a393adc67bd20"
+    }
+   ],
+   "bytes": 4444929716
+  },
+  {
+   "id": "devdocs",
+   "group": "reference",
+   "name": "Developer documentation",
+   "role": "Kiwix ZIM",
+   "note": "Python, Git, C++, PowerShell, JavaScript, HTML, CSS and Rust.",
+   "link": "https://download.kiwix.org/zim/devdocs/",
+   "files": [
+    {
+     "path": "Library/devdocs_en_powershell_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_powershell_2026-10.zim",
+     "size": 1987834,
+     "method": "sha256",
+     "digest": "845e4664886e3b6b51e5313786d9848b7b6759b58a6a2e7491459dfb4551611f"
+    },
+    {
+     "path": "Library/devdocs_en_cpp_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_cpp_2026-10.zim",
+     "size": 8048596,
+     "method": "sha256",
+     "digest": "ee485e3551b3b8fcd7690126ddfd8d96a63b8c85b7bd81c6cb34a89a1a0a0179"
+    },
+    {
+     "path": "Library/devdocs_en_css_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_css_2026-10.zim",
+     "size": 2732639,
+     "method": "sha256",
+     "digest": "3f286000670d80d013d0385c580ef13b9307a2065bd3be0cf7d6cf792c00bab2"
+    },
+    {
+     "path": "Library/devdocs_en_html_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_html_2026-10.zim",
+     "size": 1721660,
+     "method": "sha256",
+     "digest": "c0e1f40b73fd9831b48cda124e167c0847a779972afc406a27cd842edc909516"
+    },
+    {
+     "path": "Library/devdocs_en_javascript_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_javascript_2026-10.zim",
+     "size": 2641021,
+     "method": "sha256",
+     "digest": "a4a70cffdc68d2c70d40ff6bd55bf42c70d2e18c2445e5b481b22d6b9495f344"
+    },
+    {
+     "path": "Library/devdocs_en_git_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_git_2026-10.zim",
+     "size": 1588644,
+     "method": "sha256",
+     "digest": "9f458df135af723d54279b0a55cffe8428b4f6453adeeef830635a01f63f5a6a"
+    },
+    {
+     "path": "Library/devdocs_en_python_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_python_2026-10.zim",
+     "size": 4775641,
+     "method": "sha256",
+     "digest": "f9ac72bb99c0b29f57ddff1c686e83b63b35568d35dc58b63bdd7ef554a83009"
+    },
+    {
+     "path": "Library/devdocs_en_rust_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/devdocs/devdocs_en_rust_2026-10.zim",
+     "size": 6229825,
+     "method": "sha256",
+     "digest": "90350f0cf55b26190b7fdc3b52f06fb263d835d4458f7c870be15a0a6a856023"
+    }
+   ],
+   "bytes": 29725860
+  },
+  {
+   "id": "computers",
+   "group": "reference",
+   "name": "Computer troubleshooting",
+   "role": "Kiwix ZIM",
+   "note": "Super User, Ask Ubuntu, Server Fault, Raspberry Pi and Unix Q&A.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/",
+   "files": [
+    {
+     "path": "Library/superuser.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/superuser.com_en_all_2026-10.zim",
+     "size": 4014454341,
+     "method": "sha256",
+     "digest": "e2392c0ccb7627740c4bd8e922d41b5d592da35ab4985f89d833298dc7e92f76"
+    },
+    {
+     "path": "Library/askubuntu.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/askubuntu.com_en_all_2026-10.zim",
+     "size": 2767228112,
+     "method": "sha256",
+     "digest": "126123033e9f06b9a98461be2c57c926b9501e80cf7851ba110a57574a97d248"
+    },
+    {
+     "path": "Library/serverfault.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/serverfault.com_en_all_2026-10.zim",
+     "size": 1636338002,
+     "method": "sha256",
+     "digest": "b734f98236e2190d508f60e73cd24ac1f2708b16c2b1d9f7ba5851228a781692"
+    },
+    {
+     "path": "Library/raspberrypi.stackexchange.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/raspberrypi.stackexchange.com_en_all_2026-10.zim",
+     "size": 298502933,
+     "method": "sha256",
+     "digest": "e66ad00f65531d2e8863ad6c7a24a1e4d29cb837abebfd0b83ce2e2c16e99e9b"
+    },
+    {
+     "path": "Library/unix.stackexchange.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/unix.stackexchange.com_en_all_2026-10.zim",
+     "size": 1316253305,
+     "method": "sha256",
+     "digest": "793f0fbaf64e9eb8d2fd59fec80f62cf94acb22ca94c87eb25ae145dd589e551"
+    }
+   ],
+   "bytes": 10032776693
+  },
+  {
+   "id": "practical",
+   "group": "reference",
+   "name": "Home and workshop",
+   "role": "Kiwix ZIM",
+   "note": "DIY, gardening, electronics, mechanics and Appropedia. Check technical advice against manufacturer manuals.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/",
+   "files": [
+    {
+     "path": "Library/diy.stackexchange.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/diy.stackexchange.com_en_all_2026-10.zim",
+     "size": 2086024326,
+     "method": "sha256",
+     "digest": "df795a094698282164ddee422814f88bf84841a2413c89ac23401efd71f22731"
+    },
+    {
+     "path": "Library/gardening.stackexchange.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/gardening.stackexchange.com_en_all_2026-10.zim",
+     "size": 933097375,
+     "method": "sha256",
+     "digest": "8079b77ba40d830c31cdfa0e3f43a100e9d9488d856b10ffb3aca4e829594e6e"
+    },
+    {
+     "path": "Library/electronics.stackexchange.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/electronics.stackexchange.com_en_all_2026-10.zim",
+     "size": 4261397539,
+     "method": "sha256",
+     "digest": "b28e58b24ed55c602265729b34b0c6cc4e12228e6fe2f55df5b5e9eae169b266"
+    },
+    {
+     "path": "Library/mechanics.stackexchange.com_en_all_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/mechanics.stackexchange.com_en_all_2026-10.zim",
+     "size": 341672133,
+     "method": "sha256",
+     "digest": "3b8790dcde480f466d0d55fae23941cdb1f06ff464a77168f27110f98d8eb923"
+    },
+    {
+     "path": "Library/appropedia_en_all_maxi_2026-02.zim",
+     "url": "https://download.kiwix.org/zim/other/appropedia_en_all_maxi_2026-02.zim",
+     "size": 581641351,
+     "method": "sha256",
+     "digest": "dcf200ba723c27397e1c9a2e4891ff91fa13993df1fa285315190d8525a53469"
+    }
+   ],
+   "bytes": 8203832724
+  },
+  {
+   "id": "education",
+   "group": "reference",
+   "name": "Books and learning",
+   "role": "Kiwix ZIM",
+   "note": "Wikibooks, Open Textbook Library, freeCodeCamp and PhET. Check individual interactive resources offline.",
+   "link": "https://download.kiwix.org/zim/wikibooks/",
+   "files": [
+    {
+     "path": "Library/wikibooks_en_all_maxi_2026-10.zim",
+     "url": "https://download.kiwix.org/zim/wikibooks/wikibooks_en_all_maxi_2026-10.zim",
+     "size": 4739739728,
+     "method": "sha256",
+     "digest": "835014cde2c385f80a6388847fb8962429966a3a64a03b58552f1684cc83e7c8"
+    },
+    {
+     "path": "Library/open-textbook-library_en_all_2026-11c.zim",
+     "url": "https://download.kiwix.org/zim/other/open-textbook-library_en_all_2026-11c.zim",
+     "size": 3356542613,
+     "method": "sha256",
+     "digest": "f2c7984e12e62e3a4777f42a793629c3065ff8990e93bddb214931b9320fe324"
+    },
+    {
+     "path": "Library/freecodecamp_en_all_2026-11.zim",
+     "url": "https://download.kiwix.org/zim/freecodecamp/freecodecamp_en_all_2026-11.zim",
+     "size": 11701519,
+     "method": "sha256",
+     "digest": "664b8a99416e3375c75e05ea106b9bd307eefdaa0a3aef7657717dd01a951ae3"
+    },
+    {
+     "path": "Library/phet_en_all_2026-11.zim",
+     "url": "https://download.kiwix.org/zim/phet/phet_en_all_2026-11.zim",
+     "size": 114909149,
+     "method": "sha256",
+     "digest": "25ce14ab54c0ad3169f6962f8d01b377754fee4ce7b3b655dd4dd5a1a96061b2"
+    }
+   ],
+   "bytes": 8222893009
+  },
+  {
+   "id": "travel",
+   "group": "reference",
+   "name": "Wikivoyage",
+   "role": "Kiwix ZIM",
+   "note": "English travel reference. Save regional maps separately.",
+   "link": "https://download.kiwix.org/zim/wikivoyage/",
+   "files": [
+    {
+     "path": "Library/wikivoyage_en_all_maxi_2026-12.zim",
+     "url": "https://download.kiwix.org/zim/wikivoyage/wikivoyage_en_all_maxi_2026-12.zim",
+     "size": 1081020568,
+     "method": "sha256",
+     "digest": "61101566fa74bef7a2e5f3d02eb0174e9b15f9fa8a9d1b6015fcb29dd72019ac"
+    }
+   ],
+   "bytes": 1081020568
+  },
+  {
+   "id": "wiki",
+   "group": "encyclopedia",
+   "name": "English Wikipedia with images",
+   "role": "Kiwix ZIM",
+   "note": "August 2026 edition. Keep a copy of the reader.",
+   "link": "https://download.kiwix.org/zim/wikipedia/",
+   "files": [
+    {
+     "path": "Library/wikipedia_en_all_maxi_2026-08.zim",
+     "url": "https://download.kiwix.org/zim/wikipedia/wikipedia_en_all_maxi_2026-08.zim",
+     "size": 127418087648,
+     "method": "sha256",
+     "digest": "34162d18b9f96f494eac48a73a309c72e0bc95d85f76be405d0f5de795854aa6"
+    }
+   ],
+   "bytes": 127418087648
+  },
+  {
+   "id": "books",
+   "group": "encyclopedia",
+   "name": "Project Gutenberg",
+   "role": "Kiwix ZIM",
+   "note": "November 2025 English book collection. Allow extra space for the large single file.",
+   "link": "https://download.kiwix.org/zim/gutenberg/",
+   "files": [
+    {
+     "path": "Library/gutenberg_en_all_2025-11.zim",
+     "url": "https://download.kiwix.org/zim/gutenberg/gutenberg_en_all_2025-11.zim",
+     "size": 221251590584,
+     "method": "sha256",
+     "digest": "01677c8d554a1cab2cbfd020ac99ebca7dd6c74d3ce0d13f266a2ba603dfaf28"
+    }
+   ],
+   "bytes": 221251590584
+  },
+  {
+   "id": "dictionary",
+   "group": "encyclopedia",
+   "name": "Wiktionary",
+   "role": "Kiwix ZIM",
+   "note": "English dictionary and language reference.",
+   "link": "https://download.kiwix.org/zim/wiktionary/",
+   "files": [
+    {
+     "path": "Library/wiktionary_en_all_nopic_2026-11.zim",
+     "url": "https://download.kiwix.org/zim/wiktionary/wiktionary_en_all_nopic_2026-11.zim",
+     "size": 14847562421,
+     "method": "sha256",
+     "digest": "a2909d79f62ae05b644310566d68e766100fe7cdd5a061b0e4f2a585c853b8fb"
+    }
+   ],
+   "bytes": 14847562421
+  },
+  {
+   "id": "stack",
+   "group": "encyclopedia",
+   "name": "Stack Overflow",
+   "role": "Kiwix ZIM",
+   "note": "English programming Q&A. Verify answers against the software version you have.",
+   "link": "https://download.kiwix.org/zim/stack_exchange/",
+   "files": [
+    {
+     "path": "Library/stackoverflow.com_en_all_2026-07.zim",
+     "url": "https://download.kiwix.org/zim/stack_exchange/stackoverflow.com_en_all_2026-07.zim",
+     "size": 114855633696,
+     "method": "sha256",
+     "digest": "2878fd0bbc4d0d7a05249bc04f45b71f183c09929a843308b923190f1d15436f"
+    }
+   ],
+   "bytes": 114855633696
+  },
+  {
+   "id": "kobold",
+   "group": "toolkit",
+   "name": "KoboldCpp",
+   "role": "Windows x64",
+   "note": "Vulkan-capable alternative for GGUF chat.  Release v1.127.",
+   "link": "https://github.com/LostRuins/koboldcpp/releases/tag/v1.127",
+   "files": [
+    {
+     "path": "Software/kobold/koboldcpp-nocuda.exe",
+     "url": "https://github.com/LostRuins/koboldcpp/releases/download/v1.127/koboldcpp-nocuda.exe",
+     "size": 91170762,
+     "method": "sha256",
+     "digest": "9171e56a8df658df5cb77fe49a9df3a9d400cd6ff79cea001cea1145d67d7ca8"
+    }
+   ],
+   "bytes": 91170762
+  },
+  {
+   "id": "ollama",
+   "group": "toolkit",
+   "name": "Ollama for Windows",
+   "role": "Windows x64",
+   "note": "Portable standard and ROCm packages. Save an offline configuration and import compatible local GGUFs.  Release v0.40.25.",
+   "link": "https://github.com/ollama/ollama/releases/tag/v0.40.25",
+   "files": [
+    {
+     "path": "Software/ollama/ollama-windows-amd64-rocm.zip",
+     "url": "https://github.com/ollama/ollama/releases/download/v0.40.25/ollama-windows-amd64-rocm.zip",
+     "size": 343002051,
+     "method": "sha256",
+     "digest": "454aafac3ede86b169ba262ca9e845991fd2e3830cfe83e3e7e54f5902dca9bf"
+    },
+    {
+     "path": "Software/ollama/ollama-windows-amd64.zip",
+     "url": "https://github.com/ollama/ollama/releases/download/v0.40.25/ollama-windows-amd64.zip",
+     "size": 1808745969,
+     "method": "sha256",
+     "digest": "200af8fb0c11526e1f35fff6302edd18908e571da77d30a228eeed49a73b0ec1"
+    }
+   ],
+   "bytes": 2151748020
+  },
+  {
+   "id": "zip",
+   "group": "toolkit",
+   "name": "7-Zip",
+   "role": "Windows x64",
+   "note": "Extract ZIP and 7z packages.  Release 26.06.",
+   "link": "https://github.com/ip7z/7zip/releases/tag/26.06",
+   "files": [
+    {
+     "path": "Software/zip/7z2606-x64.exe",
+     "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.exe",
+     "size": 1659704,
+     "method": "sha256",
+     "digest": "9b697f65ecc2d9b0152f5ee96d72dde522a7827690349d9307935dacf40f42ec"
+    }
+   ],
+   "bytes": 1659704
+  },
+  {
+   "id": "restic",
+   "group": "toolkit",
+   "name": "restic",
+   "role": "Windows x64",
+   "note": "Backup utility. Store the repository password independently.  Release v0.20.0.",
+   "link": "https://github.com/restic/restic/releases/tag/v0.20.0",
+   "files": [
+    {
+     "path": "Software/restic/restic_0.20.0_windows_amd64.zip",
+     "url": "https://github.com/restic/restic/releases/download/v0.20.0/restic_0.20.0_windows_amd64.zip",
+     "size": 13944434,
+     "method": "sha256",
+     "digest": "bba9061c3dce081701ab353ec8cb73a78be73b71a538aad560f2d1067602b7fe"
+    }
+   ],
+   "bytes": 13944434
+  },
+  {
+   "id": "rufus",
+   "group": "toolkit",
+   "name": "Rufus",
+   "role": "Windows x64",
+   "note": "Portable USB writer. Writing a boot USB erases that USB.  Release v4.16.",
+   "link": "https://github.com/pbatard/rufus/releases/tag/v4.16",
+   "files": [
+    {
+     "path": "Software/rufus/rufus-4.16p.exe",
+     "url": "https://github.com/pbatard/rufus/releases/download/v4.16/rufus-4.16p.exe",
+     "size": 1985016,
+     "method": "sha256",
+     "digest": "8351a56c134aa6dd26a930d702cc3fd57f11ef90b17e55a8de960d5a73d46cfc"
+    }
+   ],
+   "bytes": 1985016
+  },
+  {
+   "id": "rescue",
+   "group": "toolkit",
+   "name": "Rescuezilla",
+   "role": "Bootable x64",
+   "note": "Live recovery ISO. Confirm the boot media detects your storage.  Release 2.6.2.",
+   "link": "https://github.com/rescuezilla/rescuezilla/releases/tag/2.6.2",
+   "files": [
+    {
+     "path": "Software/rescue/rescuezilla-2.6.2-64bit.resolute.iso",
+     "url": "https://github.com/rescuezilla/rescuezilla/releases/download/2.6.2/rescuezilla-2.6.2-64bit.resolute.iso",
+     "size": 1722134528,
+     "method": "sha256",
+     "digest": "20dfdad31d3da56b8dd3978159721f19071916f65e123003a850fdecec85ae3f"
+    }
+   ],
+   "bytes": 1722134528
+  },
+  {
+   "id": "git",
+   "group": "toolkit",
+   "name": "Portable Git",
+   "role": "Windows x64",
+   "note": "Keep source history, submodules and real LFS content.  Release v2.56.1.windows.2.",
+   "link": "https://github.com/git-for-windows/git/releases/tag/v2.56.1.windows.2",
+   "files": [
+    {
+     "path": "Software/git/PortableGit-2.56.1.2-64-bit.7z.exe",
+     "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/PortableGit-2.56.1.2-64-bit.7z.exe",
+     "size": 69576064,
+     "method": "sha256",
+     "digest": "61c3b2828a05e801c8b0f70abfd6df3d8af8c25dfd117d96aadb28f6f326f391"
+    }
+   ],
+   "bytes": 69576064
+  },
+  {
+   "id": "rg",
+   "group": "toolkit",
+   "name": "ripgrep",
+   "role": "Windows x64",
+   "note": "Full-text search for local source and notes.  Release 16.0.0.",
+   "link": "https://github.com/BurntSushi/ripgrep/releases/tag/16.0.0",
+   "files": [
+    {
+     "path": "Software/rg/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+     "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+     "size": 1782487,
+     "method": "sha256",
+     "digest": "f418ae83e63046a94a7b5f3a44bf3a169f66e689164856ecee02547131c73931"
+    }
+   ],
+   "bytes": 1782487
+  },
+  {
+   "id": "zeal",
+   "group": "toolkit",
+   "name": "Zeal",
+   "role": "Windows x64",
+   "note": "Keep docsets separately after the first run.  Release v0.9.2.",
+   "link": "https://github.com/zealdocs/zeal/releases/tag/v0.9.2",
+   "files": [
+    {
+     "path": "Software/zeal/zeal-0.9.2-portable-windows-x64.zip",
+     "url": "https://github.com/zealdocs/zeal/releases/download/v0.9.2/zeal-0.9.2-portable-windows-x64.zip",
+     "size": 127074475,
+     "method": "sha256",
+     "digest": "8a3a757535747fd92115241267fd6959e1a4ddfe84aea938ce43760ab611475c"
+    }
+   ],
+   "bytes": 127074475
+  },
+  {
+   "id": "pandoc",
+   "group": "toolkit",
+   "name": "Pandoc",
+   "role": "Windows x64",
+   "note": "Convert documents to Markdown and plain text.  Release 3.15.",
+   "link": "https://github.com/jgm/pandoc/releases/tag/3.15",
+   "files": [
+    {
+     "path": "Software/pandoc/pandoc-3.15-windows-x86_64.zip",
+     "url": "https://github.com/jgm/pandoc/releases/download/3.15/pandoc-3.15-windows-x86_64.zip",
+     "size": 46261717,
+     "method": "sha256",
+     "digest": "e2a4ef90759932b574f4e4afcf624b7f8b9b14cbba8744e86266a9096d351247"
+    }
+   ],
+   "bytes": 46261717
+  },
+  {
+   "id": "naps",
+   "group": "toolkit",
+   "name": "NAPS2",
+   "role": "Windows x64",
+   "note": "Document scanning. Save the OCR language packs too.  Release v8.6.1.",
+   "link": "https://github.com/cyanfish/naps2/releases/tag/v8.6.1",
+   "files": [
+    {
+     "path": "Software/naps/naps2-8.6.1-win-x64.zip",
+     "url": "https://github.com/cyanfish/naps2/releases/download/v8.6.1/naps2-8.6.1-win-x64.zip",
+     "size": 67353616,
+     "method": "sha256",
+     "digest": "62edd2b2a833dc097a0c8395de37757702ed19be2ade95921749a804a68927ae"
+    }
+   ],
+   "bytes": 67353616
+  },
+  {
+   "id": "uv",
+   "group": "toolkit",
+   "name": "uv",
+   "role": "Windows x64",
+   "note": "Python environments. Cache the packages needed on each platform.  Release 0.14.0.",
+   "link": "https://github.com/astral-sh/uv/releases/tag/0.14.0",
+   "files": [
+    {
+     "path": "Software/uv/uv-x86_64-pc-windows-msvc.zip",
+     "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
+     "size": 15809813,
+     "method": "sha256",
+     "digest": "4599e5fcab7f4eb1c1524c2ead0a95f825971b5d32015cdc22477193b4b7e27f"
+    }
+   ],
+   "bytes": 15809813
+  },
+  {
+   "id": "python",
+   "group": "toolkit",
+   "name": "Python 3.14.11",
+   "role": "Windows x64",
+   "note": "Full installer matching this computer. AI libraries may require another Python version.",
+   "link": "https://www.python.org/ftp/python/3.14.11/",
+   "files": [
+    {
+     "path": "Software/python/python-3.14.11-amd64.exe",
+     "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe",
+     "size": 33396784,
+     "method": "sha256",
+     "digest": "6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae"
+    }
+   ],
+   "bytes": 33396784
+  },
+  {
+   "id": "translate",
+   "group": "more",
+   "name": "TranslateGemma 12B IT",
+   "role": "Translation",
+   "note": "Save the model card and language-code prompt format. Test the language pairs you actually need before relying on it.",
+   "link": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/tree/41d7c8aa650b26791225ad9d0597e674e680da96",
+   "files": [
+    {
+     "path": "Models/translate/translategemma-12b-it.Q4_K_M.gguf",
+     "url": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/41d7c8aa650b26791225ad9d0597e674e680da96/translategemma-12b-it.Q4_K_M.gguf",
+     "size": 7300794112,
+     "method": "sha256",
+     "digest": "b7aac4b4be7ab0c49b6556c29c4467e74313df7f1e95d9f9676bb2adf0afa528"
+    },
+    {
+     "path": "Models/translate/translategemma-12b-it.mmproj-f16.gguf",
+     "url": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/41d7c8aa650b26791225ad9d0597e674e680da96/translategemma-12b-it.mmproj-f16.gguf",
+     "size": 854200640,
+     "method": "sha256",
+     "digest": "934fde3d18626c1a2f07413141bb22f074f4f19d4582fa0ecfb6b2d06e43fbee"
+    },
+    {
+     "path": "Models/translate/README.md",
+     "url": "https://huggingface.co/mradermacher/translategemma-12b-it-GGUF/resolve/41d7c8aa650b26791225ad9d0597e674e680da96/README.md",
+     "size": 4404,
+     "method": "git-blob-sha1",
+     "digest": "e156567c5a14d00e98d3af3962c41b9b05724351"
+    }
+   ],
+   "guide": "https://huggingface.co/google/translategemma-12b-it",
+   "bytes": 8154999156
+  },
+  {
+   "id": "gem12",
+   "group": "more",
+   "name": "Gemma 4 12B IT",
+   "role": "Compact vision",
+   "note": "A lighter multimodal option for document pages. Try this first if the larger Gemma model leaves too little memory.",
+   "link": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/tree/fc034cfff751157913579611efad8462ac1be606",
+   "files": [
+    {
+     "path": "Models/gem12/gemma-4-12b-it-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/gemma-4-12b-it-Q4_K_M.gguf",
+     "size": 7121861440,
+     "method": "sha256",
+     "digest": "0a270ec9fe6b34f4a0d33992b6135117b484ebc4766ab76b51d4ae8c457e4c42"
+    },
+    {
+     "path": "Models/gem12/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/mmproj-F16.gguf",
+     "size": 175115840,
+     "method": "sha256",
+     "digest": "91f086971e56d7a7d8d39e271873fccdb49541bd259d6e02c401a4f1cb7a219e"
+    },
+    {
+     "path": "Models/gem12/README.md",
+     "url": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/fc034cfff751157913579611efad8462ac1be606/README.md",
+     "size": 31650,
+     "method": "git-blob-sha1",
+     "digest": "3b275b7a6957ac97aa4f5146652ab850ed212e5f"
+    }
+   ],
+   "bytes": 7297008930
+  },
+  {
+   "id": "devstral",
+   "group": "more",
+   "name": "Devstral Small 2 24B",
+   "role": "Coding",
+   "note": "A second code model for multi-file fixes. Archive your editor settings and any local coding extensions.",
+   "link": "https://huggingface.co/unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF/tree/6e458b8add42681bfd023de5eab93637694aaf82",
+   "files": [
+    {
+     "path": "Models/devstral/Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF/resolve/6e458b8add42681bfd023de5eab93637694aaf82/Devstral-Small-2-24B-Instruct-2512-Q4_K_M.gguf",
+     "size": 14334446752,
+     "method": "sha256",
+     "digest": "d14ba9edee1bb4c4996a726deb81e49ae81800a3216f0774634238c380aee496"
+    },
+    {
+     "path": "Models/devstral/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF/resolve/6e458b8add42681bfd023de5eab93637694aaf82/mmproj-F16.gguf",
+     "size": 878054048,
+     "method": "sha256",
+     "digest": "236bb4f0500620164917f26749cd402485b7d749034ea817c6a2d65253b126b9"
+    },
+    {
+     "path": "Models/devstral/README.md",
+     "url": "https://huggingface.co/unsloth/Devstral-Small-2-24B-Instruct-2512-GGUF/resolve/6e458b8add42681bfd023de5eab93637694aaf82/README.md",
+     "size": 59890,
+     "method": "git-blob-sha1",
+     "digest": "18ef2180010cccdc60b785001f226e5d0d146493"
+    }
+   ],
+   "bytes": 15212560690
+  },
+  {
+   "id": "glm47",
+   "group": "more",
+   "name": "GLM-4.7-Flash",
+   "role": "Reasoning",
+   "note": "Another model family for logic, code and structured answers. Compare it on tasks you can check.",
+   "link": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/tree/0d32489ecb9db6d2a4fc93bd27ef01519f95474d",
+   "files": [
+    {
+     "path": "Models/glm47/GLM-4.7-Flash-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/resolve/0d32489ecb9db6d2a4fc93bd27ef01519f95474d/GLM-4.7-Flash-Q4_K_M.gguf",
+     "size": 18312339808,
+     "method": "sha256",
+     "digest": "29837ed2c0fc5f51981adf8ac8083fcf80743c598381f13e9f06cbad0498b174"
+    },
+    {
+     "path": "Models/glm47/README.md",
+     "url": "https://huggingface.co/unsloth/GLM-4.7-Flash-GGUF/resolve/0d32489ecb9db6d2a4fc93bd27ef01519f95474d/README.md",
+     "size": 8597,
+     "method": "git-blob-sha1",
+     "digest": "35674a4689b0952f21dd08bc7b50344012fd3b14"
+    }
+   ],
+   "bytes": 18312348405
+  },
+  {
+   "id": "gem31",
+   "group": "more",
+   "name": "Gemma 4 31B IT",
+   "role": "Vision",
+   "note": "A larger dense model for visual tasks and writing. Start with a short context and close other GPU-heavy applications.",
+   "link": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/tree/c1ac76e99d5513b141e8adde7288b85c3f9c32ec",
+   "files": [
+    {
+     "path": "Models/gem31/gemma-4-31B-it-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/resolve/c1ac76e99d5513b141e8adde7288b85c3f9c32ec/gemma-4-31B-it-Q4_K_M.gguf",
+     "size": 18323733440,
+     "method": "sha256",
+     "digest": "38bd64c852c4b460434cc7162fa9bdcf242faf86502581a754cb72956bb17f84"
+    },
+    {
+     "path": "Models/gem31/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/resolve/c1ac76e99d5513b141e8adde7288b85c3f9c32ec/mmproj-F16.gguf",
+     "size": 1198957024,
+     "method": "sha256",
+     "digest": "6edcca228213c28d3567a35d22f849eea52d8360875093851959adf5d2f270eb"
+    },
+    {
+     "path": "Models/gem31/README.md",
+     "url": "https://huggingface.co/unsloth/gemma-4-31B-it-GGUF/resolve/c1ac76e99d5513b141e8adde7288b85c3f9c32ec/README.md",
+     "size": 28499,
+     "method": "git-blob-sha1",
+     "digest": "dad4d9f5ad292a1f074938f1b9d7339e1ccbaf2f"
+    }
+   ],
+   "bytes": 19522718963
+  },
+  {
+   "id": "bge",
+   "group": "more",
+   "name": "BGE-M3",
+   "role": "Search",
+   "note": "An alternative multilingual embedding model. Build a separate index when switching embedding models.",
+   "link": "https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF/tree/9eba04c5d75ba5a1595e45de734d36bef4e5cb98",
+   "files": [
+    {
+     "path": "Models/bge/bge-m3-q8_0.gguf",
+     "url": "https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF/resolve/9eba04c5d75ba5a1595e45de734d36bef4e5cb98/bge-m3-q8_0.gguf",
+     "size": 634553760,
+     "method": "sha256",
+     "digest": "aa473d51f451a22f0fcf39ba3330c14bed38a385712b1113440f69df4047a173"
+    },
+    {
+     "path": "Models/bge/README.md",
+     "url": "https://huggingface.co/ggml-org/bge-m3-Q8_0-GGUF/resolve/9eba04c5d75ba5a1595e45de734d36bef4e5cb98/README.md",
+     "size": 516,
+     "method": "git-blob-sha1",
+     "digest": "2ec11619361802566afde09b3da036fa740e5ad4"
+    }
+   ],
+   "bytes": 634554276
+  },
+  {
+   "id": "whisper-v3",
+   "group": "more",
+   "name": "Whisper large-v3",
+   "role": "Transcription",
+   "note": "Full-size multilingual transcription for comparison with Turbo. Use whisper.cpp.",
+   "link": "https://huggingface.co/ggerganov/whisper.cpp/tree/5359861c739e955e79d9a303bcbc70fb988958b1",
+   "files": [
+    {
+     "path": "Models/whisper-v3/ggml-large-v3.bin",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/ggml-large-v3.bin",
+     "size": 3095033483,
+     "method": "sha256",
+     "digest": "64d182b440b98d5203c4f9bd541544d84c605196c4f7b845dfa11fb23594d1e2"
+    },
+    {
+     "path": "Models/whisper-v3/README.md",
+     "url": "https://huggingface.co/ggerganov/whisper.cpp/resolve/5359861c739e955e79d9a303bcbc70fb988958b1/README.md",
+     "size": 3196,
+     "method": "git-blob-sha1",
+     "digest": "bb0749e3c17cdf1d040a7e95fbf45610a212ec0a"
+    }
+   ],
+   "bytes": 3095036679
+  },
+  {
+   "id": "sd-win",
+   "group": "media",
+   "name": "stable-diffusion.cpp",
+   "role": "Windows Vulkan",
+   "note": "Extract with its DLLs. Try a small SDXL image first.  Release master-1281-b76a6c3.",
+   "link": "https://github.com/leejet/stable-diffusion.cpp/releases/tag/master-1281-b76a6c3",
+   "files": [
+    {
+     "path": "Software/sd-win/sd-master-b76a6c3-bin-win-vulkan-x64.zip",
+     "url": "https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1281-b76a6c3/sd-master-b76a6c3-bin-win-vulkan-x64.zip",
+     "size": 32809323,
+     "method": "sha256",
+     "digest": "bd5f3e146025c58dfdf76eb7f4f494833f75e2947d060ec926e64e85b9e47f15"
+    }
+   ],
+   "bytes": 32809323
+  },
+  {
+   "id": "piper",
+   "group": "media",
+   "name": "Piper Lessac medium",
+   "role": "Read aloud",
+   "note": "Lightweight English voice. Keep the voice and its configuration together with a working Piper installation.",
+   "link": "https://huggingface.co/rhasspy/piper-voices/tree/97f2183611472245675bc257b5849a85ad0e853e",
+   "files": [
+    {
+     "path": "Models/piper/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e/en/en_US/lessac/medium/en_US-lessac-medium.onnx",
+     "size": 63201294,
+     "method": "sha256",
+     "digest": "5efe09e69902187827af646e1a6e9d269dee769f9877d17b16b1b46eeaaf019f"
+    },
+    {
+     "path": "Models/piper/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e/en/en_US/lessac/medium/en_US-lessac-medium.onnx.json",
+     "size": 4885,
+     "method": "git-blob-sha1",
+     "digest": "c67cea2c9a7a6501d89f7b2cdff411bc49e54a28"
+    },
+    {
+     "path": "Models/piper/README.md",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e/README.md",
+     "size": 497,
+     "method": "git-blob-sha1",
+     "digest": "e3c946b4ce55f9f4a614599d34e1bca4c4657d07"
+    },
+    {
+     "path": "Models/piper/en/en_US/lessac/medium/MODEL_CARD",
+     "url": "https://huggingface.co/rhasspy/piper-voices/resolve/97f2183611472245675bc257b5849a85ad0e853e/en/en_US/lessac/medium/MODEL_CARD",
+     "size": 351,
+     "method": "git-blob-sha1",
+     "digest": "c0b9a3d60eb5b2e852aedb2a806031f85d02d40b"
+    }
+   ],
+   "bytes": 63207027
+  },
+  {
+   "id": "kokoro",
+   "group": "media",
+   "name": "Kokoro 82M ONNX",
+   "role": "Read aloud",
+   "note": "English voices for longer reading. Save kokoro-onnx and its dependencies plus the matching pair from the releases page.  Release model-files-v1.1.",
+   "link": "https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.1",
+   "files": [
+    {
+     "path": "Software/kokoro/kokoro-v1.0.onnx",
+     "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/kokoro-v1.0.onnx",
+     "size": 325505369,
+     "method": "sha256",
+     "digest": "beb0d1848dee9a49da392cc3df26958d46cfa35d321edf434f52949153f0df3a"
+    },
+    {
+     "path": "Software/kokoro/voices-v1.0.bin",
+     "url": "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.1/voices-v1.0.bin",
+     "size": 28214398,
+     "method": "sha256",
+     "digest": "bca610b8308e8d99f32e6fe4197e7ec01679264efed0cac9140fe9c29f1fbf7d"
+    }
+   ],
+   "bytes": 353719767
+  },
+  {
+   "id": "sdxl",
+   "group": "media",
+   "name": "SDXL Base 1.0",
+   "role": "Images",
+   "note": "A simple single-checkpoint image generator. Keep a tested stable-diffusion.cpp build or a ComfyUI workflow.",
+   "link": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/tree/462165984030d82259a11f4367a4eed129e94a7b",
+   "files": [
+    {
+     "path": "Models/sdxl/sd_xl_base_1.0.safetensors",
+     "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/462165984030d82259a11f4367a4eed129e94a7b/sd_xl_base_1.0.safetensors",
+     "size": 6938078334,
+     "method": "sha256",
+     "digest": "31e35c80fc4829d14f90153f4c74cd59c90b779f6afe05a74cd6120b893f7e5b"
+    },
+    {
+     "path": "Models/sdxl/LICENSE.md",
+     "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/462165984030d82259a11f4367a4eed129e94a7b/LICENSE.md",
+     "size": 14109,
+     "method": "git-blob-sha1",
+     "digest": "af7e355e31c0d976933aa0d06759611151ad8c39"
+    },
+    {
+     "path": "Models/sdxl/README.md",
+     "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0/resolve/462165984030d82259a11f4367a4eed129e94a7b/README.md",
+     "size": 8668,
+     "method": "git-blob-sha1",
+     "digest": "3de812966870aa7122954891ce74faabc77335a9"
+    }
+   ],
+   "bytes": 6938101111
+  },
+  {
+   "id": "zimage",
+   "group": "media",
+   "name": "Z-Image-Turbo",
+   "role": "Images",
+   "note": "For fast text-to-image work with stable-diffusion.cpp. Save the encoder and VAE as well as the image model.",
+   "link": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/tree/c61c0e422dc8b541b7548cf33a4ef8302b0f8085",
+   "files": [
+    {
+     "path": "Models/zimage/z_image_turbo-Q8_0.gguf",
+     "url": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/c61c0e422dc8b541b7548cf33a4ef8302b0f8085/z_image_turbo-Q8_0.gguf",
+     "size": 6577440704,
+     "method": "sha256",
+     "digest": "df1c5baa86d1398c979495a6072dbcee79444fdb884a2445582ba0769c44e9a1"
+    },
+    {
+     "path": "Models/zimage/README.md",
+     "url": "https://huggingface.co/leejet/Z-Image-Turbo-GGUF/resolve/c61c0e422dc8b541b7548cf33a4ef8302b0f8085/README.md",
+     "size": 1962,
+     "method": "git-blob-sha1",
+     "digest": "e5098ed8575be67b40d3f7e3ee94a30a700eb655"
+    },
+    {
+     "path": "Models/zimage/companion-1/Qwen3-4B-Instruct-2507-Q8_0.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q8_0.gguf",
+     "size": 4280405600,
+     "method": "sha256",
+     "digest": "391c1e410fd9f4cf2de2b510273b56a84c19ce18f4fa3bfb3774031dac4ef068"
+    },
+    {
+     "path": "Models/zimage/companion-1/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/README.md",
+     "size": 11207,
+     "method": "git-blob-sha1",
+     "digest": "d7b1bb2fe9f643f0c7e65bf0c8ccfc5ee4d84a37"
+    },
+    {
+     "path": "Models/zimage/companion-2/split_files/vae/ae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/split_files/vae/ae.safetensors",
+     "size": 335304388,
+     "method": "sha256",
+     "digest": "afc8e28272cd15db3919bacdb6918ce9c1ed22e96cb12c4d5ed0fba823529e38"
+    },
+    {
+     "path": "Models/zimage/companion-2/README.md",
+     "url": "https://huggingface.co/Comfy-Org/Z-Image-Turbo/resolve/6fc90a3b1b653e935a0d175e260736de25b84df5/README.md",
+     "size": 4785,
+     "method": "git-blob-sha1",
+     "digest": "9e06dccc1b6c1787fe2839afd01fe967ae2f80b1"
+    }
+   ],
+   "guide": "https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/z_image.md",
+   "bytes": 11193168646
+  },
+  {
+   "id": "flux",
+   "group": "media",
+   "name": "FLUX.2 klein 4B",
+   "role": "Image editing",
+   "note": "For image generation and edits. Use the matching Qwen3 4B encoder and FLUX.2 VAE with stable-diffusion.cpp.",
+   "link": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/tree/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd",
+   "files": [
+    {
+     "path": "Models/flux/flux-2-klein-4b-Q8_0.gguf",
+     "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/flux-2-klein-4b-Q8_0.gguf",
+     "size": 4300629440,
+     "method": "sha256",
+     "digest": "0bba6951258ec8f92d51114a8fa13e66828297bfff58a738f52729b3ef66fa28"
+    },
+    {
+     "path": "Models/flux/README.md",
+     "url": "https://huggingface.co/leejet/FLUX.2-klein-4B-GGUF/resolve/3b1f5a9dc3abb32238b053aeb3d823c30afdacbd/README.md",
+     "size": 470,
+     "method": "git-blob-sha1",
+     "digest": "858fc6c847abae6509b6e2ec0d28b642ab9b227b"
+    },
+    {
+     "path": "Models/flux/companion-1/Qwen3-4B-Q8_0.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/Qwen3-4B-Q8_0.gguf",
+     "size": 4280405792,
+     "method": "sha256",
+     "digest": "eed555233267a33c7e8ee31682762cc7751b3f6d224039086e0e846f05fffa5d"
+    },
+    {
+     "path": "Models/flux/companion-1/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3-4B-GGUF/resolve/22c9fc8a8c7700b76a1789366280a6a5a1ad1120/README.md",
+     "size": 19797,
+     "method": "git-blob-sha1",
+     "digest": "67414d48b292e331fff635b7e64d2efd31681959"
+    },
+    {
+     "path": "Models/flux/companion-2/split_files/vae/flux2-vae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/split_files/vae/flux2-vae.safetensors",
+     "size": 336211292,
+     "method": "sha256",
+     "digest": "868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3"
+    },
+    {
+     "path": "Models/flux/companion-2/README.md",
+     "url": "https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/5b3abca5c0dc1ecd4eaf3340868d09063fc1c965/README.md",
+     "size": 1763,
+     "method": "git-blob-sha1",
+     "digest": "3d4abc01afb763dfa4a07acb64107a80f90e0527"
+    }
+   ],
+   "guide": "https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/flux2.md",
+   "bytes": 8917268554
+  },
+  {
+   "id": "wan",
+   "group": "media",
+   "name": "Wan 2.2 TI2V 5B",
+   "role": "Video",
+   "note": "Short video experiments. Save all three components, a tested workflow and FFmpeg. Start at low resolution and expect extra memory use.",
+   "link": "https://huggingface.co/Comfy-Org/Wan-2.2/tree/5df3a4a3ed0628002308022198249dbbbd045d09",
+   "files": [
+    {
+     "path": "Models/wan/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/diffusion_models/wan2.2_ti2v_5B_fp16.safetensors",
+     "size": 9999658848,
+     "method": "sha256",
+     "digest": "456f901338bd9eadbded3828b819109a9b68e8a525ca5cf8d0049a69fcfeca1e"
+    },
+    {
+     "path": "Models/wan/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors",
+     "size": 6735906897,
+     "method": "sha256",
+     "digest": "c3355d30191f1f066b26d93fba017ae9809dce6c627dda5f6a66eaa651204f68"
+    },
+    {
+     "path": "Models/wan/split_files/vae/wan2.2_vae.safetensors",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/split_files/vae/wan2.2_vae.safetensors",
+     "size": 1409400960,
+     "method": "sha256",
+     "digest": "e40321bd36b9709991dae2530eb4ac303dd168276980d3e9bc4b6e2b75fed156"
+    },
+    {
+     "path": "Models/wan/README.md",
+     "url": "https://huggingface.co/Comfy-Org/Wan-2.2/resolve/5df3a4a3ed0628002308022198249dbbbd045d09/README.md",
+     "size": 6032,
+     "method": "git-blob-sha1",
+     "digest": "6d8f446a4c2fdae74e9cea7179a5ff9321d2cf52"
+    }
+   ],
+   "guide": "https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md",
+   "bytes": 18144972737
+  },
+  {
+   "id": "qwen4",
+   "group": "mini64",
+   "name": "Qwen4 35B A3B",
+   "role": "Advanced chat",
+   "note": "Keep the three numbered parts together and open part 1. Use an SSD and a recent llama.cpp build with qwen4_moe support. It reads some weights from disk as needed. Test on your Radeon.",
+   "link": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06",
+   "files": [
+    {
+     "path": "Models/qwen4/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q4_K_M-00001-of-00003.gguf",
+     "size": 10948032,
+     "method": "sha256",
+     "digest": "3541f3a49fa532033534566924d059f408365636fb0bb7e43743e3a1868e972c"
+    },
+    {
+     "path": "Models/qwen4/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q4_K_M-00002-of-00003.gguf",
+     "size": 27989660224,
+     "method": "sha256",
+     "digest": "5adee87dac6970b651dae0221d822f8ffbe99f3dbd49b9f654c750ae091a0634"
+    },
+    {
+     "path": "Models/qwen4/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q4_K_M-00003-of-00003.gguf",
+     "size": 4897230240,
+     "method": "sha256",
+     "digest": "70d8ede707bb6c36bdd91c3d728b76378e61a991177cdcc7b65bee70dde5f5e7"
+    },
+    {
+     "path": "Models/qwen4/mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+     "size": 614194208,
+     "method": "sha256",
+     "digest": "a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491"
+    },
+    {
+     "path": "Models/qwen4/README.md",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/README.md",
+     "size": 1259,
+     "method": "git-blob-sha1",
+     "digest": "2a6f8c8e4ae1f384413e7cbfdc48456c9d41204a"
+    }
+   ],
+   "bytes": 33512033963
+  },
+  {
+   "id": "q38-8bit",
+   "group": "mini64",
+   "name": "Qwen3.8 27B · Q8",
+   "role": "8-bit alternative",
+   "note": "Higher precision copy. Test the smaller version before using extra RAM on this one.",
+   "link": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/tree/4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+   "files": [
+    {
+     "path": "Models/q38-8bit/Qwen3.8-27B-Q8_0.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/Qwen3.8-27B-Q8_0.gguf",
+     "size": 29047086048,
+     "method": "sha256",
+     "digest": "a680f44a06920e5d689774823782006aa3acc8db95750323373b24139b67e348"
+    },
+    {
+     "path": "Models/q38-8bit/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/mmproj-F16.gguf",
+     "size": 927607488,
+     "method": "sha256",
+     "digest": "cbb841a9ee0636b2ec172f5bb8df2ea8dfeb01e90fe7c6126581d662a0b4e43e"
+    },
+    {
+     "path": "Models/q38-8bit/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3.8-27B-GGUF/resolve/4af51b3542f775b0a8e4b310bfb3f17e01c306c9/README.md",
+     "size": 6945,
+     "method": "git-blob-sha1",
+     "digest": "37bc3dcc6f6ad7a8d915501b7efb5f6e3dfa7abb"
+    }
+   ],
+   "bytes": 29974700481
+  },
+  {
+   "id": "gem26-8bit",
+   "group": "mini64",
+   "name": "Gemma 4 26B A4B IT · Q8",
+   "role": "8-bit alternative",
+   "note": "Higher precision copy. Test the smaller version before using extra RAM on this one.",
+   "link": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/tree/c099eb48e663fd284577b04978a94ffccb261841",
+   "files": [
+    {
+     "path": "Models/gem26-8bit/gemma-4-26B-A4B-it-Q8_0.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/gemma-4-26B-A4B-it-Q8_0.gguf",
+     "size": 26859861728,
+     "method": "sha256",
+     "digest": "5f7cbd0f4564e84342fc34321a09acb54b1a3da9215124e5bf444baa6dda152c"
+    },
+    {
+     "path": "Models/gem26-8bit/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/mmproj-F16.gguf",
+     "size": 1193058784,
+     "method": "sha256",
+     "digest": "418a6d8723067cd712235facbbc5cba6c8fbbd413fc1292d2aace5a027d5a42f"
+    },
+    {
+     "path": "Models/gem26-8bit/README.md",
+     "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/c099eb48e663fd284577b04978a94ffccb261841/README.md",
+     "size": 28516,
+     "method": "git-blob-sha1",
+     "digest": "4a9834f29bb0224f005465beccd29a61c87b5960"
+    }
+   ],
+   "bytes": 28052949028
+  },
+  {
+   "id": "oss120",
+   "group": "mini128",
+   "name": "gpt-oss 120B",
+   "role": "CPU + GPU",
+   "note": "Large text reasoning model. A 128 GB unified-memory PC is a better target than the current desktop. Leave space for the OS and context.",
+   "link": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/tree/f59990363fbbb67f01bce03e5e7bf0929e3e320b",
+   "files": [
+    {
+     "path": "Models/oss120/gpt-oss-120b-MXFP4.gguf",
+     "url": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/resolve/f59990363fbbb67f01bce03e5e7bf0929e3e320b/gpt-oss-120b-MXFP4.gguf",
+     "size": 63387346208,
+     "method": "sha256",
+     "digest": "582bd40f6886200101f4c4ed9f25f3fe80cc14c86e9e2b37746cd8904a0c622d"
+    },
+    {
+     "path": "Models/oss120/README.md",
+     "url": "https://huggingface.co/ggml-org/gpt-oss-120b-GGUF/resolve/f59990363fbbb67f01bce03e5e7bf0929e3e320b/README.md",
+     "size": 473,
+     "method": "git-blob-sha1",
+     "digest": "1f8840b2d190c4b9bc59aeeca6634f2794266c07"
+    }
+   ],
+   "bytes": 63387346681
+  },
+  {
+   "id": "next",
+   "group": "mini128",
+   "name": "Qwen3-Coder-Next",
+   "role": "CPU + GPU",
+   "note": "For a 96–128 GB machine or CPU/GPU split. Keep the coding projects and dependencies you want to work on.",
+   "link": "https://huggingface.co/unsloth/Qwen3-Coder-Next-GGUF/tree/ce09c67b53bc8739eef83fe67b2f5d293c270632",
+   "files": [
+    {
+     "path": "Models/next/Qwen3-Coder-Next-Q4_K_M.gguf",
+     "url": "https://huggingface.co/unsloth/Qwen3-Coder-Next-GGUF/resolve/ce09c67b53bc8739eef83fe67b2f5d293c270632/Qwen3-Coder-Next-Q4_K_M.gguf",
+     "size": 48528320544,
+     "method": "sha256",
+     "digest": "9e6032d2f3b50a60f17ce8bf5a1d85c71af9b53b89c7978020ae7c660f29b090"
+    },
+    {
+     "path": "Models/next/README.md",
+     "url": "https://huggingface.co/unsloth/Qwen3-Coder-Next-GGUF/resolve/ce09c67b53bc8739eef83fe67b2f5d293c270632/README.md",
+     "size": 9711,
+     "method": "git-blob-sha1",
+     "digest": "2e7bfb6666be14d602b92f87edeac17054d9e0fb"
+    }
+   ],
+   "bytes": 48528330255
+  },
+  {
+   "id": "qwen4-8bit",
+   "group": "mini128",
+   "name": "Qwen4 35B A3B · Q8",
+   "role": "8-bit alternative",
+   "note": "Higher precision copy. Test the smaller version before using extra RAM on this one.",
+   "link": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/tree/3491e7cd686ae33d406931faf76db98fc6cb9c06",
+   "files": [
+    {
+     "path": "Models/qwen4-8bit/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q8_0-00001-of-00003.gguf",
+     "size": 10948032,
+     "method": "sha256",
+     "digest": "b03df4acf9c15005f646f0fe5800e08f6612d8e91542037c5efec740752afe97"
+    },
+    {
+     "path": "Models/qwen4-8bit/Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q8_0-00002-of-00003.gguf",
+     "size": 42619392576,
+     "method": "sha256",
+     "digest": "3c4409015f3c39342f41797094ba5d0789c4001c8cf5ad0162292f9737146ff7"
+    },
+    {
+     "path": "Models/qwen4-8bit/Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/Qwen4-35B-A3B-Q8_0-00003-of-00003.gguf",
+     "size": 6373625248,
+     "method": "sha256",
+     "digest": "1711040e2f336c3772a028c25efd184327278ee07461ae4f2e913da883f15a8d"
+    },
+    {
+     "path": "Models/qwen4-8bit/mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/mmproj-Qwen4-35B-A3B-Q8_0.gguf",
+     "size": 614194208,
+     "method": "sha256",
+     "digest": "a9a7a9f782a7865bf7df063814d0c7914d4c726979c397f9bcad7bd8a79cc491"
+    },
+    {
+     "path": "Models/qwen4-8bit/README.md",
+     "url": "https://huggingface.co/ggml-org/Qwen4-35B-A3B-GGUF/resolve/3491e7cd686ae33d406931faf76db98fc6cb9c06/README.md",
+     "size": 1259,
+     "method": "git-blob-sha1",
+     "digest": "2a6f8c8e4ae1f384413e7cbfdc48456c9d41204a"
+    }
+   ],
+   "bytes": 49618161323
+  },
+  {
+   "id": "mistral119",
+   "group": "mini128",
+   "name": "Mistral Small 4 119B",
+   "role": "Large multimodal",
+   "note": "UD-Q4_K_M plus F16 projector. Open the first numbered part in its subfolder.",
+   "link": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/tree/bd93c721735aa32c035c0f19e738cb3371fd56ff",
+   "files": [
+    {
+     "path": "Models/mistral119/UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00001-of-00003.gguf",
+     "url": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/resolve/bd93c721735aa32c035c0f19e738cb3371fd56ff/UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00001-of-00003.gguf",
+     "size": 7875616,
+     "method": "sha256",
+     "digest": "fd3cc46082e4e64eb623eea4611b02583d1de4c20a59411bf1820925d5117dfe"
+    },
+    {
+     "path": "Models/mistral119/UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00002-of-00003.gguf",
+     "url": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/resolve/bd93c721735aa32c035c0f19e738cb3371fd56ff/UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00002-of-00003.gguf",
+     "size": 49299298464,
+     "method": "sha256",
+     "digest": "f357d8dc029824fa4515ae60d7a8b7e108546763614f16c00a1b4ea0cd94145c"
+    },
+    {
+     "path": "Models/mistral119/UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00003-of-00003.gguf",
+     "url": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/resolve/bd93c721735aa32c035c0f19e738cb3371fd56ff/UD-Q4_K_M/Mistral-Small-4-119B-2603-UD-Q4_K_M-00003-of-00003.gguf",
+     "size": 24456006464,
+     "method": "sha256",
+     "digest": "9dc960d67fb1ef23029d24878b4cf6c63b743ab26cf9137402549591bd770c50"
+    },
+    {
+     "path": "Models/mistral119/mmproj-F16.gguf",
+     "url": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/resolve/bd93c721735aa32c035c0f19e738cb3371fd56ff/mmproj-F16.gguf",
+     "size": 857078496,
+     "method": "sha256",
+     "digest": "8afb53096537664e248a0b4a9240c25677bb0f8a8cb5a5aad3cd1d608776a4e7"
+    },
+    {
+     "path": "Models/mistral119/README.md",
+     "url": "https://huggingface.co/unsloth/Mistral-Small-4-119B-2603-GGUF/resolve/bd93c721735aa32c035c0f19e738cb3371fd56ff/README.md",
+     "size": 20895,
+     "method": "git-blob-sha1",
+     "digest": "87efabd7537367dcbe441a958bd07fcb8f08aee8"
+    }
+   ],
+   "bytes": 74620279935
+  },
+  {
+   "id": "src9",
+   "group": "originals",
+   "name": "Qwen3.5-9B",
+   "role": "Original files",
+   "note": "Complete pinned repository with weights and tokenizer. Review any included source code and model terms before use.",
+   "link": "https://huggingface.co/Qwen/Qwen3.5-9B/tree/c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+   "files": [
+    {
+     "path": "Originals/src9/.gitattributes",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/.gitattributes",
+     "size": 1570,
+     "method": "git-blob-sha1",
+     "digest": "52373fe24473b1aa44333d318f578ae6bf04b49b"
+    },
+    {
+     "path": "Originals/src9/LICENSE",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/LICENSE",
+     "size": 11544,
+     "method": "git-blob-sha1",
+     "digest": "f938136e3adacfd92be087f6e113b5d6d97f678f"
+    },
+    {
+     "path": "Originals/src9/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/README.md",
+     "size": 77643,
+     "method": "git-blob-sha1",
+     "digest": "0f3972cb2c995a86bde9ac92440da530fe2b2c68"
+    },
+    {
+     "path": "Originals/src9/chat_template.jinja",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/chat_template.jinja",
+     "size": 7756,
+     "method": "git-blob-sha1",
+     "digest": "a585dec894e63da457d9440ec6aa7caa16d20860"
+    },
+    {
+     "path": "Originals/src9/config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/config.json",
+     "size": 3126,
+     "method": "git-blob-sha1",
+     "digest": "273ce437e01baf96a07cd9eb3d5f48bac8d7c657"
+    },
+    {
+     "path": "Originals/src9/merges.txt",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/merges.txt",
+     "size": 3353259,
+     "method": "git-blob-sha1",
+     "digest": "a494e019ca1502219fd0128658b979e5f05ae8e8"
+    },
+    {
+     "path": "Originals/src9/model.safetensors-00001-of-00004.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/model.safetensors-00001-of-00004.safetensors",
+     "size": 5276436216,
+     "method": "sha256",
+     "digest": "db6f444b43d318c92f360a13a25561a6a65b10c0631b8ed305a426dbaa6c380e"
+    },
+    {
+     "path": "Originals/src9/model.safetensors-00002-of-00004.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/model.safetensors-00002-of-00004.safetensors",
+     "size": 5335161512,
+     "method": "sha256",
+     "digest": "31c7d7e2dd5d207840b31cc59083c8f4c4718959149e0358c0364052bb9a0330"
+    },
+    {
+     "path": "Originals/src9/model.safetensors-00003-of-00004.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/model.safetensors-00003-of-00004.safetensors",
+     "size": 5368717440,
+     "method": "sha256",
+     "digest": "7ec36ba3a4176a44c3c0876ad80c56a2f70c84bf008d82e9501df642f17dadec"
+    },
+    {
+     "path": "Originals/src9/model.safetensors-00004-of-00004.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/model.safetensors-00004-of-00004.safetensors",
+     "size": 3325995712,
+     "method": "sha256",
+     "digest": "b62b0c4cd7e44edee103ee8f4fe225f246d5e768e07bfd5f25b63a8aa1fdd0c6"
+    },
+    {
+     "path": "Originals/src9/model.safetensors.index.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/model.safetensors.index.json",
+     "size": 79657,
+     "method": "git-blob-sha1",
+     "digest": "e4c1cb7dba5096b43b9d92bc781aba5e3aa8acd8"
+    },
+    {
+     "path": "Originals/src9/preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/preprocessor_config.json",
+     "size": 390,
+     "method": "git-blob-sha1",
+     "digest": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+    },
+    {
+     "path": "Originals/src9/tokenizer.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/tokenizer.json",
+     "size": 12807982,
+     "method": "sha256",
+     "digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    {
+     "path": "Originals/src9/tokenizer_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/tokenizer_config.json",
+     "size": 16710,
+     "method": "git-blob-sha1",
+     "digest": "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1"
+    },
+    {
+     "path": "Originals/src9/video_preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/video_preprocessor_config.json",
+     "size": 385,
+     "method": "git-blob-sha1",
+     "digest": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+    },
+    {
+     "path": "Originals/src9/vocab.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-9B/resolve/c202236235762e1c871ad0ccb60c8ee5ba337b9a/vocab.json",
+     "size": 6722759,
+     "method": "git-blob-sha1",
+     "digest": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
+    }
+   ],
+   "bytes": 19329393661
+  },
+  {
+   "id": "src4",
+   "group": "originals",
+   "name": "Qwen3.5-4B",
+   "role": "Original files",
+   "note": "Complete pinned repository with weights and tokenizer. Review any included source code and model terms before use.",
+   "link": "https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+   "files": [
+    {
+     "path": "Originals/src4/.gitattributes",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/.gitattributes",
+     "size": 1570,
+     "method": "git-blob-sha1",
+     "digest": "52373fe24473b1aa44333d318f578ae6bf04b49b"
+    },
+    {
+     "path": "Originals/src4/LICENSE",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/LICENSE",
+     "size": 11544,
+     "method": "git-blob-sha1",
+     "digest": "f938136e3adacfd92be087f6e113b5d6d97f678f"
+    },
+    {
+     "path": "Originals/src4/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/README.md",
+     "size": 77661,
+     "method": "git-blob-sha1",
+     "digest": "7950a3aadf378cd13758097bc52f0ed849a59007"
+    },
+    {
+     "path": "Originals/src4/chat_template.jinja",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/chat_template.jinja",
+     "size": 7756,
+     "method": "git-blob-sha1",
+     "digest": "a585dec894e63da457d9440ec6aa7caa16d20860"
+    },
+    {
+     "path": "Originals/src4/config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/config.json",
+     "size": 3161,
+     "method": "git-blob-sha1",
+     "digest": "557d961b205319c6a7da5f757f565b69b3967b7d"
+    },
+    {
+     "path": "Originals/src4/merges.txt",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/merges.txt",
+     "size": 3353259,
+     "method": "git-blob-sha1",
+     "digest": "a494e019ca1502219fd0128658b979e5f05ae8e8"
+    },
+    {
+     "path": "Originals/src4/model.safetensors-00001-of-00002.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/model.safetensors-00001-of-00002.safetensors",
+     "size": 5329398688,
+     "method": "sha256",
+     "digest": "26a93f066e1916adb13453dae5a0c707c0fbc71299ed98779571a907b8e74c61"
+    },
+    {
+     "path": "Originals/src4/model.safetensors-00002-of-00002.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/model.safetensors-00002-of-00002.safetensors",
+     "size": 3990429408,
+     "method": "sha256",
+     "digest": "cb544bd9bfae93dc59b0f22b292f5933573854a7f9b97835c67060d7d910e188"
+    },
+    {
+     "path": "Originals/src4/model.safetensors.index.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/model.safetensors.index.json",
+     "size": 76196,
+     "method": "git-blob-sha1",
+     "digest": "fddda6039f7c1d17260c9e923b8a72fd025d9a86"
+    },
+    {
+     "path": "Originals/src4/preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/preprocessor_config.json",
+     "size": 390,
+     "method": "git-blob-sha1",
+     "digest": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+    },
+    {
+     "path": "Originals/src4/tokenizer.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/tokenizer.json",
+     "size": 12807982,
+     "method": "sha256",
+     "digest": "5f9e4d4901a92b997e463c1f46055088b6cca5ca61a6522d1b9f64c4bb81cb42"
+    },
+    {
+     "path": "Originals/src4/tokenizer_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/tokenizer_config.json",
+     "size": 16710,
+     "method": "git-blob-sha1",
+     "digest": "eda48d3e75a8e59a8479ee4ec8b37f76e711d9c1"
+    },
+    {
+     "path": "Originals/src4/video_preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/video_preprocessor_config.json",
+     "size": 385,
+     "method": "git-blob-sha1",
+     "digest": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+    },
+    {
+     "path": "Originals/src4/vocab.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.5-4B/resolve/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a/vocab.json",
+     "size": 6722759,
+     "method": "git-blob-sha1",
+     "digest": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
+    }
+   ],
+   "bytes": 9342907469
+  },
+  {
+   "id": "src27",
+   "group": "originals",
+   "name": "Qwen3.8-27B",
+   "role": "Original files",
+   "note": "Complete pinned repository with weights and tokenizer. Review any included source code and model terms before use.",
+   "link": "https://huggingface.co/Qwen/Qwen3.8-27B/tree/37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+   "files": [
+    {
+     "path": "Originals/src27/.gitattributes",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/.gitattributes",
+     "size": 1570,
+     "method": "git-blob-sha1",
+     "digest": "52373fe24473b1aa44333d318f578ae6bf04b49b"
+    },
+    {
+     "path": "Originals/src27/LICENSE",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/LICENSE",
+     "size": 11544,
+     "method": "git-blob-sha1",
+     "digest": "f938136e3adacfd92be087f6e113b5d6d97f678f"
+    },
+    {
+     "path": "Originals/src27/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/README.md",
+     "size": 65056,
+     "method": "git-blob-sha1",
+     "digest": "4d43b0e391581a8857be5d29f7a2ba527781ba78"
+    },
+    {
+     "path": "Originals/src27/chat_template.jinja",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/chat_template.jinja",
+     "size": 9004,
+     "method": "git-blob-sha1",
+     "digest": "9bd39df8984ba783a0b32cf2ebcd2117136e79ff"
+    },
+    {
+     "path": "Originals/src27/config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/config.json",
+     "size": 4312,
+     "method": "git-blob-sha1",
+     "digest": "706cebd746c4b6f2b1d1f892630867acfdfd3df8"
+    },
+    {
+     "path": "Originals/src27/crc32.txt",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/crc32.txt",
+     "size": 238,
+     "method": "git-blob-sha1",
+     "digest": "6de5ee6a0c6596744baee911af0a5cdcb8d99a1e"
+    },
+    {
+     "path": "Originals/src27/generation_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/generation_config.json",
+     "size": 202,
+     "method": "git-blob-sha1",
+     "digest": "023756cfadf88e5bf69eefeee3e172f38c448d64"
+    },
+    {
+     "path": "Originals/src27/merges.txt",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/merges.txt",
+     "size": 3353259,
+     "method": "git-blob-sha1",
+     "digest": "a494e019ca1502219fd0128658b979e5f05ae8e8"
+    },
+    {
+     "path": "Originals/src27/model-00001-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00001-of-00018.safetensors",
+     "size": 3966730552,
+     "method": "sha256",
+     "digest": "ba0ce20aae489ad196733da5064bcdf159a1fe84f53336648196e1ebb7751b1c"
+    },
+    {
+     "path": "Originals/src27/model-00002-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00002-of-00018.safetensors",
+     "size": 3043080328,
+     "method": "sha256",
+     "digest": "06a148c01bfbe3faa14a5f184a7ff29a706f7ae1c8b2705d2058e26d17a001fb"
+    },
+    {
+     "path": "Originals/src27/model-00003-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00003-of-00018.safetensors",
+     "size": 2542796952,
+     "method": "sha256",
+     "digest": "2e1bf62cbcd406eaa64b60d10353e1f0ef4039d0976e56f05cabe953454f9968"
+    },
+    {
+     "path": "Originals/src27/model-00004-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00004-of-00018.safetensors",
+     "size": 3988973152,
+     "method": "sha256",
+     "digest": "511e34063187882659753c4d93f3859f93c019fd438d8813071921c81d9a3f1a"
+    },
+    {
+     "path": "Originals/src27/model-00005-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00005-of-00018.safetensors",
+     "size": 2099339864,
+     "method": "sha256",
+     "digest": "635cb53446dc74f219740fc59e18b774f877b803b9722e289ca62575a6efa701"
+    },
+    {
+     "path": "Originals/src27/model-00006-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00006-of-00018.safetensors",
+     "size": 3979553696,
+     "method": "sha256",
+     "digest": "0bc5214fac607f0e6cc92eec3789d4b8559410ef9fce66621ba8158e8410dae0"
+    },
+    {
+     "path": "Originals/src27/model-00007-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00007-of-00018.safetensors",
+     "size": 2108759344,
+     "method": "sha256",
+     "digest": "80b0c49033e9a0d5762562aa12f4acdb7f54da586f3d0110f28c48d91cf07892"
+    },
+    {
+     "path": "Originals/src27/model-00008-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00008-of-00018.safetensors",
+     "size": 3979553696,
+     "method": "sha256",
+     "digest": "7192c5b66185d3592927daabee1cc19e6f6e0ce75988ee20e824b624765fda79"
+    },
+    {
+     "path": "Originals/src27/model-00009-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00009-of-00018.safetensors",
+     "size": 2108759344,
+     "method": "sha256",
+     "digest": "af3c48cc37af44f3db6ae0579baf019180d48d9c527caa0a1f03ff85813a56d8"
+    },
+    {
+     "path": "Originals/src27/model-00010-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00010-of-00018.safetensors",
+     "size": 3979553696,
+     "method": "sha256",
+     "digest": "163490a76f3bea3a40855b7efc04ce6d27afaf1a34f0bbde495b9491f76457c9"
+    },
+    {
+     "path": "Originals/src27/model-00011-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00011-of-00018.safetensors",
+     "size": 2108759344,
+     "method": "sha256",
+     "digest": "5f3ae1b948aeee39da77aec558e8236cd65fe4d7cb7686a76bb007acc563c6d8"
+    },
+    {
+     "path": "Originals/src27/model-00012-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00012-of-00018.safetensors",
+     "size": 3979553696,
+     "method": "sha256",
+     "digest": "a3de1c7114677a8f5ac5c4892c90e8238ea5c1e2038c80e757dfc87c3902ca55"
+    },
+    {
+     "path": "Originals/src27/model-00013-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00013-of-00018.safetensors",
+     "size": 2108759344,
+     "method": "sha256",
+     "digest": "06ab79a41f74c9c5cb734816feb0c7fc364104b227165ee7391231e1155aa02a"
+    },
+    {
+     "path": "Originals/src27/model-00014-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00014-of-00018.safetensors",
+     "size": 3979553696,
+     "method": "sha256",
+     "digest": "4138ed94603065ba884bbcadedb04d7718bb40117e85e6f5c6fc5b9c05b7a85b"
+    },
+    {
+     "path": "Originals/src27/model-00015-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00015-of-00018.safetensors",
+     "size": 2108759344,
+     "method": "sha256",
+     "digest": "69224e27b9de4e7dbf6fc936c6eaae08447bda3b80a6c31a871ab451173afd22"
+    },
+    {
+     "path": "Originals/src27/model-00016-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00016-of-00018.safetensors",
+     "size": 3979564040,
+     "method": "sha256",
+     "digest": "73cb9a1089fb6155cb648609478d6633be8a5c7d9ca5a05bc8925ce8a553cefe"
+    },
+    {
+     "path": "Originals/src27/model-00017-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00017-of-00018.safetensors",
+     "size": 2108759344,
+     "method": "sha256",
+     "digest": "beb51f01056142ac4984bd800507b0dd0fd18de57f8e9ef6ea41d1a3598983a8"
+    },
+    {
+     "path": "Originals/src27/model-00018-of-00018.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model-00018-of-00018.safetensors",
+     "size": 3392197344,
+     "method": "sha256",
+     "digest": "1d3479509e21494658f9b64d317f5ea8e55c4025d28c702d6c4d0b356ce8ea06"
+    },
+    {
+     "path": "Originals/src27/model.safetensors.index.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/model.safetensors.index.json",
+     "size": 112216,
+     "method": "git-blob-sha1",
+     "digest": "da35e3c564457dface7d138f0b6cac284ff8958c"
+    },
+    {
+     "path": "Originals/src27/preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/preprocessor_config.json",
+     "size": 390,
+     "method": "git-blob-sha1",
+     "digest": "2ea84a437d448ff71b08df68fdd949d5cc4ebb64"
+    },
+    {
+     "path": "Originals/src27/tokenizer.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/tokenizer.json",
+     "size": 12809320,
+     "method": "sha256",
+     "digest": "0997f410c57a1f4e53b09e4be8f4a172d90edd9564368fb0847030937229b9f3"
+    },
+    {
+     "path": "Originals/src27/tokenizer_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/tokenizer_config.json",
+     "size": 9984,
+     "method": "git-blob-sha1",
+     "digest": "35b5ec3afea617e41060511a1e5b49946e0a2a76"
+    },
+    {
+     "path": "Originals/src27/video_preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/video_preprocessor_config.json",
+     "size": 385,
+     "method": "git-blob-sha1",
+     "digest": "3ba673a5ad7d4d13f54155ecd38b2a94a6dac8fe"
+    },
+    {
+     "path": "Originals/src27/vocab.json",
+     "url": "https://huggingface.co/Qwen/Qwen3.8-27B/resolve/37561816e66b5b9153b1b64c10968c18c1e6f4a0/vocab.json",
+     "size": 6722759,
+     "method": "git-blob-sha1",
+     "digest": "0aa0ce0658d60ac4a5d609f4eadb0e8e43514176"
+    }
+   ],
+   "bytes": 55586107015
+  },
+  {
+   "id": "src35",
+   "group": "originals",
+   "name": "Qwen4-35B-A3B",
+   "role": "Original files",
+   "note": "Complete pinned repository with weights and tokenizer. Review any included source code and model terms before use.",
+   "link": "https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/c93e56b88723044caa5fb44d752795e41f7a0cc8",
+   "files": [
+    {
+     "path": "Originals/src35/.gitattributes",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/.gitattributes",
+     "size": 2348,
+     "method": "git-blob-sha1",
+     "digest": "f86614cec87bb7df834db8dcd6501bc6dd7641ae"
+    },
+    {
+     "path": "Originals/src35/LICENSE",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/LICENSE",
+     "size": 11544,
+     "method": "git-blob-sha1",
+     "digest": "f938136e3adacfd92be087f6e113b5d6d97f678f"
+    },
+    {
+     "path": "Originals/src35/README-tokenizer.md",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/README-tokenizer.md",
+     "size": 7431,
+     "method": "git-blob-sha1",
+     "digest": "109b640233124ac245ae381c287fe2cbb6dbda92"
+    },
+    {
+     "path": "Originals/src35/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/README.md",
+     "size": 16181,
+     "method": "git-blob-sha1",
+     "digest": "f66bd49773b49f1914bf958fffbf86686f688ac2"
+    },
+    {
+     "path": "Originals/src35/config.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/config.json",
+     "size": 3831,
+     "method": "git-blob-sha1",
+     "digest": "9158e5703f20a821b60b0b32ee7f56c228a4ca29"
+    },
+    {
+     "path": "Originals/src35/configuration.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/configuration.json",
+     "size": 29,
+     "method": "git-blob-sha1",
+     "digest": "d2e70990713c4a50ee19edb60b99d85c658bea95"
+    },
+    {
+     "path": "Originals/src35/encoding_qwen4.py",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/encoding_qwen4.py",
+     "size": 32745,
+     "method": "git-blob-sha1",
+     "digest": "ab094b2bfaa3c499007664ae8722eeaac3740ed6"
+    },
+    {
+     "path": "Originals/src35/generation_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/generation_config.json",
+     "size": 201,
+     "method": "git-blob-sha1",
+     "digest": "8fd7f7dbbded6006f8dd45e83fca0bafe48f4a04"
+    },
+    {
+     "path": "Originals/src35/model-00001-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00001-of-00033.safetensors",
+     "size": 3840087952,
+     "method": "sha256",
+     "digest": "8c92922add67a7155277f19a690a2c55714d8076cacfee9d773be4a81c1d8980"
+    },
+    {
+     "path": "Originals/src35/model-00002-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00002-of-00033.safetensors",
+     "size": 3840087968,
+     "method": "sha256",
+     "digest": "d2a8ff40a2b7c3b35748dea244a2ccd6e39a8cb7a9fffa27d5bf7e1afd40fefb"
+    },
+    {
+     "path": "Originals/src35/model-00003-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00003-of-00033.safetensors",
+     "size": 3840087968,
+     "method": "sha256",
+     "digest": "cfd22a6460b68b546f030d45ec2b3aadb8533ec7bf892ec7465f5fb17eaebe71"
+    },
+    {
+     "path": "Originals/src35/model-00004-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00004-of-00033.safetensors",
+     "size": 3840087968,
+     "method": "sha256",
+     "digest": "04315039a4bf4e8db8015ea58252997982064e70ff1c05de0f8b012d99e3b1be"
+    },
+    {
+     "path": "Originals/src35/model-00005-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00005-of-00033.safetensors",
+     "size": 3840087968,
+     "method": "sha256",
+     "digest": "41d12065433d708ff932f6afab0023fdf7a11cb739ed48cafd683614f583a044"
+    },
+    {
+     "path": "Originals/src35/model-00006-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00006-of-00033.safetensors",
+     "size": 3840087968,
+     "method": "sha256",
+     "digest": "d1ed925b6c04a25805199b398ddc6b36c13a65fe533a1d5760b98c3e6918fdce"
+    },
+    {
+     "path": "Originals/src35/model-00007-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00007-of-00033.safetensors",
+     "size": 3840087968,
+     "method": "sha256",
+     "digest": "0bd48269eebf069e28e7ae44f1b63313e10a69c2bcfa1319d2240d3a2d892751"
+    },
+    {
+     "path": "Originals/src35/model-00008-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00008-of-00033.safetensors",
+     "size": 3840087968,
+     "method": "sha256",
+     "digest": "c1db7c60efe11de5d13915f2fb76cbaff5377fc10ec1888aaf800c36cb893779"
+    },
+    {
+     "path": "Originals/src35/model-00009-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00009-of-00033.safetensors",
+     "size": 3840087976,
+     "method": "sha256",
+     "digest": "e46d2f21ee3bacce976e531a09bc08b37609e9ed4c4929cf9b973592b9efe640"
+    },
+    {
+     "path": "Originals/src35/model-00010-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00010-of-00033.safetensors",
+     "size": 3840087976,
+     "method": "sha256",
+     "digest": "5351b09ce9de1f430a3c50b90a1b6b6c17eef3b3299d8468ffc378b0908a5017"
+    },
+    {
+     "path": "Originals/src35/model-00011-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00011-of-00033.safetensors",
+     "size": 3657863056,
+     "method": "sha256",
+     "digest": "fffcdb3f48d07ba205a2c268e33de09fdbe8e6f84134a84f61c2f24bba984e81"
+    },
+    {
+     "path": "Originals/src35/model-00012-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00012-of-00033.safetensors",
+     "size": 3758097088,
+     "method": "sha256",
+     "digest": "40d540e2978e05d088f83514012da5d0af293fc93bfb6805922915eddc41bbfd"
+    },
+    {
+     "path": "Originals/src35/model-00013-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00013-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "9f0e53b093e383e5094d78776288912ddd6f22cb455ae11911167e207d6f6561"
+    },
+    {
+     "path": "Originals/src35/model-00014-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00014-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "b90ae5dfa42b65d406537bf7325bf66e2458e535271c8988b259ee7705d56cb0"
+    },
+    {
+     "path": "Originals/src35/model-00015-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00015-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "c7981bd332476b6f129b9b06a082b5200792eaa23c78a8f66c45c78b601c93e0"
+    },
+    {
+     "path": "Originals/src35/model-00016-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00016-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "d16bc0f0645b20b3e69b62c9b0ad70464cf4507158da52af3d4a41dbcea16eb6"
+    },
+    {
+     "path": "Originals/src35/model-00017-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00017-of-00033.safetensors",
+     "size": 3221291720,
+     "method": "sha256",
+     "digest": "29ff0d4b9865f8f3eb8f9b880838d694784f2d30e073ce9778db59d221be74bb"
+    },
+    {
+     "path": "Originals/src35/model-00018-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00018-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "a09b09057cdb1621da2715158b94b9f90ba69aec5ca7e2e854fdd0ef7e3bab2a"
+    },
+    {
+     "path": "Originals/src35/model-00019-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00019-of-00033.safetensors",
+     "size": 3238003400,
+     "method": "sha256",
+     "digest": "3aef173e0c7d7d9d57cad34ca7fd8ddf25cd388d954b66584351a1cbe1477ee8"
+    },
+    {
+     "path": "Originals/src35/model-00020-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00020-of-00033.safetensors",
+     "size": 3223389032,
+     "method": "sha256",
+     "digest": "5fe2bf09c2b79565ba1e7ca0b9073696b2c7f640c4fbae14ea764b7e1cfaee29"
+    },
+    {
+     "path": "Originals/src35/model-00021-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00021-of-00033.safetensors",
+     "size": 3225420512,
+     "method": "sha256",
+     "digest": "3ce355340220964cec43e80402abdead97509ced363795275813aa17111f0607"
+    },
+    {
+     "path": "Originals/src35/model-00022-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00022-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "f3c4b078e4cbe7922797294fbabe4a2c9d53c86dce2f1248a7efbbe6e1120e84"
+    },
+    {
+     "path": "Originals/src35/model-00023-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00023-of-00033.safetensors",
+     "size": 3221242576,
+     "method": "sha256",
+     "digest": "87a0ffac7540780cd412f98ffffd4036b1f944699bd59c8fea445e3f24eac4a4"
+    },
+    {
+     "path": "Originals/src35/model-00024-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00024-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "47f2123ba0debbacf836e9eba9c14b41455f1ffb9a290e55938900f8436a4285"
+    },
+    {
+     "path": "Originals/src35/model-00025-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00025-of-00033.safetensors",
+     "size": 3222274752,
+     "method": "sha256",
+     "digest": "6431fbd1cc52602fb46e742c2a216522212ed3ba4cebc157a107b0251bcb86be"
+    },
+    {
+     "path": "Originals/src35/model-00026-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00026-of-00033.safetensors",
+     "size": 3221226048,
+     "method": "sha256",
+     "digest": "8c23f517390f25e7c0055f106d3e62617f36a8e8155c4b11564d1ff1713baba8"
+    },
+    {
+     "path": "Originals/src35/model-00027-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00027-of-00033.safetensors",
+     "size": 3292529656,
+     "method": "sha256",
+     "digest": "eaa49b3fea36f5f95493041e681e93bb87b593a5e96d64a852cc7200bb0c2f3a"
+    },
+    {
+     "path": "Originals/src35/model-00028-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00028-of-00033.safetensors",
+     "size": 3223323344,
+     "method": "sha256",
+     "digest": "bc0b4441e9367b0bac72c40d5dc34ae289237c9bb9890f1c7d5e74f87f655990"
+    },
+    {
+     "path": "Originals/src35/model-00029-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00029-of-00033.safetensors",
+     "size": 3221291736,
+     "method": "sha256",
+     "digest": "52b574aedde474bc0628d10f5ba200cc7940ae6827ca9925ec438ef0fc058e4c"
+    },
+    {
+     "path": "Originals/src35/model-00030-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00030-of-00033.safetensors",
+     "size": 3221242576,
+     "method": "sha256",
+     "digest": "e740b7b0c20952d7b1469da82fe041473f8e5527b93f71781b4c894050ffc865"
+    },
+    {
+     "path": "Originals/src35/model-00031-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00031-of-00033.safetensors",
+     "size": 3990681344,
+     "method": "sha256",
+     "digest": "666d902ca53b8fe0be9053cb79a30337ded64a500432c16094e75c77c9e0f0b3"
+    },
+    {
+     "path": "Originals/src35/model-00032-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00032-of-00033.safetensors",
+     "size": 3983571640,
+     "method": "sha256",
+     "digest": "38bdaf8a27f15e6d82ae29932db913535edf8cff958e08f18d55a12726930a24"
+    },
+    {
+     "path": "Originals/src35/model-00033-of-00033.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model-00033-of-00033.safetensors",
+     "size": 1775812056,
+     "method": "sha256",
+     "digest": "2d1211f241b8887c6b9cd19a67b52e0ddb8d5d23dc33d9fbb9e6dd9e09c1de6e"
+    },
+    {
+     "path": "Originals/src35/model.safetensors.index.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/model.safetensors.index.json",
+     "size": 150088,
+     "method": "git-blob-sha1",
+     "digest": "c6393039cad71006c1fdad8ff242c781b32f6cde"
+    },
+    {
+     "path": "Originals/src35/preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/preprocessor_config.json",
+     "size": 476,
+     "method": "git-blob-sha1",
+     "digest": "5193406987c561d139035b002868f738fa857545"
+    },
+    {
+     "path": "Originals/src35/processing_qwen4.py",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/processing_qwen4.py",
+     "size": 31336,
+     "method": "git-blob-sha1",
+     "digest": "19d817396734e30033ec18022359490cedc1b7bb"
+    },
+    {
+     "path": "Originals/src35/processor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/processor_config.json",
+     "size": 132,
+     "method": "git-blob-sha1",
+     "digest": "dc4d03544015ebe91c93fe9c47d093045e9e6fa5"
+    },
+    {
+     "path": "Originals/src35/qwen4_detector.py",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/qwen4_detector.py",
+     "size": 7781,
+     "method": "git-blob-sha1",
+     "digest": "d8513248d12ac2913c5acd0a9f47e6dd1de9b3fe"
+    },
+    {
+     "path": "Originals/src35/tiktoken.model",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tiktoken.model",
+     "size": 4827458,
+     "method": "sha256",
+     "digest": "0962a705e31bbe4a227efd28017240ad97378a5aeb16ea0fa0b818048dda7315"
+    },
+    {
+     "path": "Originals/src35/tokenization_qwen4.py",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenization_qwen4.py",
+     "size": 14766,
+     "method": "git-blob-sha1",
+     "digest": "b2dbd06411f0e0de33f78b4f2e3bd649dc60f638"
+    },
+    {
+     "path": "Originals/src35/tokenizer-compat/chat_template.jinja",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/chat_template.jinja",
+     "size": 11897,
+     "method": "git-blob-sha1",
+     "digest": "b197b4ac286fe3d94b5958305738eb4467f7fd0c"
+    },
+    {
+     "path": "Originals/src35/tokenizer-compat/merges.txt",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/merges.txt",
+     "size": 3600846,
+     "method": "git-blob-sha1",
+     "digest": "082fa0b34cdf962184f3a67d538477c5dc2ee7d8"
+    },
+    {
+     "path": "Originals/src35/tokenizer-compat/tokenizer.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/tokenizer.json",
+     "size": 13305274,
+     "method": "sha256",
+     "digest": "acfb8b5f1aefe5b6705cb33f4bd82e0525efcd6c26658f26a15397696983262e"
+    },
+    {
+     "path": "Originals/src35/tokenizer-compat/tokenizer_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/tokenizer_config.json",
+     "size": 8645,
+     "method": "git-blob-sha1",
+     "digest": "3d4cff7c4b6ccdd4b1eecebdd23568b6508997ca"
+    },
+    {
+     "path": "Originals/src35/tokenizer-compat/vocab.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer-compat/vocab.json",
+     "size": 6970804,
+     "method": "git-blob-sha1",
+     "digest": "c36b3f76fb349636411f482a284d25df1bf7fdd1"
+    },
+    {
+     "path": "Originals/src35/tokenizer_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/tokenizer_config.json",
+     "size": 7334,
+     "method": "git-blob-sha1",
+     "digest": "2b41c8b4e2d42db09607c728785cb5e2bb47b60a"
+    },
+    {
+     "path": "Originals/src35/video_preprocessor_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/resolve/c93e56b88723044caa5fb44d752795e41f7a0cc8/video_preprocessor_config.json",
+     "size": 471,
+     "method": "git-blob-sha1",
+     "digest": "99c30fc9460d75518770fbbb0f3804d77f671896"
+    }
+   ],
+   "bytes": 113675734170
+  },
+  {
+   "id": "srcgem",
+   "group": "originals",
+   "name": "gemma-4-26B-A4B-it",
+   "role": "Original files",
+   "note": "Complete pinned repository with weights and tokenizer. Review any included source code and model terms before use.",
+   "link": "https://huggingface.co/google/gemma-4-26B-A4B-it/tree/4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+   "files": [
+    {
+     "path": "Originals/srcgem/.eval_results/mmmu_pro.yaml",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/.eval_results/mmmu_pro.yaml",
+     "size": 186,
+     "method": "git-blob-sha1",
+     "digest": "085cf881e7568146770ed30f5b5a9c47664a2b84"
+    },
+    {
+     "path": "Originals/srcgem/.gitattributes",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/.gitattributes",
+     "size": 1708,
+     "method": "git-blob-sha1",
+     "digest": "ddcb389f1c4efd0f6ec18e8925435134b04580da"
+    },
+    {
+     "path": "Originals/srcgem/README.md",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/README.md",
+     "size": 27979,
+     "method": "git-blob-sha1",
+     "digest": "742346e1fe57997c831b9065f4c54a9416021526"
+    },
+    {
+     "path": "Originals/srcgem/chat_template.jinja",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/chat_template.jinja",
+     "size": 18683,
+     "method": "git-blob-sha1",
+     "digest": "4741bf6e4132ba23a5537f9d6e74e9a6d613d7cd"
+    },
+    {
+     "path": "Originals/srcgem/config.json",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/config.json",
+     "size": 3815,
+     "method": "git-blob-sha1",
+     "digest": "f42adcca257bb0865c506947671e7d0af52ac9c4"
+    },
+    {
+     "path": "Originals/srcgem/generation_config.json",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/generation_config.json",
+     "size": 208,
+     "method": "git-blob-sha1",
+     "digest": "e605bb4523b1462ea9d9a3810b9e3ecf7ab7b1f6"
+    },
+    {
+     "path": "Originals/srcgem/model-00001-of-00002.safetensors",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/model-00001-of-00002.safetensors",
+     "size": 49907246508,
+     "method": "sha256",
+     "digest": "1127684971bbca40465435a5cad69d67ad603bf5e61c6dfd5561fae4a3bcfdb3"
+    },
+    {
+     "path": "Originals/srcgem/model-00002-of-00002.safetensors",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/model-00002-of-00002.safetensors",
+     "size": 1704763408,
+     "method": "sha256",
+     "digest": "aab47033e1e8a492ef8e581efae1cf36478d0433567e7729b3c1728bc8970db7"
+    },
+    {
+     "path": "Originals/srcgem/model.safetensors.index.json",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/model.safetensors.index.json",
+     "size": 103196,
+     "method": "git-blob-sha1",
+     "digest": "889ab10e12aca96c43c9804a041fb1780de1e5ca"
+    },
+    {
+     "path": "Originals/srcgem/processor_config.json",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/processor_config.json",
+     "size": 1689,
+     "method": "git-blob-sha1",
+     "digest": "5465974d23e1eca2c46c2809b26c997946ce0d90"
+    },
+    {
+     "path": "Originals/srcgem/tokenizer.json",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer.json",
+     "size": 32169626,
+     "method": "sha256",
+     "digest": "cc8d3a0ce36466ccc1278bf987df5f71db1719b9ca6b4118264f45cb627bfe0f"
+    },
+    {
+     "path": "Originals/srcgem/tokenizer_config.json",
+     "url": "https://huggingface.co/google/gemma-4-26B-A4B-it/resolve/4d7ae4984b7db7de8f8457170b3f1a419ee76d52/tokenizer_config.json",
+     "size": 3082,
+     "method": "git-blob-sha1",
+     "digest": "6068e357379d36f823c377e30efb101fa2c67fe4"
+    }
+   ],
+   "bytes": 51644340088
+  },
+  {
+   "id": "srccode",
+   "group": "originals",
+   "name": "Qwen3-Coder-30B-A3B-Instruct",
+   "role": "Original files",
+   "note": "Complete pinned repository with weights and tokenizer. Review any included source code and model terms before use.",
+   "link": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/tree/b2cff646eb4bb1d68355c01b18ae02e7cf42d120",
+   "files": [
+    {
+     "path": "Originals/srccode/.gitattributes",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/.gitattributes",
+     "size": 1519,
+     "method": "git-blob-sha1",
+     "digest": "a6344aac8c09253b3b630fb776ae94478aa0275b"
+    },
+    {
+     "path": "Originals/srccode/LICENSE",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/LICENSE",
+     "size": 11343,
+     "method": "git-blob-sha1",
+     "digest": "6634c8cc3133b3848ec74b9f275acaaa1ea618ab"
+    },
+    {
+     "path": "Originals/srccode/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/README.md",
+     "size": 5425,
+     "method": "git-blob-sha1",
+     "digest": "20e3701252e54cfd2c36ad3768b942aa5e6680ea"
+    },
+    {
+     "path": "Originals/srccode/chat_template.jinja",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/chat_template.jinja",
+     "size": 6211,
+     "method": "git-blob-sha1",
+     "digest": "49b0e8d0ee7e655434942233b4b0ab2104d5247e"
+    },
+    {
+     "path": "Originals/srccode/config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/config.json",
+     "size": 963,
+     "method": "git-blob-sha1",
+     "digest": "55a5a950a2926507ae506d5e6549b022bac27834"
+    },
+    {
+     "path": "Originals/srccode/generation_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/generation_config.json",
+     "size": 180,
+     "method": "git-blob-sha1",
+     "digest": "ba3e8d9206508daab666e1aaa9dcc9c435bfa541"
+    },
+    {
+     "path": "Originals/srccode/merges.txt",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/merges.txt",
+     "size": 1671839,
+     "method": "git-blob-sha1",
+     "digest": "20024bfe7c83998e9aeaf98a0cd6a2ce6306c2f0"
+    },
+    {
+     "path": "Originals/srccode/model-00001-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00001-of-00016.safetensors",
+     "size": 3998893112,
+     "method": "sha256",
+     "digest": "c8f4ee157c2bdb00521d0f422c08ef16f0f3f5f7e234786d829401d627d2e167"
+    },
+    {
+     "path": "Originals/srccode/model-00002-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00002-of-00016.safetensors",
+     "size": 3999974192,
+     "method": "sha256",
+     "digest": "8cf85f0e5a0ea8d8cd3fd1f411175d811ca735571210873fd42bb5eec0b35406"
+    },
+    {
+     "path": "Originals/srccode/model-00003-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00003-of-00016.safetensors",
+     "size": 3997360832,
+     "method": "sha256",
+     "digest": "4fa5cc233e965c8671d32a335045697fc4317c8d2939d8ca5fb9ef62d0233207"
+    },
+    {
+     "path": "Originals/srccode/model-00004-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00004-of-00016.safetensors",
+     "size": 3999975056,
+     "method": "sha256",
+     "digest": "c10ff15f08abea0ff60b2fc345dcc34191bc8049d05d3bece6b081a99cbfc4c8"
+    },
+    {
+     "path": "Originals/srccode/model-00005-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00005-of-00016.safetensors",
+     "size": 3999975400,
+     "method": "sha256",
+     "digest": "65d3701e2354a8cf6e5afa3f84520bf81effcdc29b0c481dbbeb089f80349100"
+    },
+    {
+     "path": "Originals/srccode/model-00006-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00006-of-00016.safetensors",
+     "size": 3999975400,
+     "method": "sha256",
+     "digest": "7c832bf9e527b7b6f3184b561de05f30981bdcfdffe9c69e69064cdaa97071b5"
+    },
+    {
+     "path": "Originals/srccode/model-00007-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00007-of-00016.safetensors",
+     "size": 3999975472,
+     "method": "sha256",
+     "digest": "71a710c3ff52e85d22ae3f5b10b9a4dd49821c9533460fb1d4bb21593f71b585"
+    },
+    {
+     "path": "Originals/srccode/model-00008-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00008-of-00016.safetensors",
+     "size": 3997362064,
+     "method": "sha256",
+     "digest": "cd2861625e1bd8a212151445072b9d826c9754fd4618f8b83c2857fc0854b778"
+    },
+    {
+     "path": "Originals/srccode/model-00009-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00009-of-00016.safetensors",
+     "size": 3999975408,
+     "method": "sha256",
+     "digest": "8335225fd61c0fe283a83463a8d9c5c19e211ea8048925b031a088f274eb9c4e"
+    },
+    {
+     "path": "Originals/srccode/model-00010-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00010-of-00016.safetensors",
+     "size": 3999975400,
+     "method": "sha256",
+     "digest": "421481c42e8d85891c9d88492d7530d6b6d8b15c23a6db6a9b7438e0b6161330"
+    },
+    {
+     "path": "Originals/srccode/model-00011-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00011-of-00016.safetensors",
+     "size": 3999975408,
+     "method": "sha256",
+     "digest": "d7dd447928ddec67a3ec06d5bc4fd99dde9ac5bdf0b6ab500faca5dfdfb963b4"
+    },
+    {
+     "path": "Originals/srccode/model-00012-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00012-of-00016.safetensors",
+     "size": 3987924896,
+     "method": "sha256",
+     "digest": "349a0b0247d244ffef34bc23b403ce756f515242323f024a5f8028c109a798af"
+    },
+    {
+     "path": "Originals/srccode/model-00013-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00013-of-00016.safetensors",
+     "size": 3999975088,
+     "method": "sha256",
+     "digest": "52e7f570649b27bc35b8cd27ac643d2158c02a5c76078c80a8afc449377b508e"
+    },
+    {
+     "path": "Originals/srccode/model-00014-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00014-of-00016.safetensors",
+     "size": 3999975400,
+     "method": "sha256",
+     "digest": "0b30aed1b55b3f25fbf2c5e81784438d0a08461c9518e26e11987eb10d80ebd7"
+    },
+    {
+     "path": "Originals/srccode/model-00015-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00015-of-00016.safetensors",
+     "size": 3999975400,
+     "method": "sha256",
+     "digest": "cb8b3b13c0519874ed0cbe6832ab57e51476e3821c83f0ffe4ec83a8d23fc5f4"
+    },
+    {
+     "path": "Originals/srccode/model-00016-of-00016.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model-00016-of-00016.safetensors",
+     "size": 1085307128,
+     "method": "sha256",
+     "digest": "778479fa2b8b766ba1c7bfc56a71ed9b060081e0fbc5eb4edafd19a1d6b4c116"
+    },
+    {
+     "path": "Originals/srccode/model.safetensors.index.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/model.safetensors.index.json",
+     "size": 1699758,
+     "method": "git-blob-sha1",
+     "digest": "52b3fc9153e5d0c39c1a89ef94ef10ab8d6cca98"
+    },
+    {
+     "path": "Originals/srccode/qwen3coder_tool_parser.py",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/qwen3coder_tool_parser.py",
+     "size": 31613,
+     "method": "git-blob-sha1",
+     "digest": "0960292aa3d83ff629f65be6c4bcb62632e6198d"
+    },
+    {
+     "path": "Originals/srccode/tokenizer.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/tokenizer.json",
+     "size": 7032399,
+     "method": "git-blob-sha1",
+     "digest": "90c73275ae7b61cd2b6c4f263018057d516f0c95"
+    },
+    {
+     "path": "Originals/srccode/tokenizer_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/tokenizer_config.json",
+     "size": 13055,
+     "method": "git-blob-sha1",
+     "digest": "cc8cf0649efea42a8c099d852b1525fcfc42c222"
+    },
+    {
+     "path": "Originals/srccode/vocab.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Coder-30B-A3B-Instruct/resolve/b2cff646eb4bb1d68355c01b18ae02e7cf42d120/vocab.json",
+     "size": 2776833,
+     "method": "git-blob-sha1",
+     "digest": "4783fe10ac3adce15ac8f358ef5462739852c569"
+    }
+   ],
+   "bytes": 61079826794
+  },
+  {
+   "id": "srcembed",
+   "group": "originals",
+   "name": "Qwen3-Embedding-0.6B",
+   "role": "Original files",
+   "note": "Complete pinned repository with weights and tokenizer. Review any included source code and model terms before use.",
+   "link": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/tree/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+   "files": [
+    {
+     "path": "Originals/srcembed/.gitattributes",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/.gitattributes",
+     "size": 1570,
+     "method": "git-blob-sha1",
+     "digest": "52373fe24473b1aa44333d318f578ae6bf04b49b"
+    },
+    {
+     "path": "Originals/srcembed/1_Pooling/config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/1_Pooling/config.json",
+     "size": 313,
+     "method": "git-blob-sha1",
+     "digest": "b6291baabbc39f9792d6759883a47d7d5bd0fbcf"
+    },
+    {
+     "path": "Originals/srcembed/README.md",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/README.md",
+     "size": 17237,
+     "method": "git-blob-sha1",
+     "digest": "00a82ea60dfb1d8aed899c16e2b4f12673cd2f79"
+    },
+    {
+     "path": "Originals/srcembed/config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/config.json",
+     "size": 727,
+     "method": "git-blob-sha1",
+     "digest": "cef2749ee93607b8f9a58ec72f4f6bfaf874e71d"
+    },
+    {
+     "path": "Originals/srcembed/config_sentence_transformers.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/config_sentence_transformers.json",
+     "size": 215,
+     "method": "git-blob-sha1",
+     "digest": "76aef3ade63553ebb698fe3c2a3264040ed093f8"
+    },
+    {
+     "path": "Originals/srcembed/generation_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/generation_config.json",
+     "size": 117,
+     "method": "git-blob-sha1",
+     "digest": "d46f1983345269c582611bbedb3ca0a13f8e5f7b"
+    },
+    {
+     "path": "Originals/srcembed/merges.txt",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/merges.txt",
+     "size": 1671853,
+     "method": "git-blob-sha1",
+     "digest": "31349551d90c7606f325fe0f11bbb8bd5fa0d7c7"
+    },
+    {
+     "path": "Originals/srcembed/model.safetensors",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/model.safetensors",
+     "size": 1191586416,
+     "method": "sha256",
+     "digest": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd"
+    },
+    {
+     "path": "Originals/srcembed/modules.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/modules.json",
+     "size": 349,
+     "method": "git-blob-sha1",
+     "digest": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+    },
+    {
+     "path": "Originals/srcembed/tokenizer.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/tokenizer.json",
+     "size": 11423705,
+     "method": "sha256",
+     "digest": "def76fb086971c7867b829c23a26261e38d9d74e02139253b38aeb9df8b4b50a"
+    },
+    {
+     "path": "Originals/srcembed/tokenizer_config.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/tokenizer_config.json",
+     "size": 9706,
+     "method": "git-blob-sha1",
+     "digest": "7345216a0785dc7086e8c245b2a9d3896ce2b756"
+    },
+    {
+     "path": "Originals/srcembed/vocab.json",
+     "url": "https://huggingface.co/Qwen/Qwen3-Embedding-0.6B/resolve/97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3/vocab.json",
+     "size": 2776833,
+     "method": "git-blob-sha1",
+     "digest": "4783fe10ac3adce15ac8f358ef5462739852c569"
+    }
+   ],
+   "bytes": 1207489041
+  },
+  {
+   "id": "ubuntu",
+   "group": "platforms",
+   "name": "llama.cpp for Ubuntu x64",
+   "role": "Ubuntu x64",
+   "note": "CPU and Vulkan for x86 Linux. Check dependencies on the actual machine.  Release b13368.",
+   "link": "https://github.com/ggml-org/llama.cpp/releases/tag/b13368",
+   "files": [
+    {
+     "path": "Software/ubuntu/llama-b13368-bin-ubuntu-vulkan-x64.tar.gz",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-vulkan-x64.tar.gz",
+     "size": 29003767,
+     "method": "sha256",
+     "digest": "cf3808175fe69d93f2b5283a9585638603cb61a7b4e6bb7e03fc2f8994ebddd5"
+    },
+    {
+     "path": "Software/ubuntu/llama-b13368-bin-ubuntu-x64.tar.gz",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-x64.tar.gz",
+     "size": 24501903,
+     "method": "sha256",
+     "digest": "20bc773e5520fd593df1cd7f51d9845f4b7e565296fbda940db739727358ba83"
+    }
+   ],
+   "bytes": 53505670
+  },
+  {
+   "id": "mac",
+   "group": "platforms",
+   "name": "llama.cpp for Apple Silicon",
+   "role": "Apple Silicon",
+   "note": "macOS arm64 runtime for Apple Silicon.  Release b13368.",
+   "link": "https://github.com/ggml-org/llama.cpp/releases/tag/b13368",
+   "files": [
+    {
+     "path": "Software/mac/llama-b13368-bin-macos-arm64.tar.gz",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-macos-arm64.tar.gz",
+     "size": 17629551,
+     "method": "sha256",
+     "digest": "615d610946ca893197d29d6fe4fced29db4a65aafc06c6883617902cdf8b066c"
+    }
+   ],
+   "bytes": 17629551
+  },
+  {
+   "id": "arm",
+   "group": "platforms",
+   "name": "llama.cpp for Ubuntu Arm64",
+   "role": "Ubuntu Arm64",
+   "note": "Generic Arm CPU fallback. NVIDIA DGX OS users should also save a native CUDA build verified on the device.  Release b13368.",
+   "link": "https://github.com/ggml-org/llama.cpp/releases/tag/b13368",
+   "files": [
+    {
+     "path": "Software/arm/llama-b13368-bin-ubuntu-arm64.tar.gz",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-ubuntu-arm64.tar.gz",
+     "size": 19904357,
+     "method": "sha256",
+     "digest": "d8d87879ea308f4f3e6bfcd2ed2b913e39da20d1da890958607be6aa51494580"
+    }
+   ],
+   "bytes": 19904357
+  },
+  {
+   "id": "winarm",
+   "group": "platforms",
+   "name": "llama.cpp for Windows Arm64",
+   "role": "Windows Arm64",
+   "note": "Windows on Arm CPU and Vulkan builds. Check GPU driver support.  Release b13368.",
+   "link": "https://github.com/ggml-org/llama.cpp/releases/tag/b13368",
+   "files": [
+    {
+     "path": "Software/winarm/llama-b13368-bin-win-cpu-arm64.zip",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-cpu-arm64.zip",
+     "size": 15285060,
+     "method": "sha256",
+     "digest": "657c75770f99e64ad1be8714244af0889e68fa77cb12fc080867e497286c7598"
+    },
+    {
+     "path": "Software/winarm/llama-b13368-bin-win-vulkan-arm64.zip",
+     "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13368/llama-b13368-bin-win-vulkan-arm64.zip",
+     "size": 18888251,
+     "method": "sha256",
+     "digest": "2ec662c8493b390b331fd7ac5162a7841f8c41555422f30767326817c0947400"
+    }
+   ],
+   "bytes": 34173311
+  }
+ ]
+}

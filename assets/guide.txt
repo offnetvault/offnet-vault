@@ -1,0 +1,119 @@
+OFFLINE AI LIBRARY  /  BACKUPS DRIVE
+====================================
+
+These notes describe the original Python archive. The desktop app does
+not include the old launchers or require Python. In Offline Vault use
+Download & Store to choose files, then review the destination and size.
+You can keep a model without running it. Verify the publisher and files
+before choosing to run any downloaded software.
+
+For the optional legacy examples below, replace X:\OfflineVault with
+your own library folder. Only use scripts that you have reviewed.
+The catalog includes 325 files in 71 packages. The folders start empty.
+
+CHOOSING A DOWNLOAD
+For the 314.48 GB archive preset, double-click Download-Archive-Start.cmd.
+For a smaller start, open Start-Here.cmd and press Enter. The first batch
+is 27.56 GB. Choose F to fetch or V to verify offline. Enter stops.
+Both launchers show the destination and size before asking for DOWNLOAD.
+Nothing is installed automatically. You need Python 3.10+ on the computer.
+Pause with Ctrl+C and rerun the same selection to resume. Use one launcher
+at a time. If a transfer fails, check the message and repeat the selection.
+
+Start-Here.cmd accepts any of these choices
+  1                     27.56 GB   First run with the Radeon and CPU runtimes
+  Desktop-Essentials.txt 124.88 GB   Desktop, fallback, repair, reference and tools
+  Archive-Start.txt      314.48 GB   Essentials, Wikipedia, Qwen4 and originals
+  all                      1.36 TB   Whole catalog, excluding manual extras
+
+The larger presets include the smaller ones. Verified files are reused.
+You can enter several batch numbers or package IDs separated by spaces.
+For a custom mix, open Offline-AI-Checklist.html, click Save selection and
+paste the saved text file's full path into Start-Here.cmd. Save checklist
+makes a copy with your current selection and manually marked statuses.
+
+FOLDER GUIDE
+  Models     Runnable model files and matching components
+  Originals  Full upstream model snapshots, including configuration
+  Library    Offline ZIM books and references
+  Software   Downloaded applications, utilities and installer packages
+  Runtime    Extract the CPU and Vulkan versions of llama.cpp separately
+  Manual     Your drivers, manuals, maps, projects, recovery files and extras
+  Kit        Downloader, file catalog, presets, and the original portable ZIP
+
+Keep the Kit folder beside the launchers. The portable ZIP is a copy of the
+generic downloader for another machine. It contains no model weights.
+Store a second copy of important files on a separate physical device.
+
+OPTIONAL TERMINAL COMMANDS
+Run from X:\OfflineVault\Kit. Adjust the drive letter if it changes.
+
+  python -I -B vault.py list
+  python -I -B vault.py plan first desktop reference --dest "X:\OfflineVault"
+  python -I -B vault.py fetch first --dest "X:\OfflineVault"
+  python -I -B vault.py fetch llama-win q9b --dest "X:\OfflineVault"
+  python -I -B vault.py fetch "C:\Downloads\My-Selection.txt" --dest "X:\OfflineVault"
+  python -I -B vault.py verify first --dest "X:\OfflineVault"
+
+The "first" batch contains three ready-to-run models and both Windows builds.
+First-run.txt selects the same batch. Desktop-Essentials.txt combines batches
+1, 2, 3, 4 and 6. Archive-Start.txt adds English Wikipedia, Qwen4 Q4 and both
+the 9B and 4B original Qwen3.5 checkpoints. These selections overlap. Reusing
+the same destination verifies and skips already completed files.
+For a small test select llama-win and q4b. For a desktop and a mini PC try
+first, desktop, portable, reference and toolkit. Add wiki separately if wanted.
+Use src9 to preserve Qwen3.5-9B's original files. The Qwen4 package is qwen4.
+Run "plan all" to inspect every batch before allocating space.
+
+FIRST OFFLINE CHAT ON THE RADEON
+Extract the Vulkan ZIP from Software\llama-win into Runtime\Vulkan.
+Keep its DLLs with llama-server.exe. Open PowerShell there. Use the current archive drive letter.
+
+  $vault = "X:\OfflineVault"
+  .\llama-server.exe -m "$vault\Models\q38\Qwen3.8-27B-UD-Q4_K_M.gguf" --mmproj "$vault\Models\q38\mmproj-F16.gguf" -c 8192 --host 127.0.0.1 --port 8080
+
+Open http://127.0.0.1:8080 locally. Check which GPU the log identifies.
+Start with low reasoning effort if the interface offers it. Test a screenshot.
+Ctrl+C stops the server. For the fallback extract the CPU build into Runtime\CPU.
+Open PowerShell there and try this single command with the correct drive letter.
+
+  .\llama-server.exe -m "X:\OfflineVault\Models\q4b\Qwen3.5-4B-Q4_K_M.gguf" -c 4096 --host 127.0.0.1 --port 8080
+
+MORE MACHINES
+Keep a master copy, then copy only the model folders each computer will run to its
+local SSD. The first batch includes Windows x64 runtimes. For other machines select
+a matching OS and processor build under platforms. A generic Arm CPU build cannot
+supply CUDA acceleration. Save working drivers and a tested build for the specific
+hardware. Treat 64 GB and 128 GB as per-machine planning tiers. Memory is shared
+with the OS on integrated systems. Two PCs do not automatically combine memory.
+A practical pair is one running the main chat or coding model and one doing library
+search, transcription or small-model work. Start with a short context on each.
+If buying primarily for a single large model, prioritize memory on one system.
+
+ORIGINALS, EXTRAS AND RECOVERY
+Originals holds pinned full model repository snapshots including all shards, indexes,
+tokenizers, configs, model cards and any supplied source. Review licenses and source.
+A code file downloaded with an original checkpoint is not run by this kit.
+Keep Python wheels, drivers, OS media and tool configuration as separate items.
+The included media batch needs extra setup. Store the working workflow, matching
+dependencies, FFmpeg and any voice engines alongside it. For split GGUFs select
+part 1 with the others beside it. Companion image encoders are in companion folders.
+Kiwix JS is a Windows reader. Extract it before opening .zim files from Library.
+
+INTEGRITY AND LIMITS
+The plan uses pinned Hugging Face revisions, versioned GitHub assets, a Python
+installer and dated Kiwix editions. SHA-256 checks bulk files. Small regular Git
+files use the Git blob ID including the standard object header. These comparisons
+check content against the saved catalog, not the trustworthiness of the publisher.
+Remote availability and model licenses may change. If the server ignores Range,
+the current .part file restarts. A completed file is always verified before reuse.
+A file that fails a checksum remains in place. Inspect it and move it aside before
+retrying. Do not rename a partial download to a finished file. An HTTP 401/403/404
+may mean the publisher moved or restricted a file. Check the linked source.
+For a new revision use a new folder and a matching catalog. No token is required
+for the public selections as listed. Archives are for personal use under their terms.
+Keep the originals and an independent disconnected backup. Verify the second copy.
+Reboot offline, open a document and a ZIM article, query the model, restore a test
+file and record the working app versions. Save personal files and recovery keys safely.
+
+See Offline-AI-Checklist.md for item IDs, source links, manual tasks and examples.

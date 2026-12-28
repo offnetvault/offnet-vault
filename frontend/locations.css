@@ -1,0 +1,66 @@
+.locHeading,.locButtons,.locEntry,.locDefault>div,.locPath,.locDest,.locFields{display:flex;align-items:center;gap:10px}
+.locHeading,.locButtons,.locDefault>div{flex-wrap:wrap}
+.locHeading,.locDefault>div{justify-content:space-between}
+.locHeading h2{margin:3px 0 0}
+#locations{container-type:inline-size}
+#locations h3{font-size:16px;margin:22px 0 8px}
+.locDefaults{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:20px}
+.locDefault,.locSummary,.locPath{background:var(--bg);border:1px solid var(--line);padding:16px;border-radius:13px;overflow-wrap:anywhere}
+.locDefault>div:first-child{justify-content:flex-start;color:var(--accent);font-size:13px}
+.locDefault>strong{display:block;font-size:17px;margin:12px 0 8px}
+.locDefault>div:last-child{min-height:35px}
+.locDefault button,.locEntry button,.locSummary button{min-height:31px;padding:5px 10px;font-size:12px}
+.locDefault button svg,.locSummary button svg{width:15px}
+.locEntry{border-top:1px solid var(--line);padding:14px 0;gap:14px}
+.locEntry .grow,.locDest>div{min-width:0;flex:1;overflow-wrap:anywhere}
+.locEntry small,.locDest small,.locHint,.locSummary>small,.locItems small{display:block;margin-top:4px}
+.locHint,.locDest small,.locSummary>small{color:var(--sub);font-size:13px}
+.locDrive{background:var(--soft);width:40px;height:40px;display:grid;place-items:center;flex:none;border-radius:11px;color:var(--green)}
+.locOffline,.locPath svg,.locDest svg{color:var(--accent)}
+.locDialog label{display:block;font-weight:600;font-size:14px;min-width:0}
+.locDialog input,.locDialog select{display:block;margin:6px 0;width:100%;min-width:0;padding:10px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:9px;text-overflow:ellipsis}
+.locFields label:last-child{flex:1}
+.locDialog .locPath,.locSummary{margin:14px 0}
+.locDialog svg,.locDest svg{flex:none}
+.locDialog .actions{flex-wrap:wrap}
+.locError:not(:empty){color:var(--accent);padding:12px 0;overflow-wrap:anywhere}
+.locItems{overflow-wrap:anywhere;max-height:160px;overflow:auto;margin-bottom:14px}
+.locDest{margin:8px 0;font-size:14px}
+.locSummary{padding:12px 14px}
+.locSummary .locHeading{font-size:13px;color:var(--sub)}
+.dlReviewItem .locFile{overflow-wrap:anywhere;white-space:normal}
+@container(max-width:575px){
+ .locDefaults{grid-template-columns:minmax(0,1fr)}
+ .locEntry{flex-wrap:wrap}
+ .locEntry .grow{min-width:60%}
+ .locEntry .locButtons{margin-left:auto}
+}
+@media(max-width:540px){
+ .locDialog .actions{gap:8px}
+ .locDialog .actions button{white-space:normal}
+ .locSummary{padding:10px}
+}
+.copyBlock{margin-top:22px;padding:18px;border:1px solid var(--line);border-radius:13px;background:var(--bg)}
+#locations .copyBlock h3{font-size:19px;margin:3px 0 0}
+#locations .copyBlock p{margin:9px 0 4px}
+.copyBlock small,.locDialog small{color:var(--sub);font-size:13px}
+.copyHistory{margin-top:16px}
+.copyHistory .locEntry:last-child{padding-bottom:0}
+#copyResults{max-height:47vh;overflow-y:auto;margin:12px 0 20px}
+#copyResults button{width:100%;text-align:left;justify-content:start;white-space:normal;font-weight:400;height:auto;padding:13px 9px;gap:12px;border-radius:8px}
+#copyResults button span,.copyRoute span,.copySize span{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0;overflow-wrap:anywhere}
+#copyResults button svg:first-child,.copyRoute svg{color:var(--accent)}
+.copyName,.locDialog p,.copyParts{overflow-wrap:anywhere}
+.copyRoute{border-radius:12px;border:1px solid var(--line);background:var(--bg);padding:0 16px;margin:13px 0}
+.copyRoute>div,.copySize{display:flex;align-items:center;gap:12px;padding:12px 0}
+.copyRoute>div+div,.copyParts>div{border-top:1px solid var(--line)}
+.copyRoute>div:last-child strong{color:var(--green)}
+.copySize{padding:1px 0 8px}
+.copySize b{font-size:18px}
+.locDialog .copyFresh{display:flex;align-items:center;gap:10px;font-size:13px;margin:10px 0}
+.copyFresh input{width:17px;height:17px;flex:none;accent-color:var(--accent)}
+.copyParts{font-size:13px;margin:15px 0}
+.copyParts>div{padding:10px 0}
+.copyParts small,.copyParts code{display:block;margin-top:5px}
+.copyParts code{font-size:11px;color:var(--sub)}
+@media(max-width:540px){.copyBlock{padding:14px}.copySize b{font-size:16px}}

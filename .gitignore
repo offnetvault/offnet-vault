@@ -1,0 +1,13 @@
+/target
+/desktop/target
+/dist
+/App
+/State
+/PreviewState
+/local
+__pycache__/
+*.log
+*.db*
+*.sqlite*
+*.part
+.env

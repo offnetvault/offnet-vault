@@ -1,0 +1,10 @@
+# Desktop essentials, English Wikipedia, Qwen4 4-bit, and full 9B and 4B upstream model repositories.
+first
+desktop
+portable
+reference
+toolkit
+wiki
+qwen4
+src9
+src4

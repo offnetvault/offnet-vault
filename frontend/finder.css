@@ -1,0 +1,66 @@
+/* Shared search, scoped to the main header and search panel. */
+header #search{width:min(43vw,520px);padding-right:5px;gap:9px;min-width:0}
+#search input{min-width:0;flex:1}
+#search>button{height:31px;flex:none;padding:0 9px;color:var(--accent);font-size:12px;gap:6px}
+#search>button svg{width:15px}
+.findOpen main>:is(#browse,#downloads,#panel,#hero,#workspace,#transfer,#vaultPulse){display:none!important}
+#finder{margin:0 0 18px;padding:22px 24px;background:var(--panel);border-radius:18px;border:1px solid var(--line);container-type:inline-size}
+#finder:has(>.findTop:only-child){padding:12px 18px}
+.findTop,.findTop>span,.findBar,.findBar>div,.findCall,.findCall>div,.findRow,.findChoices button,.findName button{display:flex;align-items:center;gap:10px}
+.findTop,.findBar,.findCall{justify-content:space-between;flex-wrap:wrap}
+.findTop .label,.findPicker>.label{color:var(--accent);margin-bottom:5px}
+.findTop h2{margin:0;overflow-wrap:anywhere}
+.findTop h2 small,.findBar small{font-size:12px;color:var(--sub);background:var(--soft);padding:2px 7px;border-radius:7px;vertical-align:middle}
+#finder>p,.findEmpty small,.findRow small,.findCall small,.findChoices small{color:var(--sub);font-size:13px;line-height:1.5;display:block;font-weight:400}
+#finder>p{margin:6px 0 15px}
+.findBar{border-bottom:1px solid var(--line);padding:3px 0 12px;gap:6px}
+.findBar>div{flex-wrap:wrap;gap:3px}
+.findBar button{background:transparent;border:1px solid transparent;padding:6px 9px;min-height:34px;color:var(--sub);font-size:13px;gap:5px}
+.findBar button:hover,.findRow:hover{background:var(--soft)}
+.findBar [aria-pressed=true],.findChoices [aria-pressed=true]{background:color-mix(in srgb,var(--accent) 9%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 28%,transparent)}
+.findBar [aria-pressed=true] small{color:inherit;background:transparent}
+.findCall{margin:16px 0 5px;border:1px solid color-mix(in srgb,var(--accent) 23%,var(--line));padding:13px 16px;border-radius:13px;background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--panel))}
+.findCall>div{min-width:0;flex:1 1 170px;gap:13px}
+.findCall>div svg{flex:none;color:var(--accent);width:22px;height:22px}
+.findCall span,.findName,.findPicker h2,.findPicker .hash{min-width:0;overflow-wrap:anywhere}
+.findCall b,.findName b{display:block;font-weight:650;font-size:15px}
+.findRow{padding:14px 9px;border-bottom:1px solid var(--line);gap:15px}
+.findRow:last-child{border-bottom:0}
+.findName{flex:1}
+.findIcon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#35526f,#374274);color:white}
+.findIcon.models{background:linear-gradient(145deg,#7965d8,#433881)}
+.findIcon.books{background:linear-gradient(145deg,#19887b,#195262)}
+.findIcon.github{background:linear-gradient(145deg,#55607b,#2c3348)}
+.findState{color:var(--sub);font-size:13px;font-weight:550}
+.findState.disk{color:var(--green)}
+.findState.queue{color:var(--accent)}
+.findState.watch{color:var(--checkAmber)}
+.findName button{color:var(--accent);font-size:12px;margin:5px 0 0;min-height:24px;padding:3px 7px;text-align:left;overflow-wrap:anywhere;white-space:normal}
+.findMore{display:flex;margin:18px auto 0}
+.findEmpty{padding:38px 10px;display:grid;justify-items:center;text-align:center;gap:9px}
+.findEmpty>svg{color:var(--sub);margin-bottom:5px}
+.findChoices{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:16px 0 20px}
+.findChoices button{text-align:left;justify-content:flex-start;min-height:68px;white-space:normal}
+.findPicker>label{font-weight:600}
+.findPicker input{display:block;width:100%;margin-top:7px;border:1px solid var(--line);border-radius:9px;padding:10px 12px;background:var(--bg)}
+.findPicker input:focus{outline:2px solid var(--accent)}
+.findPicker .hash{white-space:normal}
+.findPicker .actions,.findTop .actions{flex-wrap:wrap}
+@container(max-width:600px){
+ .findRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;padding:12px 0}
+ .findRow .findName{grid-column:2}
+ .findRow .findState{grid-column:2;font-size:12px}
+ .findRow>button{grid-column:3;grid-row:1/3;padding:0 9px}
+ .findRow>button svg{display:none}
+ .findBar>div{gap:4px}
+ .findBar button{padding:5px;font-size:12px}
+ .findIcon{width:32px;height:32px;border-radius:10px}
+ .findName b{font-size:14px}
+ .findTop h2{font-size:20px}
+ .findTop{align-items:flex-start}
+ .findCall{padding:10px}
+ .findCall button{width:100%}
+}
+@media(max-width:1150px){#search kbd{display:none}header #search{width:min(41vw,430px)}}
+@media(max-width:840px){header #search{width:39vw}#search>button svg{display:none}}
+@media(max-width:720px){header #search{width:100%}#finder{padding:15px 13px}.findChoices button{padding:7px}.findChoices button svg{width:16px}.findChoices small{font-size:11px}}

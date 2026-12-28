@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101115">
+<title>Offline Vault</title>
+<link rel="icon" href="/mark.svg">
+<link rel="stylesheet" href="/session.css">
+<script src="/session.js" defer></script>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/vault.css">
+<link rel="stylesheet" href="/library.css">
+<link rel="stylesheet" href="/covers.css">
+<link rel="stylesheet" href="/checks.css">
+<script src="/checks.js" defer></script>
+<link rel="stylesheet" href="/downloads.css">
+<script src="/downloads.js" defer></script>
+<script src="/library.js" defer></script>
+<script src="/covers.js" defer></script>
+<script src="/vault.js" defer></script><script src="/art.js" defer></script><script src="/planner.js" defer></script><script src="/launch.js" defer></script><script src="/local.js" defer></script><script src="/semantic.js" defer></script><script src="/study.js" defer></script><script src="/backup.js" defer></script><script src="/restore.js" defer></script><script src="/generations.js" defer></script><script src="/discovery.js" defer></script><script src="/performance.js" defer></script><script src="/monitor.js" defer></script><script src="/forecast.js" defer></script><script src="/dashboard.js" defer></script><script src="/trust.js" defer></script><link rel="stylesheet" href="/workspace.css">
+<script src="/workspace.js" defer></script><link rel="stylesheet" href="/finder.css"><script src="/github.js" defer></script><script src="/snapshots.js" defer></script><link rel="stylesheet" href="/github.css"><script src="/finder.js" defer></script><link rel="stylesheet" href="/locations.css"><script src="/locations.js" defer></script><link rel="stylesheet" href="/store.css"><script src="/store.js" defer></script><link rel="stylesheet" href="/picks.css"><script src="/picks.js" defer></script>
+<link rel="stylesheet" href="/releases.css"><script src="/releases.js" defer></script>
+<link rel="stylesheet" href="/community.css"><script src="/community.js" defer></script>
+<link rel="stylesheet" href="/tour.css">
+<script src="/tour.js" defer></script><script src="/app.js" defer></script>
+<link rel="stylesheet" href="/personal.css">
+</head>
+<body>
+<aside id="side">
+<div class="brand"><img alt="" src="/mark.svg" width="32" height="32">Offline Vault</div>
+<nav id="nav"></nav>
+<div class="push"></div>
+<div id="capacity"></div>
+<button class="nav" data-act="help" id="helpBtn">Library guide</button>
+</aside>
+<div id="shade" data-act="menu"></div>
+<main>
+<header>
+<button id="menu" aria-label="Menu" class="icon" data-act="menu"></button>
+<h1 id="heading">My library</h1>
+<div class="search" id="search" role="search"></div>
+<button id="policy" data-act="network">Offline</button><button class="icon" id="supportBtn" data-act="supportVault" title="Support Offline Vault" aria-label="Support Offline Vault" aria-haspopup="dialog"></button><button class="icon" id="notifications" data-act="inbox" title="Notifications" aria-label="Notifications" aria-haspopup="dialog"></button><button class="icon" id="mode" data-act="theme" title="Change theme"></button>
+</header>
+<div id="offline" hidden>Connection closed. Restart the same launcher to reconnect.</div>
+<section id="finder" aria-label="Search results" hidden></section>
+<div id="workspace" hidden></div>
+<div id="continueBook" hidden></div>
+<div id="hero" hidden></div>
+<div id="vaultPulse" hidden></div>
+<div id="transfer"></div>
+<div id="panel" hidden></div>
+<div id="downloads" hidden></div>
+<div id="browse"><div id="toolbar"></div><div id="viewSummary" hidden></div><div id="shelf">Loading your library…</div></div>
+</main>
+<dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+<div id="tourFrame" aria-hidden="true"></div>
+<section id="tourCard" aria-live="polite" aria-atomic="true"></section>
+</dialog>
+<dialog id="community" aria-labelledby="communityTitle"></dialog>
+<dialog id="modal"></dialog>
+<dialog id="reader"></dialog>
+<div id="toast" role="status" hidden></div>
+<noscript>Enable JavaScript for the local library.</noscript>
+</body>
+</html>

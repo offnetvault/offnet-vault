@@ -1,0 +1,114 @@
+/* Offline project previews */
+.ghHero{position:relative;overflow:hidden;background:radial-gradient(ellipse at top right,rgba(244,113,41,.11),transparent 60%),var(--panel)}
+.ghHero .label,.ghStatus,.ghControls,.ghPlatform,#ghForm,.ghAsset,.ghRow{display:flex;align-items:center;gap:12px}
+.ghHero .label,.ghProject .label{color:var(--accent)}
+.ghHero h2{margin:8px 0 3px}
+.ghHero p{margin:0 0 18px}
+.ghTip,.ghProject small,.ghName small{display:block;color:var(--sub);font-size:13px;line-height:1.5;margin-top:5px}
+.ghTip{margin-top:10px}
+.ghTip.warning,.ghStatus.warning,.ghSignals summary.warning{color:#ffb35f}
+.light .ghTip.warning,.light .ghStatus.warning,.light .ghSignals summary.warning{color:#963c07}
+.ghControls input,#ghInput,.ghPlatform select,.ghControls select{min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:14px;padding:11px 13px}
+#ghInput{flex:1;min-height:44px}
+#ghForm button{min-height:44px}
+.ghControls{flex-wrap:wrap;margin:0 0 16px}
+.ghControls h2{margin:0 auto 0 0}
+.ghControls input{max-width:250px}
+.ghRow,.ghAsset{padding:16px 0;border-top:1px solid var(--line);gap:16px}
+.ghStamp{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:12px;font-weight:750;letter-spacing:.04em;background:linear-gradient(145deg,#414963,#25283a);border:1px solid #565b74;color:#f5f5ff}
+.ghRow:nth-child(3n+1) .ghStamp{background:linear-gradient(145deg,#784731,#3e2722);border-color:#8d5338;color:#ffddbd}
+.ghRow:nth-child(3n) .ghStamp{background:linear-gradient(145deg,#24545c,#192e3b);border-color:#306771;color:#c4fff8}
+.ghName,.ghAsset>div{flex:1;min-width:0;overflow-wrap:anywhere;font-size:15px}
+.ghName small{margin-top:3px}
+.ghStatus{gap:6px;font-size:13px;color:var(--sub)}
+.ghRow .actions{flex:none;gap:7px}
+.ghRow .bookmark{position:static;height:34px;width:34px}
+.ghProject{overflow-wrap:anywhere}
+.ghProject h2{margin-bottom:12px}
+.ghProject h3{margin:20px 0 10px;font-size:17px}
+.ghProject p{font-size:14px;line-height:1.5}
+.ghOrigin,.ghSignals,.ghOther{padding:12px 15px;border-radius:12px;background:var(--soft);border:1px solid var(--line);margin:12px 0}
+.ghSignals summary,.ghOther summary{cursor:pointer;font-size:14px;font-weight:650}
+.ghSignals .evidenceRow,.ghOrigin .evidenceRow{font-size:13px;line-height:1.5;align-items:baseline}
+.ghSignals .evidenceRow small,.ghOrigin .evidenceRow small{margin-top:0}
+.ghSignals[open] summary,.ghOther[open] summary{margin-bottom:10px}
+.ghPlatform{justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:6px}
+.ghPlatform select{max-width:100%}
+.ghAsset{padding:14px 0;gap:10px;flex-wrap:wrap;margin-top:8px}
+.ghAsset b{font-size:14px}
+.ghAsset button{flex:none}
+.ghOther .ghAsset:last-child{padding-bottom:2px}
+.ghText{font:13px/1.65 Consolas,monospace;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;color:var(--text);background:var(--bg);padding:14px;border-radius:12px;max-height:52vh;overflow:auto}
+@media(max-width:1020px){
+ .ghRow{display:grid;grid-template-columns:42px minmax(0,1fr) auto;gap:5px 12px}
+ .ghRow .actions{grid-area:1/3/3/4}
+ .ghRow .ghStamp{grid-area:1/1/3/2}
+ .ghStatus{grid-column:2}
+ .ghControls h2{flex-basis:100%}
+ .ghControls input{max-width:none;flex:1}
+}
+@media(max-width:640px){
+ #ghForm,.ghControls{flex-direction:column;align-items:stretch;gap:9px}
+ #ghInput{width:100%}
+ .ghRow{grid-template-columns:36px minmax(0,1fr)}
+ .ghRow .ghStamp{height:36px;width:36px}
+ .ghRow .actions{grid-area:3/2/4/3;margin-top:6px}
+ .ghRow .actions button{font-size:12px;padding:8px}
+ .ghAsset>div{flex-basis:100%}
+ .ghProject .evidenceRow{display:block}
+ .ghProject .evidenceRow span{text-align:left}
+ .ghProject small{font-size:12px}
+ .ghPlatform select{width:100%}
+ .ghOrigin,.ghSignals,.ghOther{padding:11px}
+}
+.ghVersions{border:1px solid var(--line);border-radius:14px;padding:16px;margin:18px 0 12px;background:var(--bg)}
+.ghVersionHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ghSwitch{display:flex;gap:4px;background:var(--soft);border-radius:11px;padding:4px;margin:12px 0}
+.ghSwitch button{flex:1;min-width:0;white-space:normal;padding:8px 4px;font-size:13px;font-weight:650;color:var(--sub);border-radius:8px;border:1px solid transparent;background:transparent}
+.ghSwitch button[aria-pressed=true]{background:var(--panel);color:var(--accent);border-color:var(--line);box-shadow:0 1px 4px #0002}
+#ghTag,#ghRecent{color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:9px 11px;max-width:100%;font-size:13px}
+#ghTag{display:block;width:100%;margin:6px 0 10px;font:14px Consolas,monospace}
+#ghTag[aria-invalid=true]{border-color:var(--accent)}
+#ghTagForm label{color:var(--sub);font-size:13px}
+#ghCheck .actions{margin:12px 0 4px}
+#ghCheck .actions:empty{display:none}
+@media(max-width:480px){.ghProject h2{font-size:22px;line-height:1.25}.ghVersions{padding:11px}#ghRecent,#ghCheck button{width:100%}}
+
+/* Fixed commit plans */
+.ghPlans summary,.ghCustom summary{font-weight:650;cursor:pointer}
+.ghPlans small,.ghPlan .ghCustom label{display:block;font-size:13px;line-height:1.5;color:var(--sub);margin-top:6px}
+.ghPlanContext{border-left:3px solid var(--accent);padding-left:12px;margin:12px 0}
+.ghPlanContext small{margin-top:3px}
+.ghPlan fieldset{border:0;padding:0;min-width:0;margin:20px 0 10px}
+.ghPlan legend{font-weight:650;padding:0;margin:0 0 10px}
+.ghPlan .ghField,.ghOption,.ghCustom,.ghBudget{display:block;width:100%;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--bg);margin:7px 0;color:var(--text)}
+.ghPlan .ghField,.ghPlan code{font:13px/1.5 Consolas,monospace}
+.ghPlan code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0 6px}
+.ghPlan .ghField[readonly]{color:var(--sub)}
+.ghPlan .ghField[aria-invalid=true]{border-color:var(--accent)}
+#ghUseLocal{margin-top:10px;font-size:13px}
+.ghOption{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:14px}
+.ghOption span{min-width:0}
+.ghOption small{margin-top:2px}
+.ghOption input{margin:0;width:18px;height:18px;flex:none;accent-color:var(--accent)}
+.ghOption:has(:checked),.ghBudget{border-color:var(--accent);background:linear-gradient(#ee762310,#ee762310),var(--panel)}
+.ghOption:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.ghCustom{font-size:14px}
+.ghCustom textarea{resize:vertical}
+.ghBudget strong{display:block;margin-top:10px;color:var(--accent);font-size:18px}
+.ghPlanFile{padding:13px 0 8px;font-size:14px}
+.ghPlanFile summary{font-size:13px;font-weight:600;cursor:pointer;color:var(--accent);margin:8px 0}
+.ghPlanFile+.ghPlanFile{border-top:1px solid var(--line)}
+.ghPlan .actions{flex-wrap:wrap}
+@media(max-width:480px){
+ .ghOption,.ghCustom,.ghBudget{padding:10px}
+ .ghPlan .ghField,.ghPlan code{font-size:12px}
+ .ghPlan .actions button{flex:auto}
+}
+
+#ghPlanEvidence summary{cursor:pointer;font-size:13px;margin:8px 0 3px}
+.ghPlan .ghEndpoint{border-bottom:1px solid var(--line);padding:5px 0 10px}
+.ghPlan small.warning{color:#ffb35f}
+.light .ghPlan small.warning{color:#963c07}
+#ghAssetPick{min-width:0;max-width:100%;font:inherit;font-size:14px}
+#ghCombinedBudget{margin-top:16px}

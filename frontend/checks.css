@@ -1,0 +1,181 @@
+/* Reviewed additions. Every status has a symbol and visible text. */
+body{--checkAmber:#ffc56c;--checkRed:#ff8e93;--checkGreen:#68deb0}
+body.light{--checkAmber:#895006;--checkRed:#ae2433;--checkGreen:#086844}
+.additionList{container-type:inline-size}
+.checkHeading,.checkFilters,.checkName>div,.checkSignal,.checkPanel>div{display:flex;align-items:center}
+.checkHeading{gap:14px;justify-content:space-between;flex-wrap:wrap}
+.checkHeading .label,.checkDetail .label{color:var(--accent);margin-bottom:6px}
+.checkFilters{gap:6px;flex-wrap:wrap}
+.checkFilters button.soft{min-height:36px;padding:0 11px;background:transparent;border-radius:20px;font-size:12px;gap:8px}
+.checkFilters button:hover,.checkFilters button[aria-pressed=true]{background:var(--soft);border-color:var(--low)}
+.checkFilters button b{font-variant-numeric:tabular-nums;color:var(--sub)}
+.checkFilters .checkSignal{font-size:12px}
+.additionList>p{margin:12px 0 17px}
+.checkRows{border-top:1px solid var(--line)}
+.checkEntry{display:grid;align-items:center;grid-template-columns:42px minmax(0,1fr) minmax(90px,13%) minmax(182px,22%) auto;gap:16px;padding:17px 3px}
+.checkEntry+.checkEntry{border-top:1px solid var(--line)}
+.checkEntry:hover{background:color-mix(in srgb,var(--soft) 48%,transparent)}
+.checkEntry small,.checkEntry b,.checkEntry strong{display:block}
+.checkEntry small{margin-top:4px;font-size:12.5px;line-height:1.45}
+.checkEntry>button{flex-direction:row-reverse;justify-self:end}
+.checkEntry>button svg{width:16px}
+.checkArt{display:grid;place-items:center;border-radius:12px;width:42px;height:42px;color:#b09afa;background:color-mix(in srgb,currentColor 12%,transparent)}
+.checkArt.weights{color:#64cce1}
+.checkArt.software{color:var(--accent)}
+.light .checkArt.ai{color:#724ac0}
+.light .checkArt.weights{color:#106e88}
+.checkName{min-width:0;overflow-wrap:anywhere}
+.checkName>div{gap:4px 10px;flex-wrap:wrap}
+.checkName strong{font-size:15px;letter-spacing:-.015em;line-height:1.35}
+.checkName span,.checkDetail h2 span{font-size:11px;line-height:1.5;padding:1px 6px;font-weight:600;letter-spacing:.02em;border:1px solid var(--line);border-radius:5px;color:var(--sub);background:var(--soft);overflow-wrap:anywhere}
+.checkSize{font-variant-numeric:tabular-nums;font-size:13px}
+.checkSignal.warning,.checkPanel.warning{--signal:var(--checkRed)}
+.checkSignal.caution,.checkPanel.caution{--signal:var(--checkAmber)}
+.checkSignal.passed,.checkPanel.passed{--signal:var(--checkGreen)}
+.checkSignal.drive,.checkPanel.drive{--signal:var(--sub)}
+.checkSignal.unchecked,.checkPanel.unchecked{--signal:var(--sub)}
+/* Filled mark: enforced stop. Outlined mark: advice or information. */
+.checkMark{flex:none;display:grid;place-items:center;width:17px;height:17px;border:1.5px solid var(--signal);border-radius:50%;font-size:10px;font-weight:750;line-height:1}
+.checkSignal.warning .checkMark{background:var(--signal);color:var(--panel)}
+.checkSignal.drive .checkMark{border-radius:4px}
+.checkSignal.unchecked .checkMark{border-style:dashed}
+.checkSignal{font-size:13px;gap:7px;font-weight:620;color:var(--signal)}
+.checkPanel{color:var(--text);padding:15px 17px;margin:16px 0;background:color-mix(in srgb,var(--signal) 6%,var(--panel));border:1px solid color-mix(in srgb,var(--signal) 27%,var(--panel));border-radius:13px}
+.checkPanel>div{justify-content:space-between;gap:6px 14px;flex-wrap:wrap}
+.checkPanel .checkSignal{font-size:15px}
+.checkPanel b{font-size:13px}
+.checkPanel p{color:var(--text);font-size:14px;margin:8px 0 0;line-height:1.5}
+.checkDetail h2{margin-bottom:6px;font-size:23px}
+.checkDetail h2 span{vertical-align:middle}
+.checkRepo{font-size:13px;color:var(--sub)}
+.checkFacts .trustRow{margin:10px 0}
+.decisionHelp{margin-top:16px}
+.decisionHelp summary{font-weight:600;color:var(--accent)}
+.decisionHelp ol{color:var(--sub);padding-left:20px;line-height:1.55;margin:10px 0 0}
+.decisionHelp li+li{margin-top:7px}
+.checkTechnical{margin:0 0 16px;border-bottom:1px solid var(--line)}
+.checkTechnical summary{font-weight:600}
+.checkDetail .actions{gap:8px;align-items:stretch}
+.checkDetail .actions button{font-size:13px;padding:0 11px}
+.checkDetail .actions svg{width:16px}
+@container(max-width:810px){
+ .checkEntry{gap:12px;grid-template-columns:36px minmax(0,1fr) 84px 160px auto}
+ .checkArt{width:36px;height:36px}
+ .checkState small{font-size:12px}
+}
+@container(max-width:650px){
+ .checkEntry{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"title size" "result review";gap:10px}
+ .checkArt{display:none}
+ .checkName{grid-area:title}.checkState{grid-area:result}.checkSize{grid-area:size;text-align:right;align-self:start}
+ .checkEntry>button{grid-area:review}
+ .checkFilters{display:grid;grid-template-columns:auto auto;flex:1 0 100%;gap:6px}
+ .checkFilters button.soft{justify-content:space-between;gap:4px;padding:0 9px}
+ .checkFilters .checkSignal{gap:5px}
+}
+@media(max-width:510px){
+ .checkDetail.inside,.trustView.inside{padding:18px}
+ .checkPanel{padding:12px}
+ .checkDetail .actions button{flex:auto}
+ .checkDetail .label{padding-right:36px}
+}
+@media(forced-colors:active){.checkFilters [aria-pressed=true]{outline:2px solid Highlight}}
+body{--checkBlue:#87caff}body.light{--checkBlue:#115d9f}
+.checkSignal.ready,.checkPanel.ready{--signal:var(--checkBlue)}
+.marketInfo{background:var(--bg);padding:12px 15px;border:1px solid var(--line);border-radius:12px;margin:13px 0}
+.marketInfo>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;font-size:13px}
+.marketInfo small{display:block;font-size:12px;color:var(--sub)}
+.marketInfo strong{display:block;letter-spacing:-.2px;margin:5px 0;font-size:16px}
+.checkDetail .actions{position:sticky;bottom:0;background:var(--panel);padding:10px 0;z-index:1}
+.checkDetail .trustRow span{overflow-wrap:anywhere}
+.fileInspect,.scanReview .trustHead{border:1px solid var(--line);border-radius:13px;padding:15px;background:var(--soft);margin:12px 0 18px;overflow-wrap:anywhere}
+.fileInspect .label{display:flex;align-items:center;gap:8px;color:var(--accent);margin-bottom:8px}
+.fileInspect>div:not(.label){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 0 4px;border-top:1px solid var(--line);margin-top:9px}
+.fileInspect small,.fileInspect p{grid-column:1}
+.fileInspect>div small{font-size:13px}
+.fileInspect>div p{color:var(--sub);font-size:12px;line-height:1.45;margin:0}
+.fileInspect button{grid-column:2;grid-row:1/4;align-self:center}
+.fileInspect output:not(:empty),.scanReview output:not(:empty){display:block;font-weight:600;margin:9px 0}
+.scanReview .trustHead{overflow-wrap:anywhere;display:grid;gap:6px}
+@media(max-width:570px){.fileInspect>div:not(.label){display:block}.fileInspect small,.fileInspect button{display:block;margin:8px 0}.fileInspect button{display:flex}.fileLine .inspectButton{min-width:auto;padding:6px}}
+.fileReview .trustList{max-height:none;overflow:visible}
+.fileReview .fileSources{margin:8px auto;color:var(--sub);font-size:13px}
+.fileReview .fileSources summary{color:var(--accent);cursor:pointer}
+.fileReview .trustHead strong{overflow-wrap:anywhere}
+.fileReview .fileInspect>div>small{color:inherit}
+
+/* Saved provider comparisons */
+.sourceChanges,.sourceVerdict{border:1px solid var(--line);border-radius:13px;background:var(--bg);overflow-wrap:anywhere}
+.sourceChanges{padding:13px 15px;margin:13px 0}
+.sourceChanges>.changeHead,.sourcePick{display:flex;gap:9px}
+.changeHead{justify-content:space-between;align-items:baseline;flex-wrap:wrap;margin-bottom:5px;font-size:14px}
+.sourceChanges small,.sourceCompare small{font-size:12px;display:block;line-height:1.55;color:var(--sub)}
+.sourceChanges details{font-size:13px;margin-top:11px;border-top:1px solid var(--line);padding:10px 0 0}
+.sourceChanges summary{font-weight:600;color:var(--checkBlue);cursor:pointer}
+.sourceChanges .trustRow span{overflow-wrap:anywhere}
+.sourceChanges .changePart{padding:10px 0;border-top:1px solid var(--line)}
+.sourceChanges .changePart:first-of-type{margin-top:9px}
+.changePart b{font-size:13px}
+.sourceVerdict.checked{--hint:var(--checkGreen)}
+.dlEvidence .sourceChanges{background:var(--panel)}
+dialog:has(.sourceCompare){width:min(830px,94vw)}
+.sourceCompare h2{margin:6px 0}
+.sourceCompare .label{color:var(--accent)}
+.sourcePick{margin:17px 0}
+.sourcePick label{flex:1;min-width:0}
+.sourcePick select{max-width:100%;width:100%;margin-top:5px;text-overflow:ellipsis}
+.sourceMatrix{--pairs:2;overflow-wrap:anywhere}
+.sourceMatrix.columns1{--pairs:1}
+.sourcePair,.compareTop{display:grid;grid-template-columns:repeat(var(--pairs),minmax(0,1fr));gap:6px 14px}
+.sourcePair{align-items:baseline;font-size:13px;line-height:1.45;border-bottom:1px solid var(--line);padding:11px 4px}
+.sourcePair small{font-weight:600;grid-column:1/-1}
+.sourceVerdict{padding:14px;min-width:0}
+.sourceVerdict b{display:block;font-size:14px;margin:2px 0 14px}
+.sourceVerdict strong{display:block;color:var(--hint);font-size:16px;letter-spacing:-.25px}
+.sourceCompare .sourceVerdict p{margin:6px 0 0;font-size:13px;line-height:1.45}
+@media(min-width:770px){
+ .sourceMatrix{--key:134px}
+ .sourcePair{grid-template-columns:var(--key) repeat(var(--pairs),minmax(0,1fr))}
+ .sourcePair small{grid-column:1}
+ .compareTop{padding-left:calc(var(--key) + 14px)}
+}
+@media(max-width:520px){
+ .sourceCompare.inside{padding:17px}
+ .sourcePick{flex-wrap:wrap}
+ .sourcePick label{flex-basis:100%}
+ .sourceVerdict{padding:10px}
+ .compareTop,.sourcePair{gap:6px 8px}
+ .sourceVerdict b,.sourceCompare .sourceVerdict p,.sourcePair{font-size:12px}
+ .sourceVerdict strong{font-size:14px}
+ .sourceChanges{padding:11px}
+ .dlQuick button[data-act="dl-compare"]{order:2}
+}
+/* 0.46.20 Security at a glance. Each row pairs a word and a symbol with color. */
+.securityGlance{--signal:var(--checkBlue);margin:14px 0;padding:12px 15px;border-radius:13px;background:color-mix(in srgb,var(--signal) 5%,var(--panel));border:1px solid color-mix(in srgb,var(--signal) 26%,var(--line))}
+.securityGlance.tone-warning{--signal:var(--checkRed)}.securityGlance.tone-caution{--signal:var(--checkAmber)}.securityGlance.tone-passed{--signal:var(--checkGreen)}.securityGlance.tone-drive,.securityGlance.tone-unchecked{--signal:var(--sub)}
+.glanceHead{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+.glanceEffect{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:20px;padding:1px 9px}
+.tone-warning>.glanceHead .glanceEffect{color:var(--text);border-color:var(--signal)}
+.glanceTotals{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0;padding:0}
+.glanceTotals li{display:flex;gap:7px;align-items:center;font-size:13px}
+.glanceItem{border-top:1px solid var(--line);padding:4px 0}
+.glanceChecks .glanceItem>summary{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;justify-content:space-between;width:auto;color:var(--text)}
+.glanceItem>summary>span:first-child{min-width:0;overflow-wrap:anywhere}
+.glanceItem>summary>span:first-child::before{content:"▸ " / "";color:var(--accent)}
+.glanceItem[open]>summary>span:first-child::before{content:"▾ " / ""}
+.glanceItem p{margin:4px 0 8px;font-size:13px}
+.securityGlance>p{margin:6px 0 4px;font-size:14px;line-height:1.5;color:var(--text)}
+.glanceChecks summary{cursor:pointer;color:var(--accent);font-size:14px;font-weight:600;padding:4px 0;width:fit-content}
+.glanceRows{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.glanceRow{display:grid;grid-template-columns:minmax(120px,9.5em) minmax(92px,8.5em) 1fr;gap:4px 12px;align-items:baseline;padding:8px 11px;background:var(--panel);font-size:13px;--tone:var(--low)}
+.glanceRow small{color:var(--sub)}
+.glanceRow b{color:var(--tone);font-weight:650;overflow-wrap:anywhere}
+.glanceRow b i{display:inline-block;width:1.25em;font-style:normal}
+.glanceRow span{overflow-wrap:anywhere;min-width:0}
+.glanceRow.stop{--tone:var(--checkRed)}
+.glanceRow.warn,.glanceRow.review{--tone:var(--checkAmber)}
+.glanceRow.good{--tone:var(--checkGreen)}
+.glanceRow.info{--tone:var(--checkBlue)}
+.glanceRow.drive{--tone:var(--sub)}
+.securityGlance .glanceNote{font-size:12px;color:var(--sub);margin:8px 0 0}
+@media(max-width:620px){.glanceRow{grid-template-columns:1fr auto}.glanceRow span{grid-column:1/-1}.securityGlance{padding:11px}}
+@media(forced-colors:active){.securityGlance,.checkMark{border-color:CanvasText}.checkSignal,.glanceRow b{color:CanvasText}.checkSignal.warning .checkMark{forced-color-adjust:none;background:CanvasText;color:Canvas}}

@@ -1,0 +1,21 @@
+---
+name: Something went wrong
+about: Tell us about a problem in Offline Vault
+title: ""
+labels: bug
+---
+
+This page is public. Please leave out names, passwords, private file names and folder paths. For a security problem, use **Security → Report a vulnerability** instead.
+
+**What did you do?**
+
+
+**What did you expect, and what happened?**
+
+
+**Details**
+
+- Offline Vault version (Manage → App updates):
+- Windows 10 or 11:
+- ZIP or Setup:
+- Exact message, if there was one:

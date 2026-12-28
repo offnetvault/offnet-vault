@@ -1,0 +1,46 @@
+# Offline Vault
+
+Find, save and use AI models, books and tools without the internet. Offline Vault is a Windows app that keeps your library in one folder on your own drive.
+
+![My library, empty and ready](docs/images/library.png)
+
+- **You decide.** It starts Offline. Nothing downloads until you review the files and approve them.
+- **Plain checks.** Before you choose, it shows where a file comes from, what was checked and what is only advice.
+- **Works offline.** Read saved books, such as Wikipedia, and search your library with no connection.
+- **No account.** No sign-in, no ads and no usage reports.
+
+| Browse and choose | See what was checked |
+| --- | --- |
+| ![Download & Store](docs/images/store.png) | ![Details with security information](docs/images/details.png) |
+
+## Download
+
+Get the newest version from the [Releases page](../../releases/latest). You need Windows 10 or 11, 64-bit.
+
+| File | Choose it if |
+| --- | --- |
+| `...-Windows-x64.zip` | You want one folder you can put anywhere. **Best for a first try.** |
+| `...-Setup.exe` | You want a Start menu shortcut for your Windows account. |
+| `.sha256` files | You want to check that a download arrived intact. |
+
+**Windows may warn you.** The app is not signed yet, so Windows shows an unknown publisher and may stop it. Download it only from this page. If you are unsure, wait for a signed version. Please do not turn off Windows protection.
+
+## First steps
+
+1. Extract the whole ZIP, then open **Offline Vault.exe**.
+2. Choose **Create a Vault** and pick a new folder for your library.
+3. Open **Help me choose** and start with something small.
+
+The [quick start](docs/QUICK-START.md) covers this on one page, including how to move to a newer version.
+
+## Good to know
+
+- This is an early version made by one person. Keep a second copy of anything important.
+- Models and books can be many gigabytes. Each one has its own license, so check it before sharing files.
+- A matching checksum shows that a file arrived intact. It does not prove that a file is safe.
+- Some AI models need a separate app and a strong PC to run. You can still save them.
+- Windows only for now.
+
+## Help and more
+
+[Report a problem](../../issues/new/choose) · [What changed](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Build it yourself](docs/BUILDING.md)

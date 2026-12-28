@@ -1,0 +1,6 @@
+# Desktop + essentials. Same selection as the button on the interactive checklist.
+first
+desktop
+portable
+reference
+toolkit
