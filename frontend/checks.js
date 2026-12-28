@@ -396,10 +396,10 @@ function glanceRows(x,s,view,where=''){
  if(rep.some(r=>r>0)){const k=Math.max(...rep);row('Security notices','review','Notices saved',(k>=20?'At least 20':k)+' project notice'+(k===1?'':'s')+' saved at the last review. Vault hasn’t confirmed whether this version is affected.')}
  else if(rep.length)row('Security notices','info','None returned','No project notices were returned at the last review ('+reviewDate(gh[0].at)+'). That isn’t proof there are none.');
  else row('Security notices','none','No data',ev.length&&!gh.length?'Advisory lookups cover GitHub projects only.':'No saved advisory data. That is different from a clean result.');
- // Local warnings are enforced for additions (Rust) and in Download & Store.
- // The normal catalog queue shows the same facts as advice.
+ // Local warnings are enforced for additions (Rust). For catalog titles they
+ // are advice. Download & Store asks for one extra confirmation.
  const sec=files.map(f=>f.security||{}),present=files.filter(f=>f.complete).length,when=t=>t?' · '+reviewDate(t):'';
- const clean=sec.filter(r=>r.defender==='no-alert'),local=c||where==='store'?'stop':'warn';
+ const clean=sec.filter(r=>r.defender==='no-alert'),local=c?'stop':'warn';
  if(files.some(f=>f.nameRisk))row('Local file checks',local,'Unusual filename','This name has two file endings or hidden characters, which can disguise the real type. Some official installers use such names. Confirm the source before opening it.');
  else if(sec.some(r=>r.defender==='attention'))row('Local file checks',local,'Alert','Microsoft Defender reported an alert or scan error. Check Windows Security before use.');
  else if(sec.some(r=>r.hold))row('Local file checks',local,'Warning','A local check flagged this file. Keep it closed and review its details.');
@@ -422,14 +422,12 @@ function glanceVerdict(rows,{loading=false,failed=false,onDisk=false,where='',ch
  const say=(key,text)=>({key,tone:checkStates[key][0],label:checkStates[key][2],effect:checkStates[key][3],text});
  const more=glanceMore[where]||'Open File security for the evidence.';
  const free=['approval','batch'].includes(where)?' This advice doesn’t prevent approval.':onDisk?' This doesn’t stop you from keeping the files.':' You can still continue through the normal download review.';
- if(stop.length)return say('blocked',where==='store'&&!check&&stop.every(r=>r.check==='Local file checks')?
-   'Download & Store won’t approve this title because of a local file warning: '+stop[0].word+'. The normal download queue shows the same warning as advice and leaves the choice to you.':
-   'Vault won’t approve a download because of: '+stop.map(r=>r.check+' · '+r.word).join('; ')+'. '+more);
+ if(stop.length)return say('blocked','Vault won’t approve a download because of: '+stop.map(r=>r.check+' · '+r.word).join('; ')+'. '+more);
  if(own==='drive')return say('drive','The assigned drive or folder is offline. Reconnect it and refresh Storage to continue. This is a storage problem, not a security finding.');
  if(own==='unchecked')return say('unchecked','Vault has no saved check for this item. That is not a warning or a clean result. Open the item to read its local records. Approval still needs a current check.');
  if(loading)return say('loading','Reading saved local records. Nothing is downloaded or scanned.');
  if(failed)return say('unavailable','Vault couldn’t read the saved source and file records, so it can’t summarize them. Check that the Vault drive is connected, then reopen this title.');
- if(pick('warn').length)return say('closed','A local file warning applies: '+pick('warn')[0].word+'. Don’t open the file until you have reviewed it.'+free);
+ if(pick('warn').length)return say('closed','A local file warning applies: '+pick('warn')[0].word+'. Don’t open the file until you have reviewed it.'+(where==='store'&&!onDisk?' You can still download it. Download & Store asks you to confirm this warning first.':free));
  if(own==='review')return say('review',copy.summary+'. '+copy.advice+free);
  if(review.length)return say('review','Check '+review.map(r=>r.check.toLowerCase()).join(', ')+'.'+free);
  if(rows.find(r=>r.check==='File integrity')?.tone==='good')return say('passed','Files matched their checksums. That can’t prove the publisher is trustworthy or the program harmless.');

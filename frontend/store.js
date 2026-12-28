@@ -255,6 +255,18 @@ function storeDetails(id){
    btn('inspectLocal','Sources & checks','verify','soft',id)+'</div></div>');
  loadSecurityGlance(id,'store')
 }
+function storeWarning(files){
+ const approve=$('#modal [data-act="approveTransfer"]'),names=files.map(f=>f.asset.path.split('/').pop());
+ const odd=files.some(f=>f.nameRisk),flagged=files.some(f=>f.security?.hold);
+ approve.parentElement.insertAdjacentHTML('beforebegin','<div class="storeWarned"><p class="warning">'+
+  (odd?'Unusual file name. It could hide what kind of file this is. Some official installers use such names. ':'')+
+  (flagged?'A local check flagged a saved file. Keep it closed until you have reviewed it. ':'')+
+  'Only continue if you trust the source.</p>'+names.slice(0,6).map(n=>'<div><b>'+esc(n)+'</b></div>').join('')+
+  (names.length>6?'<small>And '+(names.length-6)+' more. Expand the files above to see each one.</small>':'')+
+  '<label class="readerOption"><input type="checkbox" id="storeWarned"><span>I read this warning and still want to download '+(names.length===1?'this file':'these files')+'.</span></label></div>');
+ approve.disabled=true;
+ $('#storeWarned').onchange=e=>{approve.disabled=!e.target.checked}
+}
 async function storeReview(button){
  pendingDownload=null;
  const ids=storeSelection(),revision=storeView.revision;
@@ -273,12 +285,14 @@ async function storeReview(button){
     const v=await call('reviewDownload',fields);
     if(page!=='store'||revision!==storeView.revision||$('#modal').open)return;
     const space=storeSpace(ids),needed=v.files.reduce((n,f)=>n+f.asset.size-f.saved,0);
-    const problem=v.files.some(f=>f.conflict||f.security?.hold||f.nameRisk||f.evidence?.stage==='blocked');
+    const problem=v.files.some(f=>f.conflict||f.evidence?.stage==='blocked');
+    // Advice, with its own tick box. The service asks for the same confirmation.
+    const warned=v.files.filter(f=>f.nameRisk||f.security?.hold);
     const reason=problem?'Download & Store does not approve this selection. The security box shows the reason.':
       needed!==space.needed?'Saved files changed. Close and review again.':
       !Number.isFinite(space.free)?space.label:
       !space.enough?space.label+'. Keep '+size(space.reserve)+' free. Remove an item to reduce the download.':blockReason();
-    if(!reason)pendingDownload={fields,token:v.token};
+    if(!reason)pendingDownload={fields,token:v.token,warned:warned.length>0};
     const names=ids.map(id=>by[id].name);
     const summary=names.length<=3?trustRow('Your selection',names.join(' · ')):
        '<details class="storeTitles"><summary>'+storeCount(names.length,'selected title')+'</summary>'+
@@ -291,7 +305,8 @@ async function storeReview(button){
        (reason?'<p class="warning">'+esc(reason)+'</p>':'')+
        (state.last?.scan?'<p class="warning">Starting a download replaces the paused scan. To keep scan progress, cancel and resume it first.</p>':'')+
        (reason&&state.mode==='offline'&&!state.preview&&!problem&&space.enough?btn('network','Network settings','cloud','soft'):'')+
-       '<p>Expand a file to see its exact source, folder and checksum.</p></div>')
+       '<p>Expand a file to see its exact source, folder and checksum.</p></div>');
+    if(!reason&&warned.length)storeWarning(warned)
  }catch(e){
     pendingDownload=null;
     throw Error('Could not review this selection. Check the Vault drive and try again. '+e.message)

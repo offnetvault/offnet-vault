@@ -110,9 +110,10 @@ window.fetch=async (endpoint,params)=>{
     else if(input.action==='storeInfo')v={reserve:5e9,layout:{hidden:[],paused:[],later:['books']},issues:{kobold:{reason:'missing'}},history:[{indices:cat.items.flatMap(x=>x.files).map((_,i)=>i),drive:'E',finished:1700000000}]};
     else if(input.action==='computer')v={ram:64e9,adapters:[{name:'Example graphics',dedicated:4e9}]};
     else if(input.action==='reviewDownload'&&input.storeOnly){
-        const files=input.ids.flatMap(id=>cat.items.find(x=>x.id===id).files.map(asset=>({item:id,asset,name:by[id].name,role:by[id].role,saved:0,destination:st.root+'\\'+asset.path,partial:'sample.part'})));
+        const files=input.ids.flatMap(id=>cat.items.find(x=>x.id===id).files.map(asset=>({item:id,asset,name:by[id].name,role:by[id].role,saved:0,destination:st.root+'\\'+asset.path,partial:'sample.part',nameRisk:/\.7z\.exe$/.test(asset.path),conflict:window.sampleConflict===true})));
         v={...input,root:st.root,mode:st.mode,token:'local-review',checks:{},files}
     }
+    else if(input.action==='fetch'&&input.storeOnly&&input.approved&&input.token==='local-review'){window.sampleFetch=input;v={ok:true}}
     else if(input.action==='backupInfo')v=backupData;
     else if(input.action==='mergePortable'&&input.approved&&input.catalog===catalog.fingerprint)v=input.value;
     else if(input.action==='planRestore'&&input.selection.groups.join(',')==='2'&&input.selection.link.destination==='models'){
@@ -1111,8 +1112,23 @@ window.addEventListener('load',async()=>{
    click('#modal .exit');space(null);
    click('[data-act="store-review"]');await wait();
    ok(!pendingDownload&&!$('[data-act="approveTransfer"]')&&$('.storeReview').innerText.includes('Unknown'),'unknown disk blocks approval');
-   click('#modal .exit');
+   click('#modal .exit');space(187e9);
    ok(sampleCalls.every(a=>['storeInfo','reviewDownload','fileEvidence'].includes(a)),'side effects '+sampleCalls);
+   // An unusual file name is advice with its own tick box. Conflicts still stop.
+   storeView.chosen.clear();storeView.chosen.add('git');refreshStoreSelection();
+   window.sampleConflict=true;click('[data-act="store-review"]');await wait();
+   ok(!pendingDownload&&!$('[data-act="approveTransfer"]')&&!$('#storeWarned')&&$('.storeReview').innerText.includes('does not approve'),'conflict stays blocked');
+   click('#modal .exit');window.sampleConflict=false;
+   click('[data-act="store-review"]');await wait();
+   const approve=()=>$('#modal [data-act="approveTransfer"]'),tick=()=>$('#storeWarned');
+   ok($('.storeWarned').innerText.includes('PortableGit')&&$('.storeWarned').innerText.includes('Unusual file name'),'warning names the file');
+   ok(!tick().checked&&approve().disabled&&!/Download blocked/.test($('#modal').innerText),'advice needs a tick');fit('file warning');
+   let refused='';await approveTransfer(approve()).catch(e=>refused=e.message);
+   ok(refused.includes('tick')&&!window.sampleFetch&&pendingDownload,'no download without the tick');
+   tick().click();ok(!approve().disabled,'tick allows approval');
+   tick().click();ok(approve().disabled,'untick closes it again');
+   tick().click();approve().click();await wait();
+   ok(window.sampleFetch?.warned===true&&sampleFetch.ids.join()==='git'&&!$('#modal').open,'approved with the warning');
    document.title='Library checks passed'
  }catch(e){document.title='Failed '+e.message+' '+String(e.stack).split('\n')[1]?.slice(-55)}
 });

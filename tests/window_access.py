@@ -48,7 +48,7 @@ def exercise(temp, exe):
             line = proc.stdout.readline()
             assert access["X-Vault-Window"] not in line
             tag, version, origin = line.split()
-            assert tag == "VAULT_READY" and version == "0.46.21"
+            assert tag == "VAULT_READY" and version == "0.46.22"
             with local_client(origin, access).open(origin + "/api/setup", timeout=8) as reply:
                 assert access["X-Vault-Window"] not in str(reply.headers)
                 assert access["X-Vault-Window"] not in reply.read().decode()
@@ -76,6 +76,6 @@ def exercise(temp, exe):
 
 if __name__ == "__main__":
     assert __debug__
-    exe = PROJECT / "dist/Offline-Vault-0.46.21-Windows-x64/App/OfflineVault.exe" if "--kit" in sys.argv else EXE
+    exe = PROJECT / "dist/Offline-Vault-0.46.22-Windows-x64/App/OfflineVault.exe" if "--kit" in sys.argv else EXE
     with tempfile.TemporaryDirectory(prefix="vault-access-") as tmp:
         exercise(Path(tmp).resolve(), exe)

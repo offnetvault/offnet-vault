@@ -93,12 +93,17 @@ assert.equal(word(r.rows,'Publisher signature'),'Listed only');
 assert.match(r.html,/not verified by Vault/);
 assert.equal(r.v.label,'File check pending');
 
-// 8. Local warnings. Download & Store refuses them. The normal queue advises.
+// 8. Local warnings are advice for catalog titles. Download & Store adds a tick box.
 const onDisk={state:'ready',n:4e9,verified:true},risky=fileView(one,{complete:[4e9,0],nameRisk:true});
-r=verdict(one,onDisk,risky,'store');
-assert.equal(r.v.label,'Download blocked');
+r=verdict(one,{state:'missing',n:0},fileView(one,{nameRisk:true}),'store');
+assert.equal(r.v.label,'Keep closed');assert.equal(r.v.tone,'caution');
 assert.match(r.html,/Unusual filename.*Some official installers use such names/);
-assert.match(r.v.text,/Download & Store won’t approve this title.*normal download queue shows the same warning as advice/);
+assert.match(r.v.text,/You can still download it\. Download & Store asks you to confirm this warning first/);
+assert(!/blocked|won’t approve/i.test(r.html),'advice is not a block in Download & Store');
+r=verdict(one,{state:'conflict',n:1},fileView(one,{conflict:true,nameRisk:true}),'store');
+assert.equal(r.v.label,'Download blocked','a conflict still stops Download & Store');
+r=verdict(tool,{state:'missing',n:0},fileView(tool,{nameRisk:true},{...gh,stage:'blocked',current:false}),'store');
+assert.equal(r.v.label,'Download blocked','a source mismatch still stops Download & Store');
 for(const view of [risky,fileView(one,{complete:[4e9,0],security:{defender:'attention',hold:true}}),fileView(one,{complete:[4e9,0],security:{hold:true}})]){
  r=verdict(one,onDisk,view);
  assert.equal(r.v.label,'Keep closed');assert.equal(r.v.tone,'caution');assert.match(r.v.effect,/your choice/);
@@ -166,7 +171,8 @@ assert.match(approvalGlance(mixed),/2 of 3 titles can’t be approved yet/);
 assert.match(approvalStop(snapshot([extra,fileView(extra),offline])),/not a security finding/);
 assert.match(approvalStop(snapshot([extra,fileView(extra)])),/not checked yet/);
 assert.match(approvalGlance(snapshot([one,fileView(one,{nameRisk:true})])),/Keep closed.*doesn’t prevent approval/);
-assert.match(approvalGlance(snapshot([one,fileView(one,{nameRisk:true})]),'store'),/Download blocked/);
+assert.match(approvalGlance(snapshot([one,fileView(one,{nameRisk:true})]),'store'),/Keep closed.*asks you to confirm/);
+assert.match(approvalGlance(snapshot([one,fileView(one,{nameRisk:true,conflict:true})]),'store'),/Download blocked/);
 
 // 13. Every status has its own words, a symbol and an effect. Red is enforced only.
 const states=Object.entries(checkStates);

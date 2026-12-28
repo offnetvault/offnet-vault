@@ -1799,6 +1799,56 @@ async fn exact_tag_reviews_are_separate_and_persist() -> Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+async fn guided_store_needs_a_separate_yes_for_file_warnings() -> Result<()> {
+    use crate::trust;
+    use serde_json::json;
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().to_owned();
+    Catalog::initialize(&root)?;
+    let data = vec![0x37; 90_001];
+    let mut catalog = crash_catalog(&data)?;
+    let item = catalog.items.iter_mut().find(|i| i.id == "rg").unwrap();
+    item.files[0].path = "Library/Portable-64-bit.7z.exe".into();
+    let db = Store::open(&root.join("profile.sqlite"), &catalog)?;
+    let server = Router::new().route("/fixture/outage", get(move || async move { data }));
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let app = fixture(root.clone(), catalog, db, listener.local_addr()?.port())?;
+    let server = tokio::spawn(async move { axum::serve(listener, server).await.unwrap() });
+    let approve = |extra: serde_json::Value| -> Result<serde_json::Value> {
+        let review = trust::command(
+            &app,
+            &json!({"action":"reviewDownload","ids":["rg"],"storeOnly":true}),
+        )?;
+        assert_eq!(review["files"][0]["nameRisk"], true);
+        let mut input = json!({"action":"fetch","ids":["rg"],"approved":true,
+            "token":review["token"],"storeOnly":true});
+        if !extra.is_null() {
+            input["warned"] = extra;
+        }
+        trust::command(&app, &input)
+    };
+    for missing in [json!(null), json!(false), json!("true")] {
+        let error = approve(missing).unwrap_err().to_string();
+        assert!(error.contains("Confirm the file warning"), "{error}");
+    }
+    assert!(app.db.history()?.is_empty());
+    let saved = root.join("Library/Portable-64-bit.7z.exe");
+    assert!(!saved.exists());
+    // A damaged or different file still stops the download after a yes.
+    std::fs::create_dir_all(saved.parent().unwrap())?;
+    std::fs::write(&saved, b"different")?;
+    assert!(approve(json!(true)).is_err());
+    assert_eq!(std::fs::read(&saved)?, b"different");
+    std::fs::remove_file(&saved)?;
+    approve(json!(true))?;
+    idle(&app).await?;
+    assert_eq!(app.db.last()?["state"], "complete");
+    assert_eq!(app.status()?["stats"]["rg"]["verified"], true);
+    server.abort();
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 3)]
 async fn guided_store_preserves_drafts_and_requires_exact_review() -> Result<()> {
     use crate::{command, trust};
     use serde_json::json;

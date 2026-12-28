@@ -1,4 +1,4 @@
-OFFLINE VAULT 0.46.21  /  START HERE
+OFFLINE VAULT 0.46.22  /  START HERE
 
 Offline Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you

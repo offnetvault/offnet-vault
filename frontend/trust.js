@@ -70,13 +70,15 @@ async function reviewDownload(ids,plan=null,readOnly=false){
 async function approveTransfer(b){
  const approval=pendingDownload;
  if(!approval||!approval.token)throw Error('Reopen the selection for a fresh review.');
+ const warned=approval.warned?{warned:$('#storeWarned')?.checked===true}:{};
+ if(warned.warned===false)throw Error('Read the file warning and tick its box first.');
  b.disabled=true;pendingDownload=null;
  const {fields,token}=approval;
  if(!fields.plan&&networkBlock()){
     show('<div class="inside review"><h2>Download not started</h2><p>'+esc(networkBlock())+'</p>'+btn('close','Close')+'</div>');
     return
  }
- await call(fields.plan?'schedule':'fetch',{...fields,token,approved:true});
+ await call(fields.plan?'schedule':'fetch',{...fields,...warned,token,approved:true});
  if('onlySelected' in fields){for(const id of fields.ids)deck.chosen.delete(id);deck.tab='queue'}
  if(!fields.plan&&fields.ids.every(id=>by[id])){
    save('lastQueue',fields.ids);

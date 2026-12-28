@@ -1,8 +1,15 @@
 # What changed
 
-## 0.46.21
+## 0.46.22
 
 The first version made for sharing.
+
+- Download & Store now warns about unusual file names and local file warnings instead of blocking them. You read the reason and tick a box before the download can start. Portable Git can be saved this way.
+- Damaged or different files, source conflicts and missing parts are still blocked.
+
+## 0.46.21
+
+Not published.
 
 - Offline Vault is now free software under the GNU GPL, version 3 or any later version.
 - License notices for everything inside the app are complete, as far as we know. If you find a gap, please report it.

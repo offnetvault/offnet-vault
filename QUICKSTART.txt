@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.21   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.22   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -1195,3 +1195,8 @@ explains what it checked, what it could not check and what is advice.
 Red means a rule stops the download. Amber is advice. You still choose.
 Grey means there is no result yet or the drive is offline. Integrity
 passed means the file matches its checksum. It does not prove safety.
+Catalog titles with an unusual file name or a local file warning can be
+downloaded. Download & Store shows the reason and asks you to tick a box
+first. A wrong file, a source conflict or missing parts still stop it.
+Files you add yourself from GitHub or Hugging Face stay blocked when they
+have such a warning.

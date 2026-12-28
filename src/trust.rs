@@ -273,6 +273,18 @@ pub fn command(s: &Shared, input: &Value) -> Result<Value> {
             .any(|f| f["evidence"]["stage"] == "blocked"),
         "A publisher or release mismatch was detected. Review the source before downloading."
     );
+    // Odd names and local file warnings are advice in Download & Store. The
+    // owner has to confirm them on their own, not only the whole selection.
+    ensure!(
+        input["storeOnly"] != true
+            || input["warned"] == true
+            || !current["files"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|f| f["nameRisk"] == true || f["security"]["hold"] == true),
+        "Confirm the file warning before downloading."
+    );
     if let Some(p) = plan {
         s.arm_locked(p)?
     } else {
