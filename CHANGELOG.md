@@ -1,8 +1,18 @@
 # What changed
 
-## 0.46.27
+## 0.46.28
 
 The first version made for sharing.
+
+- Setup uses buttons that say what they do, such as Install, Open now and Remove. The long list of files is under Show details.
+- When Setup finishes, you can open Offline Vault right away.
+- Opening the same Setup file again offers to open Offline Vault first. Removing it always asks once more, and pressing Enter never removes anything.
+- If Offline Vault is still open, Setup asks you to close it and lets you try again.
+- Setup tells you when an older version with your settings is also on the PC.
+
+## 0.46.27
+
+Not published.
 
 - Download & Store has five tabs instead of eight. It opens on a few suggestions.
 - AI models are grouped by name, such as Qwen, GPT, Gemma and GLM. Each version shows its size and whether it should fit this PC's memory. That reading stays on your PC.

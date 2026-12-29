@@ -37,7 +37,7 @@ Your library is its own folder and stays where it is.
 
 1. Finish or pause downloads and close Offline Vault.
 2. Extract the new version beside the old one. Do not open it yet.
-3. Copy the **App\State** folder from the old version into the **App** folder of the new one. If there is an **App\PreviewState** folder, copy that too.
+3. Copy the **App\State** folder from the old version into the **App** folder of the new one. If there is an **App\PreviewState** folder, copy that too. This brings your settings, favorites, queue and the items you added.
 4. Open the new version. Check that your library and favorites are there.
 5. Keep the old folder until you are happy. Use only one version at a time.
 

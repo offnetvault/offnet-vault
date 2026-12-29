@@ -1,4 +1,4 @@
-OFFLINE VAULT 0.46.27  /  START HERE
+OFFLINE VAULT 0.46.28  /  START HERE
 
 Offline Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you
@@ -34,7 +34,7 @@ Your library is a separate folder and stays where it is.
 2. Extract or set up the new version beside the old one. Do not open it.
 3. Copy the App\State folder, and App\PreviewState if there is one, from
    the old version into the App folder of the new one. This brings your
-   settings, favorites and queue.
+   settings, favorites, queue and the items you added.
 4. Open the new version and check your library. Keep the old copy until
    you are happy, and use only one version at a time.
 Setup keeps each version in its own folder. To see those folders, type

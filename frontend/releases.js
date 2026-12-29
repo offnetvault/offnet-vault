@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.28','A clearer Setup','Setup now has buttons that say what they do, and you can open Vault as soon as it finishes. Opening the same Setup file again offers to open Vault first. Removing it always asks once more, and your library, downloads and settings stay.'],
  ['0.46.27','A simpler Download & Store','Five tabs instead of eight. Open a name such as Qwen to see each version, its size and whether it should fit this PC. Books and software are in groups too, and every tab has a search box. The speed graph moves smoothly, and words no longer turn blue when you click.'],
  ['0.46.26','Smoother and clearer','The speed line moves smoothly, and memory estimates are green, amber or red. Project updates starts with items you saved or follow. File checks in App updates explain when they have to wait for a download.'],
  ['0.46.25','Clearer names','“Collections” is gone from the menus. Groups you make are under My groups, and Download & Store has Ready-made sets. Your groups keep their names and items.'],

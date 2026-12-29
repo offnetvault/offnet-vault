@@ -221,7 +221,7 @@ impl Report {
         }
         if let Some(name) = &self.other {
             text.push_str(&format!(
-                "\n\n{name} stays on this PC too. The new version starts with its own settings."
+                "\n\n{name} stays on this PC too. The new version starts fresh. Your settings, queue and added items do not move over by themselves."
             ));
         }
         let maintenance = if self.menu.is_some() {
@@ -263,7 +263,7 @@ impl Report {
         };
         text.push_str(&match &self.other {
             Some(name) => format!(
-                "\n\nYour settings are still in {name}. START HERE.txt in the program folder shows how to bring them along. Do that before you open the new version."
+                "\n\nYour settings, queue and added items are still in {name}. START HERE.txt in the program folder shows how to bring them along. Do that before you open the new version."
             ),
             None => "\n\nFirst time? Choose Create a Vault and pick a new folder for your library.".into(),
         });
