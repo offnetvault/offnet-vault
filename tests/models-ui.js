@@ -12,7 +12,8 @@ window.addEventListener('load',()=>setTimeout(async()=>{
    bytes:sizes.reduce((a,b)=>a+b),files:sizes.map((size,i)=>{const leaf=sizes.length>1?name.replace('.gguf','-0000'+(i+1)+'-of-0000'+sizes.length+'.gguf'):name;
    return {path:'Additions/Models/x/'+leaf,url:'https://huggingface.co/'+repo+'/resolve/'+rev+'/'+leaf,size,method:'sha256',digest:String(n%10).repeat(64)}})});
  const options=[option(1,'Qwen-Test-Q2_K.gguf',[4e9]),option(2,'Qwen-Test-Q3_K_M.gguf',[6e9]),option(3,'Qwen-Test-Q4_K_S.gguf',[7e9]),option(4,'Qwen-Test-Q4_K_M.gguf',[5e9,3e9]),
-   option(5,'Qwen-Test-Q5_K_M.gguf',[10e9]),option(6,'Qwen-Test-Q6_K.gguf',[17e9]),option(7,'Qwen-Test-Q8_0.gguf',[21e9]),option(8,'Qwen-Test-BF16.gguf',[52e9]),option(9,'mmproj-Qwen-Test-F16.gguf',[8e8])];
+   option(5,'Qwen-Test-Q5_K_M.gguf',[10e9]),option(6,'Qwen-Test-Q6_K.gguf',[17e9]),option(7,'Qwen-Test-Q8_0.gguf',[21e9]),option(8,'Qwen-Test-BF16.gguf',[52e9]),option(9,'mmproj-Qwen-Test-F16.gguf',[8e8]),
+   option(10,'MTP/dflash-Qwen-Test-Q4_K_M.gguf',[24e7]),option(11,'MTP/mtp-Qwen-Test-Q4_K.gguf',[16e8])];
  let token='list-1',refuse=false,found=[{name:repo,count:4100,text:'text-generation',license:'apache-2.0'},{name:'Demo/Gated-GGUF',gated:true},{name:'Evil/<img src=x>',text:'<img onerror=alert(1)>'}];
  if(captureStep)found=[{name:repo,count:41200,text:'text-generation',license:'apache-2.0'},{name:'Example/Qwen-Test-8B-GGUF',count:9800,text:'text-generation',license:'mit'},{name:'Demo/Gated-GGUF',count:90,gated:true}];
  const base=window.fetch,fetched=[];
@@ -68,7 +69,12 @@ window.addEventListener('load',()=>setTimeout(async()=>{
   if(captureStep==='choose')return;
   ok($('.mfSuggested b').innerText==='Q4_K_M'&&/Complete set of 2 files/.test($('.mfSuggested').innerText)&&/first choice/.test($('.mfSuggested').innerText),'suggested complete set');
   ok(/Too big|Tight fit/.test(text())&&!$('#modal .mfMore p b'),'memory estimate and escaped names');
-  ok($$('.mfMore').length===3,'less common versions are folded');
+  ok($$('.mfMore').length===4,'less common versions are folded');
+  // A helper file has the same version name as the model. It must never look like one.
+  const helpers=$$('.mfMore').find(x=>/Helper files/.test(x.innerText));
+  ok(helpers&&!helpers.open&&helpers.querySelectorAll('.mfRow').length===2&&!/fit/i.test(helpers.innerText)&&/can.t chat on its own/.test(helpers.textContent),'helper files apart');
+  ok($$('#modal .mfRow').filter(x=>!x.closest('.mfMore')).every(x=>!/dflash|mtp-/i.test(x.textContent)),'no helper among the versions');
+  ok(suggestedVersion([{id:'tiny',version:'Q4_K_M',bytes:24e7},{id:'full',version:'Q4_K_M',bytes:35e9}],{gb:24,reserve:6})==='','a small odd file is never suggested');
   ok(!text().includes('-of-0000'),'parts are not offered one by one');
   click('.mfSuggested [data-act="mf-choose"]');await wait();fit('review');
   const bar=$('#modal .dlReview .actions:last-of-type').getBoundingClientRect(),box=$('#modal').getBoundingClientRect();
@@ -79,12 +85,26 @@ window.addEventListener('load',()=>setTimeout(async()=>{
   ok(body.includes('huggingface.co/'+repo)&&body.includes('Complete set of 2 files')&&body.includes('H:\\Local models\\Additions\\Models')&&body.includes('8.00 GB'),'source, size and folder together');
   ok(body.indexOf('huggingface.co/')<body.indexOf('Approve download'),'facts before approval');
   ok($('#modal [data-act="approveTransfer"]')&&$('#modal .securityGlance')&&pendingDownload.fields.pick===token&&pendingDownload.fields.onlySelected===true,'explicit approval');
+  // Opened checks use the full width of the screen, at every size.
+  const proof=$('#modal .dlEvidence');proof.open=true;await wait();
+  const wide=proof.querySelector('section').getBoundingClientRect().width,room=$('#modal .dlReviewItem').getBoundingClientRect().width;
+  ok(wide>room*.95,'squashed checks '+[wide,room].map(Math.round));fit('open checks');
+  if(captureStep==='checks'){for(let x=$('#modal .dlReviewList').previousElementSibling;x;x=x.previousElementSibling)x.style.display='none';return}
+  proof.open=false;
   click('#modal [data-act="dl-adapter"]');await wait();
   ok(reviewed.ids.length===2&&text().includes('image support file'),'image support is optional');
   click('#modal [data-act="dl-adapter"]');await wait();ok(reviewed.ids.length===1,'and can be removed');
   click('#modal [data-act="dl-policy"]');await wait();ok(reviewed.onlySelected===false&&reviewed.ids.length===1,'network choice keeps the version');
   click('#modal [data-act="dl-policy"]');await wait();ok(reviewed.onlySelected===true,'and can be changed back');
   click('#modal [data-act="mf-back"]');await wait();ok($('.mfSuggested')&&!pendingDownload&&count('release')===1,'back without another request');
+  await reviewChoice(options[9].id);await wait();
+  ok(/not the full model/.test(text())&&text().includes('Helper file')&&!$('#modal [data-act="dl-adapter"]'),'helper warning before approval');fit('helper');
+  if(captureStep==='helper')return;
+  click('#modal [data-act="mf-back"]');await wait();
+  // Nothing fits a small computer: say so instead of leaving only "Too big".
+  const sizes=options.map(o=>o.bytes);options.forEach(o=>o.bytes*=60);mock.discover.reviews[0].options=options;feed=await data('/api/discover');
+  showVersions(modelListing(repo));ok(/smaller model/.test(text())&&!$('.mfSuggested'),'nothing fits');
+  options.forEach((o,i)=>o.bytes=sizes[i]);feed=await data('/api/discover');showVersions(modelListing(repo));
   // A stopped file has no approval button, and neither does a running job.
   refuse=true;click('.mfSuggested [data-act="mf-choose"]');await wait();
   ok(!$('#modal [data-act="approveTransfer"]')&&!pendingDownload,'warning stays blocked');refuse=false;

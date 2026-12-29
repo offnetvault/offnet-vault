@@ -1,8 +1,18 @@
 # What changed
 
-## 0.46.23
+## 0.46.24
 
 The first version made for sharing.
+
+- Opening File check pending on the approval screen shows readable text again. It was squeezed into one letter per line.
+- Small helper files, such as MTP, dflash and draft files, have their own group in Find a model and a clear note before approval. They are not the full model.
+- Vault never suggests a file that is much smaller than others of the same kind.
+- Find a model says so when no version fits the memory of the chosen computer.
+- Shorter model names on cards and approval screens.
+
+## 0.46.23
+
+Not published.
 
 - AI Hub has a new **Find a model** tab. Search by name, choose a version, then check the source, size and folder on one screen and approve the download there.
 - Each version says in plain words how big it is, how good its answers are likely to be and whether it should fit your computer. Models split into several files count as one choice.

@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.23   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.24   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -255,6 +255,8 @@ Download a new AI model
 3. Select Choose a version. Smaller versions need less memory. Larger ones
    keep more quality. A model split into several files is one choice.
    Suggested is a guess from the file size, not a test of the model.
+   Helper files are small extras that speed up a full model. They can't
+   chat on their own.
 4. Check the source, size and folder on the next screen. Open the checks if
    you want details. Choose Approve download to start, or Save for later to
    keep the choice in Downloads. Cancel keeps nothing.

@@ -103,7 +103,7 @@ function shelfCards(entries){
  const paired=adapterMap(rows),attached=new Set([...paired.values()].map(a=>a.id));
  return rows.filter(row=>!attached.has(row.id)).map(({id,x,c,info:m,updated})=>{
     const type=x.role==='Models'?'ai':'software',vision=paired.get(id)?.x;
-    const name=type==='ai'?(m.kind==='Vision adapter'?'Vision · ':'')+m.title:m.repo.split('/').pop();
+    const name=type==='ai'?(m.kind==='Vision adapter'?'Vision · ':m.kind==='Helper file'?'Helper · ':'')+m.title:m.repo.split('/').pop();
     const terms=[x.name,m.repo,name,m.kind,m.variant,type==='ai'?'gguf':'github',vision?.name,...x.files.map(f=>f.path)].join(' ').toLowerCase();
     return {...x,added:true,type,info:m,name,terms,check:c,vision,updated}
  })
@@ -157,7 +157,7 @@ function toggleAddition(id){
  nav();if(page==='fav')results()
 }
 function additionCard(x){
- const m=x.info,model=x.type==='ai',label=model?m.kind==='Vision adapter'?'Vision adapter':m.owner+(x.vision?' · vision':''):'GitHub · '+m.owner;
+ const m=x.info,model=x.type==='ai',label=model?m.kind==='Vision adapter'||m.kind==='Helper file'?m.kind:m.owner+(x.vision?' · vision':''):'GitHub · '+m.owner;
  const badge=x.check.level==='warning'?'Review required':x.check.status==='verified'?'Hash matched':'On disk';
  const artwork=model&&m.index>=0?'<span class="familyScene scene'+m.index+'"></span>':deckArt({info:m});
  return '<article class="card externalCard"><button data-act="shelfReview" data-id="'+esc(x.id)+'" class="item" title="'+esc(x.name+' '+m.variant)+'"><div class="cover externalCover">'+artwork+

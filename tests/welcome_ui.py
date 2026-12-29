@@ -26,7 +26,7 @@ window.fetch=async (url,opts)=>{
   confirmed=body.approved&&body.token==='test'&&!body.path
  }
  if(body?.action==='cancel'&&body.token==='test')canceled++;
- const value=!body?{key:'sample',version:'0.46.23',drives:['C','D'],standalone:true,last:saved,canForget:true,unavailable}:
+ const value=!body?{key:'sample',version:'0.46.24',drives:['C','D'],standalone:true,last:saved,canForget:true,unavailable}:
  body.action==='reviewForget'?{token:'test',path:saved,automatic:true}:
  body.action==='browse'?{folders:['Photos','Example <b> & files','Documents'],parent:null}:
  {path:body.choice?.path,free:91000000000,token:'ok'};

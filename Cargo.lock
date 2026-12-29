@@ -809,7 +809,7 @@ dependencies = [
 
 [[package]]
 name = "offline-vault"
-version = "0.46.23"
+version = "0.46.24"
 dependencies = [
  "anyhow",
  "axum",

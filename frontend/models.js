@@ -51,6 +51,7 @@ function bindModelFinder(){
  }
 }
 
+const helperNote='It can speed up the full model in apps that support it. It can’t chat on its own.';
 // Plain descriptions of common names. A guide to size and quality, never a test.
 function versionGuide(name){
  const bits=Number(/^I?Q(\d)/.exec(name)?.[1]);
@@ -70,8 +71,11 @@ function listingCurrent(v){
  return !!(v?.token&&!v.held&&!v.disabled&&v.continuity?.version===1&&['first','new','match'].includes(v.continuity.stage)&&
   seen?.available&&seen.inspection===v.token&&seen.versions?.[0]?.tag===v.tag)
 }
+// A file far smaller than others with the same precision is probably not the
+// whole model, whatever its name says. It is still listed, but never suggested.
 function suggestedVersion(list,pc){
- const fits=list.filter(x=>memoryBand(x.bytes,pc)[1]==='positive');
+ const whole=x=>list.every(y=>versionBits(y.version)!==versionBits(x.version)||x.bytes>=y.bytes/4);
+ const fits=list.filter(x=>memoryBand(x.bytes,pc)[1]==='positive'&&whole(x));
  const common=fits.filter(x=>x.version==='Q4_K_M');
  if(common.length)return common.length===1?common[0].id:'';
  const four=fits.filter(x=>versionBits(x.version)===4);
@@ -85,8 +89,8 @@ function versionRow(x,pc,suggested,several){
  const copy=findDuplicate(x);
  const label=x.version==='Unknown'?x.file:x.version;
  return '<article class="mfRow'+(x.id===suggested?' mfSuggested':'')+'"><div class="grow"><b>'+esc(label)+'</b>'+(x.id===suggested?' <span class="mfTag">Suggested</span>':'')+
-  (several&&x.version!=='Unknown'?'<small>'+esc(x.file)+'</small>':'')+'<p>'+esc(x.vision?'Lets a matching model look at images. It does nothing on its own.':versionGuide(x.version))+'</p>'+
-  '<small><strong>'+size(x.bytes)+'</strong> · '+parts+(x.vision?'':' · <span class="fitText '+tone+'">'+fit+'</span>')+'</small>'+
+  (several&&x.version!=='Unknown'?'<small>'+esc(x.file)+'</small>':'')+'<p>'+esc(x.vision?'Lets a matching model look at images. It does nothing on its own.':x.helper?helperNote:versionGuide(x.version))+'</p>'+
+  '<small><strong>'+size(x.bytes)+'</strong> · '+parts+(x.vision||x.helper?'':' · <span class="fitText '+tone+'">'+fit+'</span>')+'</small>'+
   (changed?'<small class="warning">Different from the copy you already have. Your copy was kept.</small>':copy?'<small class="positive">'+esc(copy)+'</small>':'')+'</div>'+
   (changed||saved&&saved.tab!=='queue'?'<span class="mfHave">'+(saved.done?'On disk':'In Downloads')+btn('viewDownload','View','right','soft',x.id,'View '+label+' in Downloads')+'</span>':
    btn('mf-choose','Choose','right',x.id===suggested?'primary':'soft',x.id,'Choose '+label+', '+size(x.bytes)))+'</article>'
@@ -94,8 +98,8 @@ function versionRow(x,pc,suggested,several){
 function versionScreen(v){
  const pcs=computerList();desk.pc=Math.min(desk.pc,pcs.length-1);
  const pc=pcs[desk.pc],current=listingCurrent(v);
- const rows=(v.options||[]).map(x=>{const file=x.name.split(' / ').slice(1).join(' / ');return {...x,file,version:quant(file.split('/').pop()),vision:additionInfo(x).kind==='Vision adapter'}});
- const models=rows.filter(x=>!x.vision),vision=rows.filter(x=>x.vision);
+ const rows=(v.options||[]).map(x=>{const file=x.name.split(' / ').slice(1).join(' / ');return {...x,file,version:quant(file.split('/').pop()),vision:additionInfo(x).kind==='Vision adapter',helper:additionInfo(x).kind==='Helper file'}});
+ const models=rows.filter(x=>!x.vision&&!x.helper),vision=rows.filter(x=>x.vision),helpers=rows.filter(x=>x.helper);
  const several=new Set(models.map(x=>additionInfo(x).title.toLowerCase())).size>1;
  const suggested=suggestedVersion(models,pc),common=/^(Q3_K_M|Q4_K_M|Q5_K_M|Q6_K|Q8_0)$/;
  const main=models.length<7?models:models.filter(x=>x.id===suggested||common.test(x.version));
@@ -107,9 +111,11 @@ function versionScreen(v){
   !rows.length?'<p class="notice">'+(v.restricted?'This publisher asks for a Hugging Face account, so Vault can’t download the files.':'This listing has no file Vault can save. Look for the same model with “GGUF” in its name.')+'</p>':
   '<p>These are the same model in different sizes. Smaller versions need less memory, and larger ones keep more quality. A model split into several files counts as one choice, and Vault always takes every part.</p>'+
   (models.length?'<label class="mfMemory">Memory estimate for<select id="mfPC">'+pcs.map((p,i)=>'<option value="'+i+'"'+(i===desk.pc?' selected':'')+'>'+esc(p.name)+' · '+(p.gb-p.reserve)+' GB for models</option>').join('')+'</select></label>':'')+
+  (models.length&&!models.some(x=>memoryBand(x.bytes,pc)[1]==='positive')?'<p class="warning">No version here fits comfortably in the memory set for '+esc(pc.name)+'. You can still save one, but to run it on this computer, look for a smaller model.</p>':'')+
   draw([...top].sort((a,b)=>Number(b.id===suggested)-Number(a.id===suggested)))+
   (rest.length?'<details class="mfMore"><summary>More versions · '+rest.length+'</summary>'+draw(rest)+'</details>':'')+
   (vision.length?'<details class="mfMore"'+(models.length?'':' open')+'><summary>Optional image support · '+vision.length+'</summary>'+draw(vision)+'</details>':'')+
+  (helpers.length?'<details class="mfMore"'+(models.length?'':' open')+'><summary>Helper files, not the full model · '+helpers.length+'</summary>'+draw(helpers)+'</details>':'')+
   '<p class="mfNote">“Fits” is an estimate from the file size. Long chats need extra memory.</p>';
  return '<div class="inside review sourceReview mfDialog">'+modelSteps(2)+'<h2>'+esc(v.repo.split('/')[1])+'</h2><p>Published by <b>'+esc(v.repo.split('/')[0])+'</b> · License '+esc(v.info?.license||'unknown')+'</p>'+body+
   ((v.excluded||[]).length?'<details class="mfMore"><summary>Files Vault can’t offer · '+v.excluded.length+'</summary>'+v.excluded.map(e=>'<p>'+esc(e.file)+'<br><small>'+esc(e.reason)+'</small></p>').join('')+'</details>':'')+

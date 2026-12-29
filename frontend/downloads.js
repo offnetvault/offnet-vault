@@ -283,9 +283,10 @@ function batchScreen(v,rows,option,listing=null){
  const warning=state.last?.scan?'<p class="warning">Starting this job replaces your paused scan. Cancel to keep that scan.</p>':'';
  const note=v.mode==='restricted'?'Only these files and their approved file hosts can transfer. Restricted mode stays on.':v.onlySelected?'Vault will return to Restricted when this batch stops.':'Online mode will stay on.';
  const places=v.storage?batchLocations(v.storage,rows.length-(v.unsaved?.length||0)):trustRow('Save to',v.root+'\\Additions\\'+(hosts.length===1?rows[0].x.role+'\\':''));
- const parts=r=>r.info.kind==='Vision adapter'?'1 image support file':r.x.files.length>1?'Complete set of '+r.x.files.length+' files':'1 file';
+ const parts=r=>r.info.kind==='Vision adapter'?'1 image support file':r.info.kind==='Helper file'?'1 helper file':r.x.files.length>1?'Complete set of '+r.x.files.length+' files':'1 file';
  return '<div class="inside review trustView dlReview">'+(listing?modelSteps(3)+btn('mf-back','Choose another version','left','soft'):'<div class="label">Confirm download</div>')+'<h2>'+esc(total)+'</h2>'+
    '<div class="dlReceipt"><strong>'+size(amount)+'</strong><span>'+files.length+(files.length===1?' file':' files')+(v.storage?' · '+Object.keys(v.storage.needed).length+(Object.keys(v.storage.needed).length===1?' folder':' folders'):' · '+size(state.free)+' free')+'</span>'+forecastLine(amount)+'</div>'+
+   (rows.some(r=>r.info.kind==='Helper file')?'<p class="warning">'+(rows.length===1?'This is':'This includes')+' a helper file, not the full model. '+helperNote+'</p>':'')+
    (listing?trustRow('Source','huggingface.co/'+listing.repo)+trustRow('Files',rows.map(parts).join(' + '))+places+
      (v.storage?.places.filter(p=>p.connected).length>1?'<p>'+btn('mf-folder','Change folder','folder','soft')+' <small>This also saves your choice in Downloads.</small></p>':''):'')+
    receipt+'<div class="dlReviewList">'+types+'</div>'+

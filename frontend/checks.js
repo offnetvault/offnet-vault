@@ -174,13 +174,15 @@ function checkSignal(key){
  const [tone,mark,label]=checkStates[key];
  return '<span class="checkSignal '+tone+'" data-state="'+key+'"><span class="checkMark" aria-hidden="true">'+mark+'</span>'+label+'</span>'
 }
+// Speed helpers published next to a model, such as MTP/dflash-Model-Q4_K_M.gguf.
+const helperFile=name=>/(^|\/)(mtp|dflash|draft|drafter)[-_.\/]/i.test(name);
 function additionInfo(x){
- const model=x.role==='Models',name=x.name.split(' / ').pop(),repo=x.link.split('/').slice(3).join('/');
- const vision=model&&/mmproj|projector/i.test(name);
+ const model=x.role==='Models',path=x.name.split(' / ').pop(),name=model?path.split('/').pop():path,repo=x.link.split('/').slice(3).join('/');
+ const vision=model&&/mmproj|projector/i.test(name),helper=model&&!vision&&helperFile(path);
  const quant=model&&name.match(/[-_.]((?:I?Q\d[\w_]*|B?F(?:16|32)))\.gguf$/i);
  const short=model?name.replace(/\.gguf$/i,'').replace(/^(mmproj|projector)[-_.]/i,'')
-   .replace(/[-_.](I?Q\d[\w_]*|B?F(?:16|32))$/i,'').replace(/[-_]/g,' '):name;
- return {title:short||name,repo,owner:repo.split('/')[0],kind:vision?'Vision adapter':model?'Model':'GitHub release',
+   .replace(/[-_.](I?Q\d[\w_]*|B?F(?:16|32))$/i,'').replace(/[-_.]UD$/,'').replace(/[-_]/g,' '):name;
+ return {title:short||name,repo,owner:repo.split('/')[0],kind:vision?'Vision adapter':helper?'Helper file':model?'Model':'GitHub release',
    variant:quant?quant[1]:'',glyph:vision?'weights':model?'ai':'software',provider:model?'models':'github'}
 }
 function checkCopy(check){
@@ -200,7 +202,7 @@ function checkCopy(check){
   conflict:['File conflict','Leave this file closed. Check the file evidence before making a repair.'],
   unchecked:['No saved check','Open the item to read its local records. This is not a warning or a clean result. Approval still needs a current check.'],
   disconnected:['Reconnect to continue','Reconnect the original drive and refresh Storage. Vault keeps your files assigned to that location. This is a storage problem, not a security finding.'],
-  incomplete:['Missing parts','Open Model discovery and select the complete set.'],
+  incomplete:['Missing parts','Open Find a model and select the complete set.'],
   source:['Source conflict','Download blocked. Check the original publisher and version before continuing.'],
   limited:['Source needs review','Check the publisher and exact version again before downloading or opening this file.'],
   advisories:['Security notices','Review the project notices first. They may affect other versions.'],

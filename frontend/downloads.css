@@ -195,6 +195,7 @@ button.dlHeld{color:var(--text);background:var(--soft)}
 .dlEvidence>summary::-webkit-details-marker{display:none}
 .dlEvidence>summary svg{color:var(--sub);transform:rotate(90deg)}
 .dlEvidence[open]>summary svg{transform:rotate(-90deg);color:var(--accent)}
+.dlEvidence::details-content{grid-column:1/-1;min-width:0}
 .dlEvidence>section{grid-column:1/-1;min-width:0;padding:15px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
 .dlEvidence>section>b{display:block;margin-top:7px;font-size:13.5px}
 .dlEvidence>section p{font-size:13px;margin:5px 0 12px}
