@@ -20,6 +20,7 @@ mod legacy;
 mod locations;
 mod model_hash;
 mod net;
+mod newer;
 mod notifications;
 mod pc;
 mod performance;
@@ -640,6 +641,10 @@ fn router(s: Shared) -> Router {
         .route(
             "/models.js",
             get(|| async { content(include_str!("../frontend/models.js"), "text/javascript") }),
+        )
+        .route(
+            "/newer.js",
+            get(|| async { content(include_str!("../frontend/newer.js"), "text/javascript") }),
         )
         .route(
             "/models.css",

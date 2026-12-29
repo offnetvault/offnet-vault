@@ -624,12 +624,17 @@ with tempfile.TemporaryDirectory(prefix="offline-vault-smoke-") as folder:
         assert request('/finder.css')==(project/'frontend'/'finder.css').read_bytes()
         assert request('/discovery.js')==(project/'frontend'/'discovery.js').read_bytes()
         assert request('/generations.js')==(project/'frontend'/'generations.js').read_bytes()
+        assert request('/newer.js')==(project/'frontend'/'newer.js').read_bytes()
         initial_feed=request('/api/discover')
         lines=initial_feed['generations']
         assert len(lines)==8
         qwen=next(x for x in lines if x['name']=='Qwen')
         assert qwen['entries'][0]['version']=='4' and all(x.get('id') for x in qwen['entries'])
         assert initial_feed['observations']==initial_feed['reviews']==initial_feed['searches']==[]
+        # Nothing was asked yet, so nothing may look current or newer.
+        newer=initial_feed['newer']
+        assert len(newer)==60 and all(x['state']=='unchecked' and x['at'] is None and not x['files'] for x in newer)
+        assert request('/api/library')['newer']==[]
         blocked(lambda:post('checkSource',source='models',repo='owner/project'),400)
         blocked(lambda:post('release',source='github',repo='owner/project'),400)
         blocked(lambda:post('addRelease',key='extra-invalid',review='stale'),400)

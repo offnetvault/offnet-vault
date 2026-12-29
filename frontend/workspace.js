@@ -1,7 +1,7 @@
 'use strict';
 // The 325-file inventory stays immutable. Only complete local additions
 // participate in library browsing. No external requests or downloads here.
-const shelfData={entries:[],cards:[],saved:new Set(),layout:{},issues:{},loaded:false,error:false,request:0};
+const shelfData={entries:[],cards:[],newer:[],saved:new Set(),layout:{},issues:{},loaded:false,error:false,request:0};
 const shelfFilters=[['all','All items','home'],['ai','AI','ai'],['github','GitHub','software'],['wiki','Wiki & books','read'],['software','Software','folder'],['added','Outside catalog','plus']];
 const hubTabs=[['ai','My models','ai'],['models','Find a model','down'],['compareAI','Compare models','list'],['localAI','Local AI','software'],['media','Creative studio','weights'],['study','Ask my library','search'],['weights','Original weights','folder']];
 const manageTabs=[['health','Archive health','verify'],['readiness','Offline readiness','ok'],['history','Activity','clock']];
@@ -55,13 +55,13 @@ function workspaceTabs(k){
 function vaultNavigation(){
  const active=workspaceTabs(page)?.[0][0]||page;
  const rows=(data)=>data.map(([id,label,ico,n])=>
-  '<button class="nav '+(active===id?'active':'')+'" data-act="page" data-id="'+id+'"'+(active===id?' aria-current="page"':'')+'>'+icon(ico)+esc(label)+(n?'<small>'+n+'</small>':'')+'</button>').join('');
+  '<button class="nav '+(active===id?'active':'')+'" data-act="page" data-id="'+id+'"'+(active===id?' aria-current="page"':'')+'>'+icon(ico)+esc(label)+(n?'<small'+(id==='updates'?' class="navNew"':'')+'>'+n+'</small>':'')+'</button>').join('');
  const starred=shelfData.cards.filter(x=>shelfData.saved.has(x.id)).length;
  const pending=shelfQueueRows().filter(r=>r.tab==='queue').length;
  return rows([['home','My library','home',items.filter(x=>ready(x.id)).length+shelfData.cards.length],['store','Download & Store','folder'],['dashboard','Dashboard','dashboard'],
    ['fav','Favorites','fav',favorites.size+starred+savedList().length],['down','Downloads','down',state.job.active||legacy()?'<i class="live"></i>':pending]])+
    '<div class="cat">Browse</div>'+rows([['ai','AI Hub','ai'],['read','Knowledge & books','read'],['github','GitHub','software'],['software','Software','folder']])+
-   '<div class="cat">Manage</div>'+rows([['releases','App updates','down'],['updates','Project updates','clock'],['health','Security & health','verify'],['backup','Backup & recovery','recover'],['storage','Storage','drive']])+
+   '<div class="cat">Manage</div>'+rows([['releases','App updates','down'],['updates','Newer versions','up',newerSaved().length],['health','Security & health','verify'],['backup','Backup & recovery','recover'],['storage','Storage','drive']])+
    btn('network','Network settings','cloud','nav')
 }
 function workspaceBar(){
@@ -119,12 +119,13 @@ async function refreshShelf(){
      if(!match||item.check.level!==match.check.level||item.check.status!==match.check.status||item.vision?.id!==match.vision?.id)
        cardPool.delete(item.id)
    }
-   Object.assign(shelfData,{loaded:true,error:false,cards,entries:snapshot.rows,layout:snapshot.layout,issues:snapshot.issues})
+   Object.assign(shelfData,{loaded:true,error:false,cards,entries:snapshot.rows,layout:snapshot.layout,issues:snapshot.issues,newer:snapshot.newer||[]})
  }catch(err){
    if(ticket!==shelfData.request)return;
    shelfData.error=true
  }
  workspaceBar();nav();if(finderTerm())drawFinder();
+ drawNewerShelf();
  if(page==='dashboard')$('#panel').innerHTML=dashboard();
  if(page==='machines'&&$('#pcResults'))$('#pcResults').innerHTML=pcTable(computerList());
  if(page==='health'&&$('#securityOverview')){
@@ -241,7 +242,7 @@ function syncDownloadShelf(next){
  if(!next?.checks)return;
  ++shelfData.request;
  shelfData.entries=next.extras.map(item=>({item,check:next.checks[item.id]||missingCheck,stored:next.stored?.[item.id]||0}));
- Object.assign(shelfData,{layout:next.layout,issues:next.issues||{},loaded:true,error:false});
+ Object.assign(shelfData,{layout:next.layout,issues:next.issues||{},loaded:true,error:false,newer:(next.newer||[]).filter(x=>x.state==='newer')});
  nav();if(finderTerm())drawFinder()
 }
 // Read markers never grant download approval or clear the underlying issue.

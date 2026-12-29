@@ -1,6 +1,6 @@
 'use strict';
 // The catalog remains useful with no cached online data. A revision is a reference, not a quality ranking.
-const desk={withVision:false,modelTab:'find',gitTab:'library',filter:'mine',query:'',chosen:['q38','gem26','oss20'],pc:0,source:'',busy:false,stop:false,progress:'',visible:[],terms:{},activeReview:null};
+const desk={withVision:false,modelTab:'find',gitTab:'library',filter:'mine',query:'',chosen:['q38','gem26','oss20'],pc:0,source:'',busy:false,stop:false,progress:'',done:0,total:0,visible:[],terms:{},activeReview:null};
 const canDiscover=()=>state.mode==='online'&&!state.preview;
 const nameOfSource=kind=>kind==='github'?'GitHub':'Hugging Face';
 const stampText=t=>t?new Date(t*1000).toLocaleString():'Never checked';
@@ -66,15 +66,6 @@ function sources(){
  }
  return all
 }
-function updateState(x){
- if(x.review?.held||x.review?.continuity?.stage==='blocked'||x.review?.disabled===true||x.sourceHold)return ['Source conflict','warning'];
- const check=x.observation, latest=check?.versions?.[0]?.tag;
- if(!check)return ['Not checked yet',''];
- if(!check.available)return ['Unavailable','warning'];
- if(x.refs.length)return x.refs.every(v=>v===latest)?['Version matches','']:['Different release','warning'];
- if(check.versions.length>1)return ['Change recorded','warning'];
- return ['Baseline saved','']
-}
 function followButton(x){
  const on=savedSource(x.key);
  return btn('followSource',on?'Following':'Follow','fav','soft '+(on?'isFollowed':''),x.key)
@@ -86,8 +77,6 @@ function localSources(kind){
  return [...sources().values()].filter(x=>x.local.length||x.extra||x.observation||x.review||x.tagged||savedSource(x.key)).filter(x=>!kind||x.kind===kind)
     .filter(x=>!savedSource(x.key,'ignore')).sort((a,b)=>Number(savedSource(b.key))-Number(savedSource(a.key))||a.repo.localeCompare(b.repo))
 }
-// Saved on this PC, added by the user, or followed. The rest is the built-in list.
-const mySource=x=>x.extra||savedSource(x.key)||x.local.some(ready);
 function sourceList(rows){
  return rows.map(x=>{
     const [label,cl]=updateState(x),last=x.observation?.versions?.[0]?.tag;
@@ -95,54 +84,10 @@ function sourceList(rows){
     const git=x.kind==='github',tag=git?x.refs.join(' · '):'',checked=x.observation?.checked;
     return '<div class="srcRow"><div class="grow"><small>'+nameOfSource(x.kind)+' · '+(x.local.length?count+' of '+x.local.length+' catalog items on disk':x.extra?'Addition':'Tracked source')+'</small><b>'+esc(x.repo)+'</b>'+
     '<small>'+esc([tag&&'Listed version '+tag,git&&last&&'Latest seen '+last,checked&&'Checked '+stampText(checked)].filter(Boolean).join(' · '))+'</small></div><span class="'+cl+'">'+label+'</span><div class="actions">'+btn('openSource','Details','right','soft',x.key)+ic('followSource','fav',savedSource(x.key)?'Unfollow':'Follow',x.key,savedSource(x.key)?'bookmark saved':'bookmark')+'</div></div>'
- }).join('')||'<p>'+(desk.filter==='mine'&&!desk.query?'Nothing here yet. Items you save or follow will appear in this list.':'No matching sources. Change the filter or the search.')+'</p>'
-}
-function monitorRows(){
- const matches=localSources().filter(x=>x.repo.toLowerCase().includes(desk.query.toLowerCase())&&(
-   desk.filter==='all'||desk.filter==='mine'&&mySource(x)||x.kind===desk.filter||desk.filter==='watch'&&savedSource(x.key)||desk.filter==='changed'&&['Different release','Change recorded'].includes(updateState(x)[0])||desk.filter==='failed'&&x.observation?.available===false));
- desk.visible=matches;
- return '<div class="row srcCounter"><small>'+matches.length+' sources</small>'+(canDiscover()&&matches.length?btn('reviewChecks','Check for updates','search','soft'):'')+'</div>'+sourceList(matches)+
-  (['mine','all'].includes(desk.filter)?'<div class="actions spaced">'+(desk.filter==='mine'?btn('showSources','Show all sources','list','soft','all'):btn('showSources','Show only mine','list','soft','mine'))+'</div>':'')
-}
-function updateMonitor(){
- const all=localSources(),changed=all.filter(x=>['Different release','Change recorded'].includes(updateState(x)[0])).length;
- return '<section class="section sourceIntro"><div class="label">Updates</div><h2>Check for newer versions</h2><p>These are the GitHub and Hugging Face pages your saved items came from. Vault looks for newer versions only when you ask. Your saved files stay as they are. A change can be as small as an edited description.</p>'+
- '<div class="srcStats"><b>'+all.filter(mySource).length+' saved or followed</b><b>'+changed+' with changes</b><b>'+all.length+' in the full list</b></div><div class="actions">'+generationShortcut()+privacyHint()+'</div></section>'+
- '<div class="section"><div class="srcFilter"><label class="search">'+icon('search')+'<input aria-label="Filter repositories" type="search" id="repoFilter" placeholder="Filter by project or publisher" value="'+esc(desk.query)+'"></label><select aria-label="Filter releases" id="repoScope">'+[['mine','Saved or followed'],['all','All sources'],['watch','Following'],['changed','Changes'],['models','Models'],['github','GitHub'],['failed','Unavailable']].map(([v,label])=>'<option value="'+v+'"'+(v===desk.filter?' selected':'')+'>'+label+'</option>').join('')+'</select></div><div id="checkStatus">'+checkStatus()+'</div><div id="monitorRows">'+monitorRows()+'</div></div>'
+ }).join('')||'<p>No sources here yet.</p>'
 }
 function privacyHint(){
  return '<div class="actions">'+(state.preview?'<small>Offline preview · Local catalog and saved results only</small>':canDiscover()?'<small>Online · Checks run only when requested</small>':btn('network','Network settings','cloud','soft'))+(load('ignore',[]).length?btn('resetHidden','Show hidden ('+load('ignore',[]).length+')','','soft'):'')+'</div>'
-}
-function checkStatus(){
- return '<div class="row"><small role="status">'+esc(desk.progress)+'</small>'+(desk.busy?btn('stopChecks','Stop checks','','soft'):'')+'</div>'
-}
-function checkPrompt(rows){
- const ids=rows.map(x=>x.key);
- if(!ids.length||desk.busy||!canDiscover())return;
- desk.toCheck=ids;
- show('<div class="inside review"><h2>Check '+ids.length+' sources?</h2><p>This sends each listed repository name to its provider to check the current revision or stable tag. No library files, searches or device profiles are sent. Requests use api.github.com or huggingface.co.</p>'+metadataNotice()+'<div class="summary">'+rows.map(x=>'<div class="line"><b class="grow">'+esc(x.repo)+'</b><small>'+nameOfSource(x.kind)+'</small></div>').join('')+'</div><p>Large lists can reach provider rate limits. You can filter the list or check only followed projects.</p><div class="actions">'+btn('runChecks','Check now','search','primary')+btn('close','Cancel')+'</div></div>')
-}
-async function runChecks(){
- if(!desk.toCheck?.length||desk.busy||!canDiscover())return;
- const batch=desk.toCheck.slice();desk.toCheck=null;desk.busy=true;desk.stop=false;$('#modal').close();
- let done=0,unavailable=0;const report=message=>{desk.progress=message;if($('#checkStatus'))$('#checkStatus').innerHTML=checkStatus()};
- try{
-   for(const key of batch){
-     if(desk.stop||!canDiscover())break;
-     const [source,repo]=key.split(':');
-     report('Checking '+(done+1)+' of '+batch.length+' · '+repo);
-     if(source==='publisher'){
-        try{await call('refresh',{source:'models',term:repo,approved:true})}
-        catch(e){unavailable++;if(!canDiscover())break;toast(repo+' · '+e.message)}
-     }else{
-        const result=await call('checkSource',{source,repo,approved:true});
-        if(!result.available)unavailable++
-     }
-     done++
-   }
- }finally{
-   desk.busy=false;report((done===batch.length?'Finished':'Stopped')+' · '+done+' checked · '+unavailable+' unavailable');if(['updates','models'].includes(page))await panel()
- }
 }
 function quant(name){
  const match=String(name).match(/(?:^|[.\-_])((?:I?Q\d|BF16|F16|F32|MXFP4)(?:_[A-Z\d]+)*)(?:[.\-]|$)/i);
@@ -317,11 +262,12 @@ function discoveryResults(kind){
  return '<section class="section sourceIntro"><h2>'+(git?'Rising GitHub projects':'Publisher releases')+'</h2><p>'+intro+'</p>'+controls+cached+privacyHint()+'</section><div class="packs">'+cards+'</div>'
 }
 function mountDiscovery(el,k){
+ syncNewer(feed.newer);
  const models=k==='models',comparing=k==='compareAI',tab=comparing?'compare':models?desk.modelTab:desk.gitTab;
  const tabs=models?[['find','Search'],['generations','New generations'],['publishers','Publisher releases'],['library','Model sources']]:[['library','Library projects'],['trending','Rising projects']];
  const nav=k==='updates'||comparing?'':'<div class="actions sourceTabs">'+tabs.map(([key,label])=>btn('sourceTab',label,'',tab===key?'primary':'',key)).join('')+'</div>';
  const body=k==='updates'?updateMonitor():k==='github'&&tab==='library'?ghDashboard():tab==='compare'?compareDesk():models&&tab==='find'?modelFinder():tab==='generations'?generationDesk():tab==='library'?'<section class="section"><h2>'+(models?'Model sources':'GitHub sources')+'</h2><p>Review catalog references, saved releases and followed projects. Checks only run on request.</p>'+privacyHint()+sourceList(localSources(k))+'</section>':discoveryResults(k);
- el.innerHTML=nav+body+(comparing||k==='github'||tab==='find'?'':additions());
+ el.innerHTML=nav+body+(comparing||k==='github'||k==='updates'||tab==='find'?'':additions());
  if(k==='github'&&tab==='library')bindGithub();
  if(models&&tab==='generations')bindGenerations(el);
  if(models&&tab==='find')bindModelFinder();
@@ -382,11 +328,13 @@ function evidence(v){
  // A conflict or an outdated review needs attention, so it stays in view.
  const open=v.continuity?.version!==1||v.continuity.stage==='blocked';
  const signals=git?
-   metadataLine('Release author',v.author)+metadataLine('Published',v.published?.slice(0,10))+
+   metadataLine('Release author',v.author)+metadataLine('Published',newerDay(v.published))+
    metadataLine('Account type',p.ownerType)+metadataLine('Project created',p.created?.slice(0,10))+
    metadataLine('Repository status',p.archived?'Archived':p.disabled?'Disabled':p.fork?'Fork':p.fork===false?'Original repository':'Unknown')+
    metadataLine('Signature files',v.signatureListing!==1?'Older inspection · listing unconfirmed':v.signatureFiles?.length?v.signatureFiles.join(', ')+' · unverified':'None recognized')+
-   '<h3>Advisory history</h3>'+(adv==null?'<p class="warning">Advisories unavailable. Review the repository manually.</p>':adv.length?adv.map(a=>'<p class="warning">'+esc(a.severity)+' · '+esc(a.id)+'<br>'+esc(a.title)+'</p>').join('')+'<p>Up to 20 public advisories are shown. Check which versions each one affects.</p>':'<p>No published advisories were returned. This does not establish safety.</p>'):
+   (adv==null?'<p class="warning">Advisories unavailable. Review the repository manually.</p>':adv.length?'<details class="techDetails"><summary>Security notices from this project · '+(adv.length>=20?'20 or more':adv.length)+'</summary>'+
+    '<p>Projects publish these when they find a problem. Each notice names the versions it affects, so check whether yours is one of them. Up to 20 are shown.</p>'+adv.map(a=>'<p class="nvNotice"><b>'+esc(a.title)+'</b><small>'+esc(a.severity)+' · '+esc(a.id)+'</small></p>').join('')+'</details>':
+    '<p>No published advisories were returned. This does not establish safety.</p>'):
    metadataLine('Model task',p.text)+metadataLine('Downloads reported',typeof p.downloads==='number'?p.downloads.toLocaleString():'Unknown')+
    metadataLine('Signatures & advisories','Outside this model check')+
    metadataLine('Access',v.restricted?'Restricted':'Public listing')+metadataLine('Last modified',p.modified?.slice(0,10));
@@ -419,18 +367,19 @@ function releaseFiles(v){
 function openSource(key){
  const [kind,repo]=key.split(':');
  if(!['models','github'].includes(kind)||!/^[\w+-][\w.+-]*\/[\w+-][\w.+-]*$/.test(repo))throw Error('Invalid repository name.');
- const x=sources().get(key)||{kind,repo,key,info:{},refs:[],local:[]};
+ const map=sources(),x=map.get(key)||{kind,repo,key,info:{},refs:[],local:[]};
  const git=kind==='github',url='https://'+(git?'github.com':'huggingface.co')+'/'+repo;
+ const result=newerBoxes(key,map);
  desk.source=key;desk.activeReview=x.review||null;
  const history=x.observation?.versions||[];
  const refs=x.refs.length?'<h3>Listed version</h3>'+x.refs.map(v=>'<div class="hash">'+esc(v)+'</div>').join(''):'';
  const latest=history.length?'<h3>Versions seen</h3>'+history.map(h=>metadataLine(stampText(h.at),h.tag)).join(''):'';
  const versions=refs+latest?'<details class="techDetails"><summary>Version history</summary>'+refs+latest+'</details>':'';
  const note=x.observation?.available===false?'<p class="warning">The last check failed. Showing previously saved information.</p>':'';
- show('<div class="inside review sourceReview"><div class="label">'+nameOfSource(kind)+'</div><h2>'+esc(repo)+'</h2><p>'+esc(String(x.info.text||'').slice(0,300))+'</p>'+
+ show('<div class="inside review sourceReview"><div class="label">'+nameOfSource(kind)+'</div><h2>'+esc(repo)+'</h2><p>'+esc(String(x.info.text||'').slice(0,300))+'</p>'+result+
      metadataLine('Publisher account',repo.split('/')[0])+metadataLine('Reported license',x.info.license)+
      '<p>Verify the publisher independently. The app checks published hashes and repository paths. Signatures remain unverified. Files never run automatically.</p>'+
-     '<div class="actions">'+followButton(x)+(canDiscover()?btn('inspectSource',git?'Look up latest release':'Look up files','search','primary',key)+'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Open source ↗</a>':'')+'</div>'+
+     '<div class="actions">'+followButton(x)+(canDiscover()?btn('inspectSource',git?'Look up latest release':'Look up files','search',result.includes('newer-get')?'soft':'primary',key)+'<a target="_blank" rel="noopener noreferrer" href="'+esc(url)+'">Open source ↗</a>':'')+'</div>'+
      (canDiscover()?'':'<p>Online access in the regular service is required to refresh release details.</p>')+note+versions+
      (x.review?evidence(x.review)+releaseFiles(x.review):'<p>Nothing looked up yet.</p>')+'</div>')
 }

@@ -7,6 +7,7 @@ Find, save and use AI models, books and tools without the internet. Offline Vaul
 - **You decide.** It starts Offline. Nothing downloads until you review the files and approve them.
 - **Plain checks.** Before you choose, it shows where a file comes from, what was checked and what is only advice.
 - **Works offline.** Read saved books, such as Wikipedia, and search your library with no connection.
+- **See what is newer.** When you ask, it compares your saved models and programs with GitHub and Hugging Face. Your copy stays as it is.
 - **No account.** No sign-in, no ads and no usage reports.
 
 | Browse and choose | See what was checked |

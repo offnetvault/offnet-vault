@@ -234,13 +234,13 @@ async function mountStore(seq){
   for(const id of storeView.chosen)if(ready(id))storeView.chosen.delete(id);
   const typing=document.activeElement?.id==='storeSearch'?document.activeElement.selectionStart:-1;
   host.innerHTML='<div class="storePage"><div class="storeHead"><div><h2>What would you like to save?</h2>'+
-   '<p>Save files for later, even if this PC can’t run them. Select a title for details.</p></div>'+btn('store-start','Start here','tune','soft')+'</div>'+
+   '<p>Save files for later, even if this PC can’t run them. Select a title for details.</p></div>'+btn('store-start','Start here','tune','soft')+'</div><div id="storeNewer"></div>'+
    storeLast()+'<div class="storeTabs" role="group" aria-label="Browse catalog">'+
    storeTabs.map(([key,label])=>'<button class="soft" data-act="store-tab" data-id="'+key+'">'+(key==='picks'?icon('ai',15):'')+esc(label)+'</button>').join('')+
    '</div><div class="storeGrid"><div class="storeCatalog"><div id="storeBar"></div><div class="storeHint"><span id="storeMatches"></span><span id="storeHelp"></span></div><div id="storeResults"></div></div>'+
    '<div id="storePlan" tabindex="-1"></div></div><button type="button" data-act="store-jump" class="primary" hidden id="storeCounter"></button></div>';
   $('#storeResults').addEventListener('toggle',rememberAisle,true);
-  markStoreTab();drawStoreItems();updateStoreSpace();
+  markStoreTab();drawNewerShelf();drawStoreItems();updateStoreSpace();
   if(typing>=0){$('#storeSearch')?.focus({preventScroll:true});$('#storeSearch')?.setSelectionRange(typing,typing)}
  }catch(e){
    if(page==='store'&&seq===activePanel)storeOffline(e)
@@ -271,7 +271,7 @@ function storeHardware(x){
 function storeDetails(id){
  const x=by[id],p=storeSpace([id]),problem=storeProblem(id),done=ready(id),inList=storeView.chosen.has(id);
  const fit=problem|| (done?'All files are on disk.':p.label);
- show('<div class="inside review storeDetails"><div class="label">Catalog item</div><h2>'+esc(x.name)+'</h2>'+
+ show('<div class="inside review storeDetails"><div class="label">Catalog item</div><h2>'+esc(x.name)+'</h2>'+newerNote(id)+
   (pickIndex.has(id)?pickDetails(x):'<p>'+esc(aisleIndex.get(id)?.line||x.role)+'</p>'+(x.note?'<p><small>'+esc(x.note)+'</small></p>':''))+securityGlance(x,stat(id),undefined,'store')+
   '<div class="storeBlock"><h3>Can I store it?</h3><b class="'+(!problem&&(done||p.enough)?'good':'warn')+'">'+esc(fit)+'</b>'+
   trustRow('Destination',state.root)+trustRow('On disk',storeStatus(x)+' · '+size(p.saved)+' of '+size(x.bytes))+

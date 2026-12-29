@@ -6,7 +6,7 @@ Offline Vault has no accounts, ads, analytics or usage reports. The project does
 
 **This PC's memory.** The AI models list, Local AI and Computers read how much memory and graphics memory this PC has, to say whether a model should fit. The reading stays in the open window. It is saved only if you save a computer profile, and it is never sent.
 
-**When it uses the internet.** Only when you turn on Online or Restricted mode and approve an action, such as a search or a download. The site you connect to, such as Hugging Face, GitHub or Kiwix, sees your IP address and the file you ask for, as with any browser. Their own privacy rules apply.
+**When it uses the internet.** Only when you turn on Online or Restricted mode and approve an action, such as a search or a download. The site you connect to, such as Hugging Face, GitHub or Kiwix, sees your IP address and the file or project you ask for, as with any browser. A check for newer versions sends the names of the listed projects. Their own privacy rules apply.
 
 **Your own browser.** `Open Vault.cmd` opens Vault in your normal browser instead of its own window. Pages in your books cannot contact websites on their own there either. The browser itself may still go online, for example for updates or sync. Its own privacy rules apply.
 

@@ -257,14 +257,14 @@ function deckPlan(rows,ids){
  if(!ids.length||new Set(ids).size!==ids.length||found.some(r=>!r||r.original||r.done||r.inJob||checkTone(r.c)==='warning'||deskHeld(r.id)))throw Error('Selection changed. Review the queue again.');
  return found
 }
-// listing: a choice from Find a model that is not in the queue yet.
+// listing: a choice from Find a model, or a newer version, not in the queue yet.
 function batchScreen(v,rows,option,listing=null){
  const files=v.files,amount=files.reduce((sum,f)=>sum+f.asset.size-f.saved,0);
  const blocked=files.some(f=>f.conflict||f.evidence?.stage==='blocked')||rows.some(r=>!v.checks?.[r.id]||checkTone(v.checks[r.id])==='warning');
  const why=blocked?approvalStop(v):
    (v.storage?!v.storage.enough:amount+5e9>state.free)?'Keep at least 5 GB free on each drive. Choose another folder or select fewer items.':deckReason();
  const hosts=[...new Set(files.map(f=>f.asset.url.split('/')[2]))];
- const total=listing?(rows[0].info.title+' '+rows[0].info.variant).trim():rows.length===1?rows[0].info.title:rows.length+' items';
+ const fresh=listing?.newer,total=fresh?fresh.title:listing?(rows[0].info.title+' '+rows[0].info.variant).trim():rows.length===1?rows[0].info.title:rows.length+' items';
  const programs=rows.some(r=>r.x.role==='GitHub');
  const signals=rows.map(r=>sourceSignals(r.info,v.checks?.[r.id]||missingCheck));
  const receipt=approvalGlance(v,'batch');
@@ -284,11 +284,13 @@ function batchScreen(v,rows,option,listing=null){
  const note=v.mode==='restricted'?'Only these files and their approved file hosts can transfer. Restricted mode stays on.':v.onlySelected?'Vault will return to Restricted when this batch stops.':'Online mode will stay on.';
  const places=v.storage?batchLocations(v.storage,rows.length-(v.unsaved?.length||0)):trustRow('Save to',v.root+'\\Additions\\'+(hosts.length===1?rows[0].x.role+'\\':''));
  const parts=r=>r.info.kind==='Vision adapter'?'1 image support file':r.info.kind==='Helper file'?'1 helper file':r.x.files.length>1?'Complete set of '+r.x.files.length+' files':'1 file';
- return '<div class="inside review trustView dlReview">'+(listing?modelSteps(3)+btn('mf-back','Choose another version','left','soft'):'<div class="label">Confirm download</div>')+'<h2>'+esc(total)+'</h2>'+
+ return '<div class="inside review trustView dlReview">'+(fresh?'<div class="label">Newer version</div>':listing?modelSteps(3)+btn('mf-back','Choose another version','left','soft'):'<div class="label">Confirm download</div>')+'<h2>'+esc(total)+'</h2>'+
    '<div class="dlReceipt"><strong>'+size(amount)+'</strong><span>'+files.length+(files.length===1?' file':' files')+(v.storage?' · '+Object.keys(v.storage.needed).length+(Object.keys(v.storage.needed).length===1?' folder':' folders'):' · '+size(state.free)+' free')+'</span>'+forecastLine(amount)+'</div>'+
    (rows.some(r=>r.info.kind==='Helper file')?'<p class="warning">'+(rows.length===1?'This is':'This includes')+' a helper file, not the full model. '+helperNote+'</p>':'')+
-   (listing?trustRow('Source','huggingface.co/'+listing.repo)+trustRow('Files',rows.map(parts).join(' + '))+places+
+   (fresh?fresh.facts.map(([k,t])=>trustRow(k,t)).join(''):'')+
+   (listing?trustRow('Source',newerLink(topicKey(listing.kind,listing.repo)))+trustRow('Files',fresh?files.map(f=>f.asset.path.split('/').pop()).join(' + '):rows.map(parts).join(' + '))+places+
      (v.storage?.places.filter(p=>p.connected).length>1?'<p>'+btn('mf-folder','Change folder','folder','soft')+' <small>This also saves your choice in Downloads.</small></p>':''):'')+
+   (fresh?.more?'<p>Another project has a newer part of this title too. Get it after this one.</p>':'')+
    receipt+'<div class="dlReviewList">'+types+'</div>'+
    '<small class="dlHelp">Expand any status to see the source, file checks and antivirus status.</small>'+
    (option?'<div class="dlChoice">'+deckButton(option.on?'Exclude vision file':'Include vision file','adapter',option.id,'','weights')+'</div>':'')+

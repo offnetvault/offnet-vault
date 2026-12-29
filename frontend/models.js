@@ -190,11 +190,17 @@ async function modelAction(action,id,b){
  case 'load':await loadVersions(id);break;
  case 'choose':b.disabled=true;try{await reviewChoice(id)}finally{b.disabled=false}break;
  case 'back':{const v=modelListing(finding.repo);if(!v)throw Error('Search again.');showVersions(v);break}
- case 'later':{b.disabled=true;const choice=await saveChoice();viewDownload(choice.id);toast('Saved in Downloads. Nothing was downloaded.');break}
+ case 'later':{
+   b.disabled=true;const choice=await saveChoice();
+   // A newer version came from Download & Store. Stay there, more may be waiting.
+   if(choice.newer){$('#modal').close();refreshShelf()}else viewDownload(choice.id);
+   toast('Saved in Downloads. Nothing was downloaded.');break
+ }
  case 'folder':{b.disabled=true;const choice=await saveChoice();await reviewBatch(choice.ids,null,choice.once);storageChoice('');break}
  }
 }
 function choiceOption(key,id){
  const c=finding.choice;
+ if(c.newer)return reviewNewer(c.newer.id,c.newer.source,id==='return');
  return key==='policy'?reviewChoice(c.id,c.vision,id==='return'):reviewChoice(c.id,!c.vision,c.once)
 }

@@ -25,6 +25,7 @@ const glyphs={
  ok:'M4 12l5 5L20 6',cloud:'M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.6 4.6 0 0 1-1 9z',
  pause:'M8 5v14 M16 5v14',folder:'M2 6q0-2 2-2h6l3 3h7q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z',
  verify:'M12 2l8 3v6q0 7-8 11-8-4-8-11V5z M8 12l3 3 5-6',
+ thumb:'M3 11h4v10H3z M7 12l4-9q3 0 3 3l-1 4h6q2 0 2 2l-2 7q-.5 2-2.5 2H7',
  menu:'M3 6h18 M3 12h18 M3 18h18',
  sun:'M17 12a5 5 0 1 0-10 0 5 5 0 0 0 10 0 M12 2v2 M12 20v2 M2 12h2 M20 12h2 M5 5l1 1 M18 18l1 1 M5 19l1-1 M18 6l1-1',
  copy:'M9 9h12v12H9z M15 6V3H3v12h3',
@@ -171,6 +172,7 @@ function toolbar(){
 }
 function navigate(k,clear=true,scope=null){
  $('#continueBook').hidden=true;
+ if(!desk.busy)desk.progress='';
  resetLibraryScope();page=k;filter=k==='home'?'ready':'all';$('#panel').hidden=!sections[k]||k==='media';$('#heading').textContent=workspaceTabs(k)===hubTabs?'AI Hub':k==='health'?'Security & health':k==='read'?'Knowledge & books':names[k]||sections[k].name;document.body.classList.remove('menu');
  $('#browse').hidden=k==='down'||!$('#panel').hidden;$('#downloads').hidden=k!=='down';
  findReset();
@@ -184,7 +186,7 @@ function navigate(k,clear=true,scope=null){
  $('#search').hidden=k==='store';
  $('#query').placeholder=k==='down'?'Filter downloads…':k==='github'?'Find projects or tools…':k==='ai'||k==='models'?'Find models or publishers…':k==='read'?'Find books or topics…':'Search your Vault…';
  workspaceBar();nav();feature();transfer();if(k==='down')downloads();else if(!$('#panel').hidden)panel();else toolbar();
- if(['home','ai','dashboard','health','fav','software','machines','localAI'].includes(k))refreshShelf();
+ if(['home','store','ai','dashboard','health','fav','software','machines','localAI'].includes(k))refreshShelf();
  window.scrollTo(0,0)
 }
 function transfer(){drawActivity();dashboardPulse();releaseLock()}
@@ -207,7 +209,7 @@ function show(content){
 }
 function detail(id){
  const x=by[id],s=stat(id),ok=ready(id);
- show('<div class="banner">'+coverArt(x)+btn('editCover','Edit cover','ai','soft editCover',id)+'</div><div class="inside"><div class="row">'+badge(id)+'<small>'+size(x.bytes)+' · '+x.files.length+' file'+(x.files.length===1?'':'s')+'</small></div><h2>'+esc(x.name)+'</h2><div class="eyebrow">'+esc(x.role)+' · '+esc(names[x.type])+'</div>'+modelFacts(x)+'<p>'+esc(x.note)+'</p>'+(s.state==='partial'?bar(s.n,x.bytes)+'<p>'+size(s.n)+' saved</p>':'')+securityGlance(x,s)+'<div class="actions">'+(ok&&x.type==='read'&&state.reader?btn('read','Read offline','read','primary',id):'')+(ok?btn('folder','Open folder','folder',x.type==='read'?'':'primary',id)+btn('verify','Verify','verify','',id):s.busy?btn('goto','View download','down','primary','down'):btn('review',s.state==='partial'&&s.n?'Resume':'Download','down','primary',id)+btn('pick',picked.has(id)?'Remove from queue':'Add to queue',picked.has(id)?'ok':'plus','',id)+(picked.has(id)?btn('viewDownload','View in Downloads','right','soft',id):''))+bookmark(id)+btn('addToGroup','Organize','folder','soft',id)+'</div><h3>Files &amp; checksums</h3>'+x.files.map((f,i)=>'<details><summary>'+esc(f.path.split('/').pop())+'</summary><div class="filepath">'+esc(state.root+'\\'+f.path.replaceAll('/','\\'))+'</div><div class="hash">'+esc(f.method.toUpperCase())+' · '+esc(f.digest)+'</div>'+btn('copy','Copy path','copy','soft',id+','+i)+'</details>').join('')+'<p>'+(state.mode==='online'?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'">Publisher or source ↗</a>':'Source · '+esc(new URL(x.link).hostname))+'</p></div>');
+ show('<div class="banner">'+coverArt(x)+btn('editCover','Edit cover','ai','soft editCover',id)+'</div><div class="inside"><div class="row">'+badge(id)+'<small>'+size(x.bytes)+' · '+x.files.length+' file'+(x.files.length===1?'':'s')+'</small></div><h2>'+esc(x.name)+'</h2><div class="eyebrow">'+esc(x.role)+' · '+esc(names[x.type])+'</div>'+newerNote(id)+modelFacts(x)+'<p>'+esc(x.note)+'</p>'+(s.state==='partial'?bar(s.n,x.bytes)+'<p>'+size(s.n)+' saved</p>':'')+securityGlance(x,s)+'<div class="actions">'+(ok&&x.type==='read'&&state.reader?btn('read','Read offline','read','primary',id):'')+(ok?btn('folder','Open folder','folder',x.type==='read'?'':'primary',id)+btn('verify','Verify','verify','',id):s.busy?btn('goto','View download','down','primary','down'):btn('review',s.state==='partial'&&s.n?'Resume':'Download','down','primary',id)+btn('pick',picked.has(id)?'Remove from queue':'Add to queue',picked.has(id)?'ok':'plus','',id)+(picked.has(id)?btn('viewDownload','View in Downloads','right','soft',id):''))+bookmark(id)+btn('addToGroup','Organize','folder','soft',id)+'</div><h3>Files &amp; checksums</h3>'+x.files.map((f,i)=>'<details><summary>'+esc(f.path.split('/').pop())+'</summary><div class="filepath">'+esc(state.root+'\\'+f.path.replaceAll('/','\\'))+'</div><div class="hash">'+esc(f.method.toUpperCase())+' · '+esc(f.digest)+'</div>'+btn('copy','Copy path','copy','soft',id+','+i)+'</details>').join('')+'<p>'+(state.mode==='online'?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'">Publisher or source ↗</a>':'Source · '+esc(new URL(x.link).hostname))+'</p></div>');
  if($('#modal canvas'))paint($('#modal canvas'));
  detailExtra(x);rememberItem(id);loadSecurityGlance(id)
 }
@@ -329,6 +331,7 @@ document.addEventListener('click',async e=>{
   if(a.startsWith('find-')){await findAction(a.slice(5),id,b);return}
   if(a.startsWith('security-')){await securityAction(a,Number(id),b);return}
   if(a.startsWith('mf-')){await modelAction(a.slice(3),id,b);return}
+  if(a.startsWith('newer-')){await newerAction(a.slice(6),id,b);return}
   if(a.startsWith('dl-')){await downloadAction(a.slice(3),id,b);return}
   // A review uses a fresh inventory even when another app changed a file
   // between polls. The engine repeats its own checks at job start.

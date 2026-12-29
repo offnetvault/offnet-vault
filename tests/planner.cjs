@@ -28,7 +28,7 @@ const ctx=vm.createContext({document,assert,rawItems,IntersectionObserver:class{
 ctx.manualExtras=require('../assets/manual.json');
 ctx.coverFamilies=require('../planning/families.json');
 ctx.illustration=require('../planning/illustration.cjs');
-for(const f of ['session.js','library.js','covers.js','vault.js','planner.js','launch.js','local.js','semantic.js','study.js','backup.js','generations.js','discovery.js','models.js','performance.js','monitor.js','forecast.js','dashboard.js','checks.js','downloads.js','trust.js','workspace.js','github.js','snapshots.js','finder.js','app.js']){
+for(const f of ['session.js','library.js','covers.js','vault.js','planner.js','launch.js','local.js','semantic.js','study.js','backup.js','generations.js','discovery.js','models.js','newer.js','performance.js','monitor.js','forecast.js','dashboard.js','checks.js','downloads.js','trust.js','workspace.js','github.js','snapshots.js','finder.js','app.js']){
  const js=source(f);
  vm.runInContext(f==='app.js'?js.slice(0,js.lastIndexOf('\ninit().catch')):js,ctx,{filename:f});
 }
@@ -465,10 +465,57 @@ $('#modal').close();
  assert.equal(ghPlatform('tool.zip','windows').fit,'unknown');
 }
 const rg=sourceMap.get('github:BurntSushi/ripgrep');
-feed.observations=[{kind:'github',repo:rg.repo,available:true,versions:[{at:1,tag:'changed'}]}];
-assert.equal(updateState(sources().get(rg.key))[0],'Different release');
-feed.observations[0].available=false;
-assert.equal(updateState(sources().get(rg.key))[0],'Unavailable');
+{
+ // The exact files decide. A changed tag or page alone is never a new version.
+ const state0=state,row=(more={})=>({id:'rg',added:[],sources:[rg.key],state:'same',at:1783000000,failed:null,have:null,newest:{id:'rg',tag:'v1'},later:null,files:[],gone:[],...more});
+ const next={source:rg.key,name:'rg-2.zip',size:5e6,url:'https://github.com/x',tag:'v2',published:'2026-12-24T10:00:00Z',test:false,add:true};
+ const label=()=>updateState(sources().get(rg.key))[0],view=x=>newerRow(x,newerKey(x,sources()));
+ feed.observations=[{kind:'github',repo:rg.repo,available:true,checked:2,versions:[{at:1,tag:'changed'}]}];
+ feed.newer=[row()];state={...state,mode:'online',preview:false,stats:{...state.stats,rg:{state:'ready',done:2,n:600}}};
+ assert.equal(label(),'Up to date');
+ assert.match(view(row()),/Up to date/);assert.match(view(row()),/You have v1/);assert.ok(view(row()).includes(glyphs.thumb)&&!view(row()).includes('newer-get'));
+ assert.match(newerResult(),/Everything is up to date/);
+ const fresh=row({state:'newer',newest:null,have:{id:'rg',tag:'v1'},files:[next]});
+ feed.newer=[fresh];assert.equal(label(),'Newer version');
+ assert.match(view(fresh),/You have v1 · New: v2 from .*2026 · 5.0 MB/);assert.match(view(fresh),/data-act="newer-get" data-id="rg"/);
+ assert.match(newerResult(),/1 newer version</);syncNewer(feed.newer);
+ assert.match(vaultNavigation(),/Newer versions<small class="navNew">1</);assert.match(newerShelf(),/newer-get/);assert.match(newerNote('rg'),/Newer version/);assert.equal(newerNote('wiki'),'');
+ // A part that can't be added is named next to the ones that can.
+ assert.match(view({...fresh,files:[next,{...next,name:'b.zip',add:false}]}),/Vault can add 1 of these 2 files\. The project lists no checksum/);
+ // A title from a changed source is never announced as current.
+ feed.reviews=[{kind:'github',repo:rg.repo,held:true}];feed.newer=[row()];
+ assert.match(view(row()),/Source conflict/);assert.doesNotMatch(newerResult(),/up to date/i);assert.match(newerResult(),/1 title needs a closer look/);
+ feed.reviews=[];feed.newer=[fresh];
+ // Test versions and files without a checksum are named, never offered.
+ for(const [f,words] of [[{test:true,add:false},/test version/],[{add:false},/no checksum/]]){
+   const x={...fresh,files:[{...next,...f}]};
+   assert.match(view(x),words);assert.doesNotMatch(view(x),/newer-get/);
+   syncNewer([x]);assert.equal(newerShelf(),'')
+ }
+ // A failed check never leaves a title marked as up to date.
+ const limited=row({failed:'limit'});
+ assert.match(view(limited),/Couldn’t check/);assert.match(view(limited),/Try again in an hour/);assert.doesNotMatch(view(limited),/>Up to date/);
+ assert.match(view({...fresh,failed:'connection'}),/newer-get/);assert.match(view({...fresh,failed:'connection'}),/last check didn’t work/);
+ feed.newer=[limited];assert.match(newerResult(),/No newer version found/);assert.match(newerResult(),/1 title needs a check/);
+ // Copies in Downloads, removed files, later versions and unsaved titles.
+ feed.checks={'extra-new':{status:'queued'}};
+ assert.match(view(row({added:['extra-new'],newest:{id:'extra-new',tag:'v2'}})),/data-act="viewDownload" data-id="extra-new"/);
+ feed.checks['extra-new'].status='verified';assert.match(view(row({newest:{id:'extra-new',tag:'v2'}})),/You have v2/);
+ assert.match(view(row({state:'gone',newest:null,gone:['a.zip']})),/Keep your copy/);
+ assert.match(view(row({later:'v9'})),/Version v9 is out, but it has no file like this one/);
+ state.stats.rg.state='missing';assert.match(view(fresh),/On Vault’s list: v1/);assert.equal(newerMine(fresh),false);
+ const sample=row({state:'unchecked',at:null,newest:null}),odd={...sample,id:'extra-odd',item:{id:'extra-odd',name:'a/b / <img src=x>.zip',role:'GitHub',link:'https://github.com/a/b'}};
+ feed.newer=[sample];assert.match(newerResult(),/Nothing to check yet/);
+ state.stats.rg.state='ready';assert.match(newerResult(),/Nothing checked yet/);
+ assert.ok(!view(odd).includes('<img')&&view(odd).includes('b · &lt;img src=x&gt;.zip'));
+ assert.ok(!view({...odd,state:'newer',files:[{...next,tag:'<img src=x>'}],have:{id:'extra-odd',tag:'<img src=x>'}}).includes('<img'));
+ // A model page has no version names, so say what happened instead.
+ assert.match(newerText({...fresh,sources:['models:a/b'],have:{id:'rg',tag:null},files:[{...next,tag:null}]},'newer')[0],/^The publisher replaced this file. Page last changed .*2026/);
+ feed.newer=[fresh];feed.observations[0].available=false;assert.equal(label(),'Couldn’t check');
+ state.mode='restricted';assert.match(updateMonitor(),/Restricted mode. Checking needs Online mode/);assert.doesNotMatch(updateMonitor(),/data-act="reviewChecks"/);
+ state.mode='online';assert.match(updateMonitor(),/data-act="reviewChecks"/);
+ syncNewer([]);feed.newer=[];delete feed.checks;state=state0
+}
 assert.match(sourceList([rg]),/ripgrep/);
 {
  const pinned={...rg,sourceHold:false,observation:{available:true,inspection:'example',versions:[{tag:'v2'}]},

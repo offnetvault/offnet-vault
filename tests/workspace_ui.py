@@ -685,6 +685,15 @@ with tempfile.TemporaryDirectory(prefix='vault-workspace-',ignore_cleanup_errors
                 for width in [1360,390]:
                     browser(width,f"const captureStep='{step}';"+action,p/'local'/f'Find-model-{step}-{width}.png')
         sys.exit(0)
+    if '--newer' in sys.argv:
+        action=(p/'tests/newer-ui.js').read_text(encoding='utf8')
+        for width in [] if '--newer-preview' in sys.argv else [1380,820,390,320]:
+            browser(width,"const captureStep='';"+action)
+        if '--newer-preview' in sys.argv:
+            for step in ['start','question','running','result','light','review','store','details','current']:
+                for width in [1360,390]:
+                    browser(width,f"const captureStep='{step}';"+action,p/'local'/f'Newer-{step}-{width}.png')
+        sys.exit(0)
     if '--aisles' in sys.argv:
         action=(p/'tests/aisles-ui.js').read_text(encoding='utf8')
         for width in [] if '--aisles-preview' in sys.argv else [1380,1024,820,390,320]:
@@ -1054,12 +1063,12 @@ window.addEventListener('load',async()=>{
    const text=$('#relSignatures').innerText;
    ok(text.includes('No signature found')&&text.includes('Publisher unconfirmed')&&!$('#relSignatures img')&&text.includes('<img src=x>'),'publisher result');
    click('.relFoot button');await wait();
-   ok(page==='updates'&&!$('#relInput'),'separate project updates');
-   const mine=localSources().filter(mySource).length,every=localSources().length;
-   ok(every>mine&&$$('#monitorRows .srcRow').length===mine&&$('#repoScope').value==='mine','own sources first '+mine+' of '+every);
-   click('[data-act="showSources"]');ok($$('#monitorRows .srcRow').length===every&&$('#repoScope').value==='all','all sources');
+   ok(page==='updates'&&!$('#relInput'),'separate page for newer versions');
+   const rows=scope=>{const x=newerList(scope,'');return x.titles.length+x.projects.length},mine=rows('mine'),every=rows('all');
+   ok(mine&&every>mine&&every>=60&&$$('#monitorRows .srcRow').length===mine&&$('#repoScope').value==='mine','own titles first '+mine+' of '+every);
+   click('[data-act="showSources"]');ok($$('#monitorRows .srcRow').length===every&&$('#repoScope').value==='all','all titles');
    ok($('#monitorRows').innerText.includes('Not checked yet')&&!$('#panel').innerText.includes('Unchecked')&&!/[0-9a-f]{10}/.test($('#monitorRows').innerText),'plain rows');fit('sources');
-   click('[data-act="showSources"]');ok($$('#monitorRows .srcRow').length===mine,'own sources again');
+   click('[data-act="showSources"]');ok($$('#monitorRows .srcRow').length===mine,'own titles again');
    const flux=localSources().find(x=>x.local.includes('flux')&&x.kind==='models');
    st.mode=state.mode='online';openSource(flux.key);click('#modal [data-act="inspectSource"]');
    const shown=$('#modal').innerText,hidden=$('#modal .techDetails');

@@ -22,3 +22,40 @@
 .mfMore{margin:11px 0}
 .mfMore>summary{cursor:pointer;font-weight:600}
 @media(max-width:520px){.mfRow{flex-direction:column;align-items:stretch}.mfHave{justify-items:stretch}}
+/* Newer versions. A filled green mark only ever means: there is something newer. */
+body{--onGreen:#0e2018}
+body.light{--onGreen:#fff}
+.nvTop{display:flex;align-items:center;gap:18px}
+.nvTop .grow{min-width:0;overflow-wrap:anywhere}
+.sourceIntro .nvTop h2{margin:0 0 4px}
+.sourceIntro .nvTop p{margin:0 0 3px}
+.nvTop small{color:var(--sub);font-size:13px}
+.nvIcon{display:grid;place-items:center;flex:none;width:58px;height:58px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--sub)}
+.nvTop.same .nvIcon{color:var(--text);border-color:var(--sub)}
+.nvTop.failed .nvIcon{color:var(--checkAmber)}
+.nvTop.newer h2{color:var(--green)}
+.nvTop.newer .nvIcon,.nvMark.newer,#nav .navNew{background:var(--green);border-color:var(--green);color:var(--onGreen)}
+#nav .nav{white-space:nowrap}
+#nav .navNew{border-radius:10px;padding:1px 7px;margin-right:-5px;font-weight:650}
+.nvMark{display:inline-flex;align-items:center;flex:none;gap:7px;padding:5px 11px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;white-space:nowrap}
+.nvMark.unchecked,.nvMark.gone,.nvMark.unsure{color:var(--sub)}
+.nvMark.failed,.nvMark.hold{color:var(--checkAmber)}
+.nvChips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.nvProgress{margin:16px 0}
+.nvProgress b{min-width:0;overflow-wrap:anywhere}
+.nvProgress .bar{margin-top:9px}
+.sourceIntro .nvTop~.actions,.sourceIntro .nvTop~.notice{margin:18px 0 14px}
+.nvRow .nvText{color:var(--text)}
+.nvRow>.actions{flex-wrap:wrap;justify-content:flex-end;max-width:100%}
+.nvBox{display:flex;align-items:center;flex-wrap:wrap;gap:12px 14px;margin:12px 0;padding:13px 15px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.nvBox.newer{border-color:var(--green)}
+.nvBox .grow{flex:1 1 200px;min-width:0;overflow-wrap:anywhere}
+.nvBox b,.nvBox small{display:block}
+.nvBox small{color:var(--sub);font-size:13px}
+.nvShelf{margin:0 0 20px;padding:16px 18px;border:1px solid var(--green);border-radius:14px;background:var(--panel)}
+.nvShelf h3{display:flex;align-items:center;gap:9px;color:var(--green)}
+.nvShelf .nvBox{border-color:var(--line)}
+.nvShelf>.row{flex-wrap:wrap;gap:8px}
+.nvShelf>.row small{flex:1 1 220px}
+.nvNotice small{display:block;color:var(--sub);font-size:13px}
+@media(max-width:520px){.nvTop{gap:13px;align-items:flex-start}.nvIcon{width:46px;height:46px}.nvIcon svg{width:24px;height:24px}.nvBox .primary,.nvRow .primary{width:100%}}

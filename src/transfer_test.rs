@@ -2342,6 +2342,174 @@ async fn chosen_model_is_saved_only_after_approval() -> Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+async fn newer_program_is_saved_next_to_the_old_one() -> Result<()> {
+    use crate::{discover, trust};
+    use axum::{Json, response::IntoResponse};
+    use serde_json::{Value, json};
+    use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().to_owned();
+    Catalog::initialize(&root)?;
+    let catalog = crash_catalog(&[1; 10])?;
+    let db = Store::open(&root.join("profile.sqlite"), &catalog)?;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let app = fixture(root.clone(), catalog, db, listener.local_addr()?.port())?;
+    fn release(version: &str, day: &str, files: bool) -> Value {
+        let (name, data) = (
+            format!("app-{version}-x64.zip"),
+            format!("program {version}"),
+        );
+        let file = json!({"name":name,"state":"uploaded","size":data.len(),"digest":format!("sha256:{}",hex::encode(Sha256::digest(data.as_bytes()))),
+            "browser_download_url":format!("https://github.com/fixture/app/releases/download/v{version}/{name}")});
+        json!({"tag_name":format!("v{version}"),"draft":false,"prerelease":false,"published_at":day,
+            "html_url":format!("https://github.com/fixture/app/releases/tag/v{version}"),"assets":if files{json!([file])}else{json!([])}})
+    }
+    let all = || {
+        [
+            release("1.0", "2026-10-01", true),
+            release("2.0", "2026-11-01", true),
+            release("3.0", "2026-12-01", false),
+        ]
+    };
+    // 0 and 1 are the newest version, 2 is a refusal, 3 a version without files.
+    let (stage, lists) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
+    let (now, asked) = (stage.clone(), lists.clone());
+    let server = Router::new()
+        .route("/repos/fixture/app",get(||async{Json(json!({"full_name":"fixture/app","id":301,"owner":{"login":"fixture","id":992},"fork":false,"archived":false}))}))
+        .route("/repos/fixture/app/security-advisories", get(||async{Json(json!([]))}))
+        .route("/repos/fixture/app/releases/latest",get(move||{
+            let step = now.load(SeqCst);
+            async move {
+                match step {
+                    2 => StatusCode::FORBIDDEN.into_response(),
+                    3 => Json(all()[2].clone()).into_response(),
+                    n => Json(all()[n].clone()).into_response(),
+                }
+            }
+        }))
+        .route("/repos/fixture/app/releases",get(move||{
+            asked.fetch_add(1, SeqCst);
+            async move { Json(json!(all())) }
+        }))
+        .route("/fixture/app/releases/download/{tag}/{name}",get(|Path((tag,_)):Path<(String,String)>|async move{
+            format!("program {}", &tag[1..])
+        }));
+    let server = tokio::spawn(async move { axum::serve(listener, server).await.unwrap() });
+    let check =
+        json!({"action":"checkSource","source":"github","repo":"fixture/app","approved":true});
+    let look = json!({"action":"release","source":"github","repo":"fixture/app","approved":true});
+    let row = || -> Result<Value> {
+        let feed = discover::cached(&app)?;
+        let rows = feed["newer"].as_array().unwrap();
+        Ok(rows
+            .iter()
+            .find(|x| x["sources"] == json!(["github:fixture/app"]))
+            .cloned()
+            .unwrap_or_default())
+    };
+    let get_file = async |url: Value| -> Result<String> {
+        app.settings("online", 0)?;
+        let listing = discover::command(&app, &look).await?;
+        let option = listing["options"][0].clone();
+        assert!(url.is_null() || option["files"][0]["url"] == url);
+        let mut input = json!({"action":"reviewDownload","ids":[option["id"]],"onlySelected":true,"pick":listing["token"]});
+        let view = trust::command(&app, &input)?;
+        let id = option["id"].as_str().unwrap().to_owned();
+        assert_eq!(view["unsaved"], json!([id]));
+        assert_eq!(view["checks"][&id]["reason"], "software");
+        assert_eq!(view["checks"][&id]["source"], "matched");
+        // Looking at it saves and downloads nothing.
+        let count = discover::queue(&app)?.len();
+        input["action"] = json!("fetch");
+        input["token"] = view["token"].clone();
+        assert!(trust::command(&app, &input).is_err());
+        assert_eq!(discover::queue(&app)?.len(), count);
+        input["token"] = trust::command(&app, &json!({"action":"reviewDownload","ids":[id],"onlySelected":true,"pick":listing["token"]}))?["token"].clone();
+        input["approved"] = json!(true);
+        trust::command(&app, &input)?;
+        idle(&app).await?;
+        assert_eq!(app.db.last()?["state"], "complete");
+        assert_eq!(app.status()?["mode"], "restricted");
+        app.settings("online", 0)?;
+        Ok(id)
+    };
+    let saved = |id: &str, version: &str| {
+        fs::read_to_string(root.join(format!("Additions/GitHub/{id}/app-{version}-x64.zip")))
+    };
+    app.settings("online", 0)?;
+    assert!(row()?.is_null());
+    let first = get_file(Value::Null).await?;
+    assert_eq!(saved(&first, "1.0")?, "program 1.0");
+    assert_eq!(row()?["state"], "same");
+    // The next version is reported with the file that replaces the saved one.
+    stage.store(1, SeqCst);
+    let found = discover::command(&app, &check).await?;
+    assert_eq!(
+        (&found["available"], &found["why"]),
+        (&json!(true), &Value::Null)
+    );
+    let open = row()?;
+    assert_eq!(
+        (&open["id"], &open["state"]),
+        (&json!(first), &json!("newer"))
+    );
+    assert_eq!(open["have"], json!({"id":first,"tag":"v1.0"}));
+    assert_eq!(
+        (&open["files"][0]["tag"], &open["files"][0]["add"]),
+        (&json!("v2.0"), &json!(true))
+    );
+    assert_eq!(discover::shelf(&app)?["newer"].as_array().unwrap().len(), 1);
+    assert_eq!(discover::queue(&app)?.len(), 1);
+    let second = get_file(open["files"][0]["url"].clone()).await?;
+    assert_eq!(saved(&second, "2.0")?, "program 2.0");
+    assert_eq!(saved(&first, "1.0")?, "program 1.0", "the old copy stays");
+    let done = row()?;
+    assert_eq!(
+        (&done["state"], &done["added"]),
+        (&json!("same"), &json!([second]))
+    );
+    assert_eq!(done["newest"], json!({"id":second,"tag":"v2.0"}));
+    // Taken off the list, it can be offered again. Restoring settles it.
+    for (op, state) in [("hide", "newer"), ("restore", "same")] {
+        let revision = discover::cached(&app)?["layout"]["revision"].clone();
+        crate::downloads::update(&app, &json!({"op":op,"id":second,"revision":revision}))?;
+        assert_eq!(row()?["state"], state);
+    }
+    assert!(
+        discover::shelf(&app)?["newer"]
+            .as_array()
+            .unwrap()
+            .is_empty()
+    );
+    // A refused check keeps the last answer, names the reason and blocks old picks.
+    stage.store(2, SeqCst);
+    let failed = discover::command(&app, &check).await?;
+    assert_eq!(
+        (&failed["available"], &failed["why"]),
+        (&json!(false), &json!("limit"))
+    );
+    assert_eq!(
+        (&row()?["state"], &row()?["failed"]),
+        (&json!("same"), &json!("limit"))
+    );
+    // Only a version without the file needs the list of releases.
+    assert_eq!(lists.load(SeqCst), 0);
+    stage.store(3, SeqCst);
+    discover::command(&app, &check).await?;
+    assert_eq!(lists.load(SeqCst), 1);
+    let kept = row()?;
+    assert_eq!(
+        (&kept["state"], &kept["later"], &kept["failed"]),
+        (&json!("same"), &json!("v3.0"), &Value::Null)
+    );
+    // Looking at that version again doesn't repeat the request or lose the answer.
+    discover::command(&app, &look).await?;
+    assert_eq!((lists.load(SeqCst), &row()?["later"]), (1, &json!("v3.0")));
+    server.abort();
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 3)]
 async fn guided_store_needs_a_separate_yes_for_file_warnings() -> Result<()> {
     use crate::trust;
     use serde_json::json;

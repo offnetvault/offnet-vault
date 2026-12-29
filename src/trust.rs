@@ -99,8 +99,9 @@ fn evidence(reviews: &Value, observations: &Value, f: &Asset) -> Value {
     Value::Null
 }
 
-// Choices from a reviewed model listing that are not in the queue yet. They are
-// only saved once the owner approves this exact download.
+// Choices from a reviewed listing that are not in the queue yet: a model, or a
+// newer version of a saved program. They pass the same rules as an addition and
+// are only saved once the owner approves this exact download.
 fn chosen(s: &Shared, input: &Value, ids: &[String]) -> Result<Vec<catalog::Item>> {
     let Some(review) = input.get("pick").filter(|v| !v.is_null()) else {
         return Ok(vec![]);
@@ -110,16 +111,10 @@ fn chosen(s: &Shared, input: &Value, ids: &[String]) -> Result<Vec<catalog::Item
         "Use Online mode to choose files from a listing."
     );
     let queue = discover::queue(s)?;
-    let new: Vec<_> = ids
-        .iter()
+    ids.iter()
         .filter(|id| !queue.iter().any(|x| x.id == **id))
         .map(|id| discover::candidate(s, &json!({"review":review,"key":id})))
-        .collect::<Result<_>>()?;
-    ensure!(
-        new.iter().all(|x| x.role == "Models"),
-        "Only models can be chosen this way."
-    );
-    Ok(new)
+        .collect()
 }
 
 fn snapshot(
@@ -252,7 +247,7 @@ pub fn command(s: &Shared, input: &Value) -> Result<Value> {
     let new = chosen(s, input, &ids)?;
     ensure!(
         new.is_empty() || (plan.is_none() && input["storeOnly"] != true),
-        "Approve this model on its own first."
+        "Approve these files on their own first."
     );
     let mut view = snapshot(s, &ids, plan.as_ref(), &new)?;
     view["onlySelected"] = json!(once);

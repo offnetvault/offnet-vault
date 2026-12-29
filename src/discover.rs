@@ -1,6 +1,6 @@
 //! Internet features require an explicit Online setting and a manual refresh.
 //! Discoveries cannot modify the embedded catalog. Only assets with pinned SHA-256 enter the queue.
-use crate::{catalog::Item, net, releases, runtime::Shared};
+use crate::{catalog::Item, net, newer, releases, runtime::Shared};
 use anyhow::{Context, Result, bail, ensure};
 use serde_json::{Value, json};
 use std::{
@@ -126,10 +126,21 @@ fn file_info(
 }
 // A local shelf refresh only needs the additions and their checks. Keep
 // discovery history, review tokens and model comparisons out of this path.
+// A download the owner took off the list doesn't count as their newer copy.
+fn compared_titles(s: &Shared, extras: &[Item], observations: &Value) -> Result<Vec<Value>> {
+    let layout = crate::downloads::Layout::read(s)?;
+    let kept: Vec<Item> = extras
+        .iter()
+        .filter(|x| !layout.hidden.contains(&x.id))
+        .cloned()
+        .collect();
+    Ok(newer::lines(&s.catalog, &kept, observations))
+}
 pub fn shelf(s: &Shared) -> Result<Value> {
     let entries = queue(s)?;
     let marks = s.db.marks()?;
     let inspections = crate::addition_checks::Inspections::read(s)?;
+    let lines = compared_titles(s, &entries, &inspections.observations)?;
     let mut rows = Vec::new();
     for item in entries {
         let (status, bytes, updated, library) =
@@ -140,7 +151,8 @@ pub fn shelf(s: &Shared) -> Result<Value> {
         );
     }
     Ok(
-        json!({"rows":rows,"layout":crate::downloads::Layout::read(s)?,"issues":crate::downloads::issues(s)?}),
+        json!({"rows":rows,"layout":crate::downloads::Layout::read(s)?,"issues":crate::downloads::issues(s)?,
+            "newer":lines.into_iter().filter(|x|x["state"]=="newer").collect::<Vec<_>>()}),
     )
 }
 
@@ -169,6 +181,7 @@ pub fn cached(s: &Shared) -> Result<Value> {
         Err(_) => feed["githubPlansUnavailable"] = json!(true),
     }
     feed["generations"] = crate::generations::compare(&s.catalog, &feed);
+    feed["newer"] = json!(compared_titles(s, &extras, &inspections.observations)?);
     Ok(feed)
 }
 pub fn queue(s: &Shared) -> Result<Vec<Item>> {
@@ -312,6 +325,7 @@ fn tracked(
     records.retain(|x| !same(x));
     entry["checked"] = json!(at);
     entry["available"] = json!(version.is_some());
+    entry["why"] = Value::Null;
     // Only inspecting the files can authorize a new selection. Seeing the same
     // tag again after a failure or a rollback must not revive an old review.
     if version.is_none() || entry["versions"][0]["tag"].as_str() != version {
@@ -345,7 +359,49 @@ fn remember(
     s.db.put("observations", &serde_json::to_string(&history)?)?;
     Ok(history[0].clone())
 }
-async fn latest(s: &Shared, kind: &str, name: &str) -> Result<String> {
+// Extra facts for the record of a check that was just written.
+fn note(s: &Shared, kind: &str, name: &str, key: &str, value: Value) -> Result<Value> {
+    let mut records: Vec<Value> = serde_json::from_value(read(s, "observations")?)?;
+    let entry = records
+        .iter_mut()
+        .find(|x| {
+            x["kind"] == kind
+                && x["repo"]
+                    .as_str()
+                    .is_some_and(|n| n.eq_ignore_ascii_case(name))
+        })
+        .context("Missing check record")?;
+    entry[key] = value;
+    let entry = entry.clone();
+    s.db.put("observations", &serde_json::to_string(&records)?)?;
+    Ok(entry)
+}
+// Compare the files Vault knows with this answer, and keep only the result.
+fn compared(s: &Shared, kind: &str, name: &str, mut found: Value) -> Result<Value> {
+    let records = read(s, "observations")?;
+    let old = records.as_array().into_iter().flatten().find(|x| {
+        x["kind"] == kind
+            && x["repo"]
+                .as_str()
+                .is_some_and(|n| n.eq_ignore_ascii_case(name))
+    });
+    found = newer::keep(&old.unwrap_or(&Value::Null)["found"], found);
+    found["at"] = json!(now());
+    note(s, kind, name, "found", found)
+}
+fn failure(s: &Shared, error: &anyhow::Error) -> &'static str {
+    match net::source_code(error) {
+        Some(403 | 429) => "limit",
+        Some(401 | 404 | 410 | 451) => "missing",
+        Some(_) => "server",
+        None if s.at_limit().unwrap_or(false) => "daily",
+        None if net::network_timeout(error) || error.is::<reqwest::Error>() => "connection",
+        None => "other",
+    }
+}
+async fn latest(s: &Shared, kind: &str, name: &str) -> Result<(String, Value)> {
+    let extras = queue(s)?;
+    let files = newer::known(&s.catalog, &extras, kind, name);
     if kind == "github" {
         let v = api(
             s,
@@ -364,20 +420,36 @@ async fn latest(s: &Shared, kind: &str, name: &str) -> Result<String> {
             releases::release_link(name, tag, &v),
             "Release identity changed"
         );
-        Ok(tag.into())
+        let (mut found, open) = newer::github(&files, &v, None);
+        // The newest release can lack the saved file. Then ask for earlier ones.
+        if open {
+            let list = api(
+                s,
+                &format!("https://api.github.com/repos/{name}/releases?per_page=20"),
+            )
+            .await;
+            found = newer::github(&files, &v, list.ok().as_ref()).0;
+        }
+        Ok((tag.into(), found))
     } else {
-        let v = api(s, &format!("https://huggingface.co/api/models/{name}")).await?;
+        // Sizes and checksums are only needed when there is a file to compare.
+        let detail = if files.is_empty() { "" } else { "?blobs=true" };
+        let v = api(
+            s,
+            &format!("https://huggingface.co/api/models/{name}{detail}"),
+        )
+        .await?;
         ensure!(
             v["id"]
                 .as_str()
                 .is_some_and(|n| n.eq_ignore_ascii_case(name)),
             "Model identity changed"
         );
-        Ok(v["sha"]
+        let revision = v["sha"]
             .as_str()
             .filter(|t| releases::revision(t))
-            .context("No revision")?
-            .into())
+            .context("No revision")?;
+        Ok((revision.into(), newer::models(&files, &v)))
     }
 }
 // A tag is data, never a caller-supplied URL. Keep this grammar in sync with github.js.
@@ -395,7 +467,14 @@ pub(crate) fn release_path(tag: Option<&str>) -> Result<String> {
     ))
 }
 
-async fn inspect(s: &Shared, kind: &str, name: &str, requested: Option<&str>) -> Result<Value> {
+async fn inspect(
+    s: &Shared,
+    kind: &str,
+    name: &str,
+    requested: Option<&str>,
+) -> Result<(Value, Value)> {
+    let extras = queue(s)?;
+    let files = newer::known(&s.catalog, &extras, kind, name);
     if kind == "github" {
         let path = release_path(requested)?;
         let project = api(s, &format!("https://api.github.com/repos/{name}")).await?;
@@ -422,14 +501,14 @@ async fn inspect(s: &Shared, kind: &str, name: &str, requested: Option<&str>) ->
         if let Some(tag) = requested {
             review["requestedTag"] = json!(tag);
         }
-        Ok(review)
+        Ok((review, newer::github(&files, &release, None).0))
     } else {
         let v = api(
             s,
             &format!("https://huggingface.co/api/models/{name}?blobs=true"),
         )
         .await?;
-        releases::model(name, &v)
+        Ok((releases::model(name, &v)?, newer::models(&files, &v)))
     }
 }
 // Exact-tag records carry their own observation. Never feed a historical
@@ -655,7 +734,16 @@ pub async fn command(s: &Shared, input: &Value) -> Result<Value> {
             s.online.load(SeqCst) == 2 && s.epochs.load(SeqCst) == epoch,
             "Network mode changed."
         );
-        return remember(s, kind, name, value.ok().as_deref(), None);
+        return match value {
+            Ok((tag, found)) => {
+                remember(s, kind, name, Some(&tag), None)?;
+                compared(s, kind, name, found)
+            }
+            Err(error) => {
+                remember(s, kind, name, None, None)?;
+                note(s, kind, name, "why", json!(failure(s, &error)))
+            }
+        };
     }
     ensure!(action == "release", "Unknown source action");
     let response = inspect(s, kind, name, requested).await;
@@ -664,13 +752,21 @@ pub async fn command(s: &Shared, input: &Value) -> Result<Value> {
         s.online.load(SeqCst) == 2 && s.epochs.load(SeqCst) == epoch,
         "Network mode changed."
     );
-    match response.and_then(|review| store_review(s, review)) {
+    let stored = response.and_then(|(review, found)| {
+        let review = store_review(s, review)?;
+        if requested.is_none() {
+            compared(s, kind, name, found)?;
+        }
+        Ok(review)
+    });
+    match stored {
         Ok(review) => Ok(review),
         Err(error) => {
             if let Some(tag) = requested {
                 fail_tag(s, name, tag)?;
             } else {
                 remember(s, kind, name, None, None)?;
+                note(s, kind, name, "why", json!(failure(s, &error)))?;
             }
             Err(error)
         }

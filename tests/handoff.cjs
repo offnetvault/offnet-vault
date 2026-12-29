@@ -20,7 +20,7 @@ const ctx=vm.createContext({assert,document,options,calls,memoryStore,Intersecti
    const req=JSON.parse(opts.body);calls.push(req);
    return {ok:true,json:async()=>req.value||{ok:true}}
  }});
-for(const file of ['session','vault','planner','generations','discovery','downloads','trust','app']){
+for(const file of ['session','vault','planner','generations','discovery','newer','downloads','trust','app']){
  const raw=source(file);
  vm.runInContext(file==='app'?raw.slice(0,raw.lastIndexOf('\ninit().catch')):raw,ctx,{filename:file+'.js'})
 }

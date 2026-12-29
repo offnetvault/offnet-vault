@@ -33,7 +33,11 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 
 **What the colors mean.** Red means a rule stops the download. Amber is advice and the choice is yours. Grey means there is no result yet.
 
-## Move to a newer version
+## See what is newer
+
+Open **Newer versions**, switch to Online and choose **Check for newer versions**. Green means there is a newer version of something you saved. A thumbs up means yours is up to date. **Get new version** shows the source, size and folder before you approve. The copy you have stays where it is.
+
+## Move to a newer version of the app
 
 Your library is its own folder and stays where it is. Finish or pause downloads and close Offline Vault first.
 

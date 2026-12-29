@@ -5,7 +5,7 @@ const sections={
  backup:{name:'Backups',icon:'drive'},restore:{name:'Restore files',icon:'list'},
  compareAI:{name:'Compare models',icon:'list'},localAI:{name:'Local AI',icon:'ai'},
  study:{name:'Ask your library',icon:'search'},
- media:{name:'Creative studio',icon:'ai'},models:{name:'Find a model',icon:'ai'},github:{name:'GitHub',icon:'software'},updates:{name:'Project updates',icon:'clock'},releases:{name:'App updates',icon:'down'},
+ media:{name:'Creative studio',icon:'ai'},models:{name:'Find a model',icon:'ai'},github:{name:'GitHub',icon:'software'},updates:{name:'Newer versions',icon:'up'},releases:{name:'App updates',icon:'down'},
  health:{name:'Archive health',icon:'verify'},readiness:{name:'Offline readiness',icon:'ok'},storage:{name:'Storage',icon:'drive'},machines:{name:'Computers',icon:'software'},history:{name:'Activity',icon:'list'}
 };
 // Speed readings as [time, bytes per second], and the moment the graph is showing.
