@@ -879,6 +879,7 @@ window.addEventListener('load',async()=>{
         choose=r"""
    ok(!$('#community a')&&!$('[data-community="reviewPage"]')&&$('#community').innerText.includes('aren’t set up'),'no destination');
    act('choose');fit('choices');
+   ok($('.communityFoot').innerText.includes('new issue on '+projectPage)&&$('.communityFoot').innerText.includes('everyone can read it'),'where to send it');
 """
         assertions=r"""
    act('bug');fit('bug');
@@ -906,6 +907,7 @@ window.addEventListener('load',async()=>{
    document.body.classList.add('light');
    click('#helpBtn');click('[data-act="vaultFeedback"]');act('security');fit('security');
    ok(!$('#modal').open&&$('.communityCaution').innerText.includes('unencrypted'),'private warning');
+   ok($('.communityCaution').innerText.includes('On '+projectPage+', open Security, then Report a vulnerability.'),'private route');
    const concern='Sample concern\nC:\\Samples\\private.txt\nperson@example.invalid';
    const reviewed='Offline Vault · Security concern\n\nSample concern\n[hidden]\n[hidden]';
    type(concern);act('preview');fit('security preview');
@@ -1012,7 +1014,8 @@ window.addEventListener('load',async()=>{
         assertions=r"""
    ok(!sampleCalls.length&&$('[data-act="release-verify"]').disabled,'no automatic work');
    click('[data-act="release-check"]');
-   ok(!$('#relNotice').hidden&&$('#relNotice').innerText.includes('No release server')&&!sampleCalls.length,'manual offline');
+   ok(!$('#relNotice').hidden&&$('#relNotice').innerText.includes('Nothing was looked up online')&&!sampleCalls.length,'manual offline');
+   ok($('#relNotice').innerText.includes('Newer versions are on '+projectPage)&&$('.relFiles').parentElement.innerText.includes('Newer versions are on '+projectPage),'where newer versions are');
    ok(!$('.relPage a')&&!$('.relPage [data-act="approveTransfer"]'),'external actions');
    const verify=async()=>{
       click('[data-act="release-verify"]');
@@ -1073,7 +1076,7 @@ window.addEventListener('load',async()=>{
    for(const mode of ['restricted','online']){
       state.mode=st.mode=mode;await refresh();
       click('[data-act="release-check"]');fit(mode);
-      ok($('#relMode').innerText.includes(mode==='restricted'?'Restricted':'no online release feed'),'mode '+mode)
+      ok($('#relMode').innerText.includes(mode==='restricted'?'Restricted':'already have'),'mode '+mode)
    }
    // AI models read this PC's memory once, here on this PC. Nothing else may be asked.
    ok(sampleCalls.filter(a=>a!=='storeInfo').join()==='appFiles,appSignatures,computer'&&!pendingDownload&&!state.job.active,'unexpected '+sampleCalls);

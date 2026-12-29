@@ -76,7 +76,10 @@ fn locate() -> Result<VerifiedApp> {
     ]
     .into_iter()
     .find(|p| p.join("OfflineVault.exe").is_file())
-    .context("Keep Offline Vault.exe beside Project or App.")?;
+    .context(
+        // Opening the program inside a ZIP copies only that one file.
+        "Vault cannot find its App folder.\n\nDid you open it inside the ZIP? Extract the whole ZIP first, then open Offline Vault.exe in the extracted folder. Keep the App folder beside it.",
+    )?;
     checked_folder(folder)
 }
 

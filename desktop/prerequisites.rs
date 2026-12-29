@@ -14,6 +14,7 @@ use std::{
 use windows::Win32::System::SystemInformation::GetSystemDirectoryW;
 
 const REQUIRED: [&str; 3] = ["VCRUNTIME140.dll", "VCRUNTIME140_1.dll", "MSVCP140.dll"];
+const PAGE: &str = "https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist";
 
 #[derive(Clone, Debug)]
 pub(crate) struct Unavailable(String);
@@ -22,7 +23,7 @@ impl fmt::Display for Unavailable {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(
             out,
-            "Vault needs the Microsoft Visual C++ x64 runtime for both desktop and browser use.\n\n{}\n\nAsk the PC administrator to check the x64 runtime, then try again. Do not copy individual DLLs into Vault. Nothing was downloaded.",
+            "Vault needs the free Microsoft Visual C++ runtime, and this PC does not have all of it.\n\n{}\n\nGet it from Microsoft. Open this page in your browser, choose the X64 file and install it:\n{PAGE}\n\nThen try again. On a work or school PC, ask the administrator. Vault downloaded nothing. Do not copy single DLL files into Vault.",
             self.0
         )
     }
@@ -141,6 +142,9 @@ mod tests {
         assert!(failure.contains("VCRUNTIME140_1.dll  —  could not be read"));
         assert!(failure.contains("MSVCP140.dll  —  not a regular x64 DLL"));
         assert!(!failure.contains("Open Vault.cmd"));
+        // Say where to get it. The link stays on a line of its own.
+        assert!(PAGE.starts_with("https://learn.microsoft.com/"));
+        assert!(failure.contains(&format!("\n{PAGE}\n")) && failure.contains("X64"));
         for missing in REQUIRED {
             let error = evaluate(|name| {
                 if name == missing {

@@ -572,6 +572,7 @@ async function init(){
  const guidance={
     'llama-win':'Keep the two ZIPs separate. Use the CPU build or Vulkan with compatible graphics drivers. Release b13368.',
     q38:'Check your memory budget in Computers before running this model. Include the projector to inspect screenshots.',
+    q8b:'Text chat and lookups on a modest desktop.',
     oss120:'Large text reasoning model. Works best on a PC with a lot of memory, for example 128 GB. Leave space for the system and context.',
     python:'Full installer for Windows x64. AI libraries may require another Python version.',
     qwen4:'Keep the three numbered parts together and open part 1. Use an SSD and a recent llama.cpp build with qwen4_moe support. It reads some weights from disk as needed.'

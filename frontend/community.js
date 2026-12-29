@@ -1,7 +1,9 @@
 'use strict';
-// Private builds have no external destination. A future reviewed support
-// page must be a fixed HTTPS address and never receives report content.
+// No donation page is set. A reviewed one must be a fixed HTTPS address and
+// never receives report content.
 const supportPage=null;
+// Where people find newer versions and can send a report.
+const projectPage='the GitHub page where you got Offline Vault';
 const reportKinds={
  feedback:['General feedback','feedback','What worked for you?','Tell us what felt easy or confusing.'],
  bug:['Report a bug','alert','What went wrong?','What did you try? What did you expect? What actually happened?'],
@@ -71,7 +73,7 @@ function openCommunity(first){
  let kind='',draft='',includeVersion=false,view='',review=null,returnTo=first,approvedPage='';
  const button=(action,title,glyph='',cl='')=>'<button type="button" data-community="'+action+'" class="'+cl+'">'+(glyph?icon(glyph,17):'')+esc(title)+'</button>';
  const privacy=()=>kind==='security'?'<div class="communityCaution">'+icon('verify',19)+
-    '<span>Keep this private. A secure contact is not set up yet. Avoid public issue trackers. A saved text file is unencrypted.</span></div>':'';
+    '<span>Keep this private. Do not post it as a public issue. On '+projectPage+', open Security, then Report a vulnerability. A saved text file is unencrypted.</span></div>':'';
  function showView(next,title,label,glyph,body){
     view=next;
     dialog.innerHTML='<div class="communityBody"><div class="communityTop"><div>'+icon(glyph,21)+esc(label)+'</div>'+
@@ -105,7 +107,7 @@ function openCommunity(first){
       '<p>Prepare a text file without an account. Nothing is sent from this window.</p><div class="communityKinds">'+
       Object.entries(reportKinds).map(([key,[title,glyph]])=>'<button type="button" data-community="'+key+'">'+icon(glyph,21)+
        '<span>'+esc(title)+'</span>'+(key==='security'?'<small>Private</small>':'')+icon('right',17)+'</button>').join('')+
-      '</div><div class="communityFoot">No logs, files, prompts or hardware details are attached. No contact address has been configured for this build.</div>')
+      '</div><div class="communityFoot">No logs, files, prompts or hardware details are attached. To send feedback, a bug or an idea, paste your text into a new issue on '+projectPage+'. That needs a free GitHub account, and everyone can read it.</div>')
  }
  function edit(){
     review=null;

@@ -17,7 +17,7 @@ from desktop_session import begin, local_client
 
 
 @contextmanager
-def service(temp, *extra, exe=EXE, default=False, errors=None, expected="0.46.29"):
+def service(temp, *extra, exe=EXE, default=False, errors=None, expected="0.46.30"):
     state=[] if default else ["--state",temp/"profiles"]
     with subprocess.Popen([exe, "--desktop-host", *state, *extra],
             cwd=temp, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True,
@@ -85,7 +85,11 @@ def run(temp,exe=EXE):
                      temp/"nonexistent"/"new",temp/"nested:stream"]:
             call("setup",choice(path),key,400)
         call("setup",choice(other,"open"),key,400)
-        token=call("setup",choice(first),key)["token"]
+        # Nobody should empty a folder because of this message.
+        assert b"Keep them" in call("setup",choice(other),key,400)
+        review=call("setup",choice(first),key)
+        assert review["op"]=="create" and not review["existing"] and not review["known"]
+        token=review["token"]
         assert not first.exists()
         first.mkdir()
         call("setup",confirm(token),key,400)
@@ -109,8 +113,10 @@ def run(temp,exe=EXE):
         another.mkdir()
         with service(another,exe=exe) as (second_call,_):
             other_key=second_call("setup")["key"]
-            checked=second_call("setup",choice(first,"open"),other_key)
-            second_call("setup",confirm(checked["token"]),other_key,400)
+            for op in ("open","create"):
+                checked=second_call("setup",choice(first,op),other_key)
+                assert checked["op"]=="open" and not checked["known"]
+                second_call("setup",confirm(checked["token"]),other_key,400)
         first_profile=cat["settingsFile"]
         assert "firstTour" not in cat["ui"]
         call("action",dict(action="save",key="firstTour",value="skipped"),cat["key"])
@@ -127,7 +133,11 @@ def run(temp,exe=EXE):
     with service(temp,"--setup",exe=exe) as (call,_):
         key=call("setup")["key"]
         call("setup",choice(first/"inside"),key,400)
-        call("setup",choice(first),key,400)
+        assert b"Nothing has to be deleted" in call("setup",choice(first,"restore"),key,400)
+        # Create on an existing Vault reviews the same thing as Open a Vault.
+        offered,opened=(call("setup",choice(first,op),key) for op in ("create","open"))
+        assert offered.pop("token")!=opened.pop("token") and offered.pop("free") and opened.pop("free")
+        assert offered==opened and offered["op"]=="open" and offered["existing"] and offered["known"]
         review=call("setup",choice(second,"restore"),key)
         assert call("setup",confirm(review["token"]),key)["restore"]
         assert call("catalog")["settingsFile"]!=first_profile and not call("catalog")["ui"].get("saved")
@@ -135,16 +145,35 @@ def run(temp,exe=EXE):
         assert "firstTour" not in call("catalog")["ui"]
         assert not call("jobs")
         assert [p.name for p in second.iterdir()]==["Kit"]
+    files=lambda folder:{p:(p.stat().st_size,p.stat().st_mtime_ns) for p in folder.rglob("*") if p.is_file()}
+    before=files(first)
     with service(temp,exe=exe) as (call,_):
         config=call("setup")
         assert Path(config["last"])==second
         key=config["key"]
-        review=call("setup",choice(first,"open"),key)
-        call("setup",confirm(review["token"],True),key)
+        # Choosing Create by mistake brings back the same library and settings.
+        review=call("setup",choice(first),key)
+        assert files(first)==before and not call("setup",confirm(review["token"],True),key)["restore"]
         assert call("catalog")["settingsFile"]==first_profile
         assert call("catalog")["ui"]["saved"]==["wiki"]
         assert call("catalog")["ui"]["startPage"]=="store"
         assert call("catalog")["ui"]["firstTour"]=="completed"
+    assert files(first)==before
+    another_app=temp/"third app"
+    another_app.mkdir()
+    with service(another_app,exe=exe) as (call,_):
+        key=call("setup")["key"]
+        token=call("setup",choice(first),key)["token"]
+        first.rename(temp/"disconnected")
+        call("setup",confirm(token),key,400)
+        assert not first.exists()
+        # Another folder that took its place is not the reviewed one.
+        token=call("setup",choice(temp/"disconnected"),key)["token"]
+        (temp/"disconnected").rename(first)
+        shutil.copytree(first,temp/"disconnected")
+        call("setup",confirm(token),key,400)
+        call("status",status=404)
+    shutil.rmtree(temp/"disconnected")
     first.rename(temp/"disconnected")
     first.mkdir()
     (first/"Kit").mkdir()
@@ -156,16 +185,18 @@ def run(temp,exe=EXE):
     with service(temp,exe=exe) as (call,_):
         key=call("setup")["key"]
         call("setup",choice(first,"open"),key,400)
-        call("setup",choice(first,"restore"),key,400)
-    assert original.read_bytes()==b"Keep me"
-    print("Welcome, folder changes, approval, isolated settings, reopen, restore handoff and drive replacement passed.")
+        for op in ("create","restore"):
+            assert b"Keep them" in call("setup",choice(first,op),key,400)
+    assert (first/"Kit/catalog.json").read_bytes()==b"invalid catalog"
+    assert original.read_bytes()==b"Keep me" and len(list(other.iterdir()))==1
+    print("Welcome, folder changes, an existing Vault, approval, isolated settings, reopen, restore handoff and drive replacement passed.")
 
 
 if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="vault-first-") as folder:
         temp=Path(folder).resolve()
         if "--kit" in sys.argv:
-            folder=PROJECT/"dist/Offline-Vault-0.46.29-Windows-x64/App"
+            folder=PROJECT/"dist/Offline-Vault-0.46.30-Windows-x64/App"
             shutil.copytree(folder,temp/"App")
             exe=temp/"App/OfflineVault.exe"
             vault=temp/"OfflineVault"

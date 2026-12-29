@@ -116,6 +116,19 @@ class Window:
     def title(self):
         return self.text_of(self.handle)
 
+    @property
+    def text(self):
+        """What a plain message box says. Setup draws its own pages."""
+        found = []
+
+        @EACH
+        def each(handle, _):
+            if self.kind_of(handle) == 'Static':
+                found.append(self.text_of(handle))
+            return True
+        user.EnumChildWindows(self.handle, each, 0)
+        return '\n'.join(filter(None, found))
+
     def _buttons(self):
         found = []
 

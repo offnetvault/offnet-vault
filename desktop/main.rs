@@ -34,7 +34,7 @@ fn main() -> std::process::ExitCode {
         Err(e) => {
             eprintln!("{e:#}");
             if !test {
-                window::alert(None, &format!("{e:#}"));
+                window::explain(&e);
             }
             std::process::ExitCode::FAILURE
         }

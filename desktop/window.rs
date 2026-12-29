@@ -54,6 +54,22 @@ pub fn alert(parent: Option<HWND>, text: &str) {
     }
 }
 
+// Say why Vault could not start or had to stop.
+pub fn explain(e: &anyhow::Error) {
+    let mut text = format!("{e:#}");
+    // Windows copies this box with Ctrl+C. Say so when it holds a web address.
+    if e.is::<crate::prerequisites::Unavailable>() {
+        text.push_str("\n\nTo copy this message, press Ctrl+C.");
+    }
+    // The Vault window has already closed and left a request to quit. Windows
+    // would close this message as well, before anyone could see it.
+    unsafe {
+        let mut quit = MSG::default();
+        while PeekMessageW(&mut quit, None, WM_QUIT, WM_QUIT, PM_REMOVE).as_bool() {}
+    }
+    alert(None, &text)
+}
+
 unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) -> LRESULT {
     unsafe {
         match msg {
@@ -650,7 +666,7 @@ fn first_run(restore: bool) -> Result<()> {
               return true
            })()"#,
            r#"(()=>{
-              if(!document.querySelectorAll('.relComponent').length||!document.querySelector('#relNotice').textContent.includes('No release server'))return false;
+              if(!document.querySelectorAll('.relComponent').length||!document.querySelector('#relNotice').textContent.includes('Nothing was looked up online'))return false;
               if(state.mode!=='offline'||state.job.active||pendingDownload)return false;
               document.querySelector('[data-act="release-signatures"]').click();
               return true

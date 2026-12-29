@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.30','Open a Vault you already have','Create a Vault now offers to open the folder if it already is a Vault, so nothing has to be deleted. If Vault cannot start, it says why, and where to get a missing Microsoft part. Feedback and App updates say where to go.'],
  ['0.46.29','Cancel a download','A paused download now has a Cancel button. It asks first, then deletes what was saved so far and takes the download off your list. Setup can copy your settings from an older version, so your favorites, queue and added items come along.'],
  ['0.46.28','A clearer Setup','Setup now has buttons that say what they do, and you can open Vault as soon as it finishes. Opening the same Setup file again offers to open Vault first. Removing it always asks once more, and your library, downloads and settings stay.'],
  ['0.46.27','A simpler Download & Store','Five tabs instead of eight. Open a name such as Qwen to see each version, its size and whether it should fit this PC. Books and software are in groups too, and every tab has a search box. The speed graph moves smoothly, and words no longer turn blue when you click.'],
@@ -133,7 +134,7 @@ function releaseNetwork(){
  if(state.preview||state.temporary)return 'This session is limited to local checks.';
  if(state.mode==='offline')return 'Offline mode is on. You can check a ZIP from another drive.';
  if(state.mode==='restricted')return 'Restricted mode is on. You can check a local ZIP.';
- return 'This build has no online release feed. You can check a local ZIP.'
+ return 'You can check a ZIP you already have.'
 }
 function releaseRows(r){
  const relation=r.order===0?'Same version':r.order>0?'Newer version':'Older version';
@@ -177,10 +178,10 @@ function mountReleases(host){
  host.innerHTML='<div class="relPage">'+
    '<section class="relHero"><div class="relBrand"><img src="'+esc($('.brand img').src)+'" width="56" height="56" alt="">'+
    '<div><div class="label">Installed version</div><h2>Offline Vault '+current+'</h2>'+
-   '<p>Windows x64 <i>·</i> Preview <i>·</i> Unsigned</p></div></div>'+
-   '<div class="relCheck">'+btn('release-check','Check for updates','recover','primary')+'<small>Local files only · No release feed</small></div></section>'+
+   '<p>Windows x64 <i>·</i> Early version <i>·</i> Not signed yet</p></div></div>'+
+   '<div class="relCheck">'+btn('release-check','Check for updates','recover','primary')+'<small>Checks files on this PC only</small></div></section>'+
    '<div class="relColumns"><section class="relBox"><div class="relHeading">'+icon('down',23)+'<h2>Check a local update</h2></div>'+
-   '<p id="relMode">'+esc(releaseNetwork())+'</p><div id="relNotice" role="status" hidden></div>'+
+   '<p>Newer versions are on '+projectPage+'. Vault does not look for them by itself.</p><p id="relMode">'+esc(releaseNetwork())+'</p><div id="relNotice" role="status" hidden></div>'+
    '<div class="relFiles"><label for="relInput">Select two files together</label>'+
    '<small>Choose the original Windows x64 ZIP and its matching .sha256 checksum file. Hold Ctrl to select both.</small>'+
    '<input id="relInput" type="file" accept=".zip,.sha256,.ovrelease" multiple aria-describedby="relSelection">'+
@@ -188,7 +189,7 @@ function mountReleases(host){
    '<div class="relButtons">'+btn('release-verify','Check files','verify','primary')+btn('release-clear','Clear','','soft')+'</div></div>'+
    '<div id="relOutcome" role="status"></div>'+
    '<details class="relExplain"><summary>What does this check?</summary><p>The ZIP stays on this PC. Vault compares its SHA-256 checksum and file name with the record you selected. The ZIP can be up to 128 MiB.</p>'+
-   '<p>A checksum cannot verify a publisher. This build has no trusted release key, so signed .ovrelease records are unavailable. Nothing is uploaded or installed.</p></details>'+
+   '<p>A match shows that the ZIP arrived intact. It cannot show who made it, so get both files from '+projectPage+'. Nothing is uploaded or installed.</p></details>'+
    '<details class="relExplain relPc"><summary>Install or update on Windows</summary>'+
    '<b>On a new PC</b><p>Use the Setup file or extract the whole ZIP into a new writable folder. Open Offline Vault.exe. Keep App beside it. The desktop needs Microsoft Edge WebView2.</p>'+
    '<b>Before changing versions</b><p>Finish or pause work. Check for schedules and recovery, then close Vault and preview. Back up the whole program folder, including App\\State and App\\PreviewState. Keep a separate backup of your library.</p>'+
@@ -238,7 +239,7 @@ async function releaseAction(key,button){
        return
     }
     notice.hidden=false;
-    notice.innerHTML='<b>Online updates aren’t set up yet</b><p>No release server was contacted. To check a copy you already have, select the files below.</p>';
+    notice.innerHTML='<b>Nothing was looked up online</b><p>Newer versions are on '+projectPage+'. Already have one? Select its two files below to check them.</p>';
     input.focus({preventScroll:true});notice.scrollIntoView({block:'nearest'});
     return
  }

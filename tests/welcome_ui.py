@@ -18,7 +18,7 @@ page=page.replace('<script defer src="/welcome.js"></script>','').replace('<scri
 page=page.replace('<link rel="stylesheet" href="/session.css">','<style>'+read('session.css')+'</style>')
 mock=r"""
 const saved='D:\\'+'Saved '.repeat(26)+'My folder';
-let unavailable=false,confirmed=false,canceled=0,fail=false;
+let unavailable=false,confirmed=false,canceled=0,fail=false,already=false,known=false,asked='';
 window.fetch=async (url,opts)=>{
  const body=opts&&JSON.parse(opts.body);
  if(body?.action==='confirmForget'){
@@ -26,10 +26,10 @@ window.fetch=async (url,opts)=>{
   confirmed=body.approved&&body.token==='test'&&!body.path
  }
  if(body?.action==='cancel'&&body.token==='test')canceled++;
- const value=!body?{key:'sample',version:'0.46.29',drives:['C','D'],standalone:true,last:saved,canForget:true,unavailable}:
+ const value=!body?{key:'sample',version:'0.46.30',drives:['C','D'],standalone:true,last:saved,canForget:true,unavailable}:
  body.action==='reviewForget'?{token:'test',path:saved,automatic:true}:
  body.action==='browse'?{folders:['Photos','Example <b> & files','Documents'],parent:null}:
- {path:body.choice?.path,free:91000000000,token:'ok'};
+ body.action==='review'?(asked=body.choice.op,{path:body.choice.path,op:already?'open':asked,existing:already||asked==='open',known,free:91000000000,token:'ok'}):{};
  return {ok:true,json:async()=>value}
 };
 """
@@ -62,8 +62,24 @@ function fits(){check(document.documentElement.scrollWidth<=innerWidth,'overflow
   $('use').click();$('review').click();await tick();
   check($('chosen').textContent.endsWith('Photos')&&!$('summary').hidden,'summary');fits();
   check($('localNote').innerText.includes('even if automatic opening is off'),'privacy note');
+  check($('finish').textContent==={open:'Open Vault',create:'Create Vault',restore:'Continue to Restore files'}[opName],'button '+opName);
+  check($('added').hidden===(opName!=='open')&&!$('explain').textContent.includes('already'),'added items '+opName);
   $('edit').click();$('home').click()
  }
+ // Create on a folder that already is a Vault offers to open it.
+ document.querySelector('[data-op="create"]').click();
+ check($('instructions').textContent.includes('Already have a Vault?'),'create hint');
+ already=true;$('review').click();await tick();fits();
+ check(asked==='create'&&$('heading').textContent==='Open this Vault?'&&$('finish').textContent==='Open Vault','offer to open');
+ check($('explain').textContent.startsWith('This folder already is a Vault. Nothing has to be deleted.'),'nothing deleted');
+ check(!$('added').hidden&&$('added').textContent.includes('copy your old settings')&&$('space').textContent.startsWith('Existing folder'),'added items');
+ $('edit').click();
+ check(!$('select').hidden&&$('operation').textContent==='Create a Vault','back to create');
+ known=true;$('review').click();await tick();
+ check($('added').hidden&&$('finish').textContent==='Open Vault','known settings');
+ $('edit').click();already=known=false;$('review').click();await tick();
+ check($('heading').textContent==='Create your Vault here?'&&$('finish').textContent==='Create Vault'&&$('added').hidden&&!$('explain').textContent.includes('already'),'a new folder after that');
+ $('edit').click();$('home').click();
  check(!$('forget').hidden&&!$('resume').hidden,'recent controls');
  $('resume').click();await tick();
  check($('chosen').textContent===saved,'recent path');
@@ -93,13 +109,13 @@ function fits(){check(document.documentElement.scrollWidth<=innerWidth,'overflow
 
 with tempfile.TemporaryDirectory(prefix='ov-layout-',ignore_cleanup_errors=True) as td:
     temp=Path(td)
-    def render(width,action,save=False):
+    def render(width,action,save=False,name='Welcome'):
         body=page.replace('</body>','<script>'+mock+read('session.js')+read('welcome.js')+action+'</script></body>')
         frame=temp/'page.html'
         frame.write_text('<!doctype html><title>pending</title><style>body{margin:0;background:#101115}iframe{border:0;display:block}</style>'
           +f'<iframe width="{width}" height="824" srcdoc="{escape(body,quote=True)}"></iframe>'
           +'<script>setTimeout(()=>document.title=document.querySelector("iframe").contentDocument.title,2000)</script>',encoding='utf8')
-        option='--dump-dom' if not save else '--screenshot='+str(root/'local'/f'Welcome-{width}.png')
+        option='--dump-dom' if not save else '--screenshot='+str(root/'local'/f'{name}-{width}.png')
         args=[chrome,'--headless=new','--user-data-dir='+str(temp/'profile'),'--disable-background-networking',
             '--disable-extensions','--disable-sync','--disable-component-update','--disable-default-apps',
             '--no-first-run','--no-default-browser-check','--no-proxy-server','--host-resolver-rules=MAP * ~NOTFOUND',
@@ -113,6 +129,7 @@ with tempfile.TemporaryDirectory(prefix='ov-layout-',ignore_cleanup_errors=True)
         render(width,tests)
         if '--preview' in sys.argv and width in (390,1280):
             render(width,'',True)
+            render(width,"already=true;setTimeout(()=>{document.querySelector('[data-op=\"create\"]').click();$('review').click()},100)",True,'Existing')
 
     mock+=r"""
 const before=window.fetch;

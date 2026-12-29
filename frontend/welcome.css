@@ -64,7 +64,7 @@ label{display:block;font-size:15px;margin-bottom:8px;font-weight:600}
 #forget{background:transparent;color:var(--orange);border-color:transparent}
 #forget:hover{border-color:var(--orange)}
 #forgotten{color:#b4e2cb;margin-bottom:20px}
-#privacy p+p{margin-top:14px}
+#privacy p+p,#added,#localNote{margin-top:14px}
 #privacy strong{color:#fff}
 #savedPath{unicode-bidi:isolate}
 #folders{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:5px;max-height:200px;overflow:auto;margin:13px 0;padding:5px}

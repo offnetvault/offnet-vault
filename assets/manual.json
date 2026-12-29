@@ -6,7 +6,7 @@
     "source": "https://github.com/Crosstalk-Solutions/project-nomad",
     "related": [],
     "example": 32,
-    "check": "Keep a Linux setup record, service versions, configuration templates and a test of offline startup. Defer the second PC."
+    "check": "Keep a Linux setup record, service versions, configuration templates and a test of offline startup."
   },
   {
     "name": "Platform support",

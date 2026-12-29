@@ -73,7 +73,7 @@ impl Mode {
                 if e.is::<crate::prerequisites::Unavailable>() {
                     // cmd can hide stderr for a GUI launcher. Show the same
                     // dependency diagnosis for both original and ZIP scripts.
-                    crate::window::alert(None, &format!("{e:#}"));
+                    crate::window::explain(&e);
                     return ExitCode::from(4);
                 }
                 return ExitCode::from(2);

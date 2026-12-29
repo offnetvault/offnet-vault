@@ -1,7 +1,7 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const choices={
- create:['Create a Vault','Where should we save your files?','Choose a drive and name a new folder, or browse to an empty one. You can change the download folders later.','Create Vault'],
+ create:['Create a Vault','Where should we save your files?','Choose a drive and name a new folder, or browse to an empty one. Already have a Vault? Choose its folder to open it. You can change the download folders later.','Create Vault'],
  open:['Open a Vault','Find your Vault folder','Choose the folder containing Kit, not the Kit folder itself. Keep the drive connected while you use it.','Open Vault'],
  restore:['Restore a backup','Choose a new home for your files','Select a new or empty destination. You’ll choose the backup drive and review missing files in the next step.','Continue to Restore files']
 };
@@ -60,9 +60,9 @@ function setPath(path){
 function begin(kind,path){
  $('forgotten').hidden=true;
  op=kind;
- const [label,title,info,confirm]=choices[op];
+ const [label,title,info]=choices[op];
  $('operation').textContent=label;$('title').textContent=title;
- $('instructions').textContent=info;$('finish').textContent=confirm;
+ $('instructions').textContent=info;
  const initial=path||config.last?.slice(0,3)||((config.drives.includes('C')?'C':config.drives[0]||'C')+':\\');
  setPath(path||(op==='open'?initial:join(initial,op==='restore'?'Recovered Vault':'My Vault')));
  screen('select','title')
@@ -86,12 +86,16 @@ function reviewFolder(){
  if(!checkPath())return;
  task(async()=>{
   review=await call('review',{choice:{op,path:folderPath()}});
-  $('heading').textContent=op==='open'?'Open this Vault?':op==='create'?'Create your Vault here?':'Use this restore destination?';
+  // Create on a folder that already is a Vault comes back as one to open.
+  const kind=review.op;
+  $('heading').textContent=kind==='open'?'Open this Vault?':kind==='create'?'Create your Vault here?':'Use this restore destination?';
+  $('finish').textContent=choices[kind][3];
   $('chosen').textContent=review.path;
   $('space').textContent=(review.existing?'Existing folder':'New folder')+(review.free==null?'':' · '+(review.free/1e9).toLocaleString(undefined,{maximumFractionDigits:1})+' GB free on this drive');
-  $('explain').textContent=op==='open'?'Opens offline with this Vault’s local settings. A new PC starts with a fresh profile. Keep your old settings and backup lists for files you added separately.':
-   op==='create'?'We’ll save a small catalog here. Your library starts empty. Browse the catalog and choose what to download whenever you’re ready.':
+  $('explain').textContent=kind==='open'?(kind===op?'':'This folder already is a Vault. Nothing has to be deleted. ')+'It opens offline, and your files stay where they are.':
+   kind==='create'?'We’ll save a small catalog here. Your library starts empty. Browse the catalog and choose what to download whenever you’re ready.':
    'We’ll create an empty Vault here and open Restore files. You’ll choose a backup set and approve the files before anything is copied.';
+  $('added').hidden=kind!=='open'||review.known;
   $('remember').hidden=!config.standalone;
   if(!config.standalone)$('hint').textContent='This session has separate settings. A normal launch returns to your original library.';
   $('tree').hidden=true;

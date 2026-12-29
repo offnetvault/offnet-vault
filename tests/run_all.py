@@ -32,7 +32,7 @@ SOURCE = [
                                   '--privacy --community', '--tour', '--models', '--releases', '--plans')]
         + python(*('tests/'+n+'.py' for n in ('checks_ui', 'downloads_ui', 'welcome_ui', 'smoke', 'privacy', 'desktop',
                                              'setup', 'window_access', 'browser_session', 'windows_paths',
-                                             'vault_isolation', 'handoff', 'dependencies', 'distribution')))
+                                             'vault_isolation', 'handoff', 'dependencies', 'distribution', 'start_message')))
         + python('maintenance/notices.py', 'maintenance/third_party.py', 'maintenance/distribution.py')),
     # Real windows and fixed ports. Keep these on their own.
     (1, python('tests/browser_start.py')
@@ -41,7 +41,7 @@ SOURCE = [
 KIT = [
     (5, python('tests/privacy.py --kit', 'tests/setup.py --kit', 'tests/window_access.py --kit',
                'tests/browser_session.py --kit', 'tests/windows_paths.py --kit', 'tests/release_check.py',
-               'tests/setup_clicks.py --kit',
+               'tests/setup_clicks.py --kit', 'tests/start_message.py --kit',
                'maintenance/distribution.py --kit', 'maintenance/windows_setup.py --verify')
         + ['node tests/releases.cjs --kit']),
     (1, python('tests/browser_start.py --kit')),

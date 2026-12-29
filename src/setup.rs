@@ -88,12 +88,15 @@ impl Session {
             op: "open".into(),
         })
         .is_ok_and(|v| v["id"] == entry.id)
-            && self
-                .state
-                .join("Vaults")
-                .join(&entry.id)
-                .join("vault.sqlite")
-                .is_file()
+            && self.known(&entry.id)
+    }
+    // This copy of the app already has settings for the Vault.
+    fn known(&self, id: &str) -> bool {
+        self.state
+            .join("Vaults")
+            .join(id)
+            .join("vault.sqlite")
+            .is_file()
     }
     fn config(&self, token: &str, standalone: bool) -> Value {
         let record = Record::read(&self.state, false).ok();
@@ -180,9 +183,10 @@ impl Session {
         } else {
             None
         };
-        let id = if choice.op == "open" {
+        let vault = exists && crate::drive::matches(path);
+        let id = if choice.op == "open" || choice.op == "create" && vault {
             ensure!(
-                exists && crate::drive::matches(path),
+                vault,
                 "Select the Vault folder containing a matching Kit\\catalog.json. Check that the drive is connected."
             );
             let index = fs::File::open(path.join("Kit/catalog.json"))?;
@@ -190,8 +194,12 @@ impl Session {
             Some(blake3::hash(data.as_bytes()).to_hex().to_string())
         } else {
             ensure!(
+                !vault,
+                "This folder already is a Vault. Nothing has to be deleted. Go back and choose Open a Vault. You can restore missing files there, under Backup & recovery."
+            );
+            ensure!(
                 !exists || fs::read_dir(path)?.next().is_none(),
-                "Choose a new or empty folder. Use Open for an existing Vault."
+                "There are already files in this folder. Keep them and choose a different name for your new Vault."
             );
             None
         };
@@ -306,10 +314,17 @@ impl Session {
                     let summary = json!({"token":token,"path":record.entry.path,"automatic":record.entry.automatic});
                     (Reviewed::Forget(record.stamp), summary)
                 } else {
-                    let choice: Choice = serde_json::from_value(input["choice"].clone())?;
-                    let snapshot = self.inspect(&choice)?;
+                    let mut choice: Choice = serde_json::from_value(input["choice"].clone())?;
+                    let mut snapshot = self.inspect(&choice)?;
+                    // Nothing has to be created in a folder that already is a
+                    // Vault. Offer to open it, with the checks of Open a Vault.
+                    if choice.op == "create" && snapshot["id"].is_string() {
+                        choice.op = "open".into();
+                        snapshot = self.inspect(&choice)?;
+                    }
+                    let known = snapshot["id"].as_str().is_some_and(|id| self.known(id));
                     let free = fs2::available_space(choice.path.parent().unwrap()).ok();
-                    let summary = json!({"token":token,"path":choice.path,"op":choice.op,"free":free,"existing":snapshot["folder"].is_string()});
+                    let summary = json!({"token":token,"path":choice.path,"op":choice.op,"free":free,"existing":snapshot["folder"].is_string(),"known":known});
                     (Reviewed::Folder(choice, snapshot), summary)
                 };
                 *pending = Some(Review {
