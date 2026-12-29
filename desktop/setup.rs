@@ -1,5 +1,6 @@
 //! Per-user Windows setup. No arbitrary destination, silent install,
-// registry edits, network requests, program launch or replacement of data.
+// registry edits, network requests or replacement of data. The installed
+// program starts only when the person presses the button that opens it.
 #![windows_subsystem = "windows"]
 
 use anyhow::{Context, Result, bail, ensure};
@@ -7,8 +8,9 @@ use sha2::{Digest, Sha256};
 use std::{
     fs::{self, File},
     io::Write,
-    os::windows::fs::MetadataExt,
+    os::windows::fs::{MetadataExt, OpenOptionsExt},
     path::{Component, Path, PathBuf, Prefix},
+    process::{Command, Stdio},
 };
 use windows::{
     Win32::{
@@ -21,15 +23,14 @@ use windows::{
                 FOLDERID_LocalAppData, FOLDERID_Programs, IShellLinkW, KF_FLAG_DEFAULT,
                 SHGetKnownFolderPath, ShellLink,
             },
-            WindowsAndMessaging::{
-                IDYES, MB_DEFBUTTON2, MB_ICONERROR, MB_ICONINFORMATION, MB_OK, MB_YESNO,
-                MessageBoxW,
-            },
+            WindowsAndMessaging::{MB_ICONERROR, MB_OK, MessageBoxW},
         },
     },
     core::{GUID, HSTRING, Interface, PCWSTR, w},
 };
 
+#[path = "setup/dialog.rs"]
+mod dialog;
 mod prerequisites;
 #[path = "setup/readiness.rs"]
 mod readiness;
@@ -37,7 +38,7 @@ mod readiness;
 mod removal;
 
 const NAME: &str = concat!("Offline Vault ", env!("CARGO_PKG_VERSION"));
-const TITLE: PCWSTR = w!("Offline Vault Setup");
+const LAUNCHER: &str = "Offline Vault.exe";
 // Generated from the checksum-verified kit. Every entry is a fixed
 // relative name, embedded file contents and an independently recorded SHA-256.
 include!(concat!(
@@ -125,7 +126,7 @@ fn make_shortcut(target: &Path, file: &Path) -> Result<()> {
     // SAFETY: COM is initialized on this thread. The staged shortcut is new.
     unsafe {
         let link: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_INPROC_SERVER)?;
-        link.SetPath(&HSTRING::from(target.join("Offline Vault.exe").as_os_str()))?;
+        link.SetPath(&HSTRING::from(target.join(LAUNCHER).as_os_str()))?;
         link.SetWorkingDirectory(&HSTRING::from(target.as_os_str()))?;
         link.SetDescription(&HSTRING::from(NAME))?;
         let persist: IPersistFile = link.cast()?;
@@ -198,6 +199,47 @@ impl Plan {
     }
 }
 
+// Check the installed launcher again and keep it unchanged while Windows
+// starts it. It checks its own service and reader files the same way.
+fn launcher(plan: &Plan) -> Result<(Command, Vec<File>)> {
+    let folder = removal::pin_dir(&plan.target)?;
+    let path = plan.target.join(LAUNCHER);
+    let mut file = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(1) // others may only read
+        .custom_flags(0x00200000) // FILE_FLAG_OPEN_REPARSE_POINT
+        .open(&path)
+        .with_context(|| format!("Could not open {}.", path.display()))?;
+    let mut sha = Sha256::new();
+    std::io::copy(&mut file, &mut sha)?;
+    let expected = FILES.iter().find(|(name, _, _)| *name == LAUNCHER);
+    ensure!(
+        file.metadata()?.file_attributes() & 0x400 == 0
+            && expected.is_some_and(|(_, _, hash)| format!("{:X}", sha.finalize()) == *hash),
+        "{LAUNCHER} has changed since it was installed, so Setup did not open it."
+    );
+    let mut command = Command::new(path);
+    command
+        .current_dir(&plan.target)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null());
+    Ok((command, vec![folder, file]))
+}
+
+fn open(plan: &Plan) -> Result<()> {
+    let (mut command, _unchanged) = launcher(plan)?;
+    command.spawn().context("Windows could not open it.")?;
+    Ok(())
+}
+
+fn finish(plan: &Plan, done: &dialog::Page) -> Result<()> {
+    if dialog::show(done)? == dialog::Choice::Open {
+        open(plan)?;
+    }
+    Ok(())
+}
+
 fn self_test() -> Result<()> {
     let tmp = tempfile::Builder::new().prefix("vault-setup-").tempdir()?;
     let base = tmp.path().join("Sample folder");
@@ -213,6 +255,23 @@ fn self_test() -> Result<()> {
     readiness::self_test(&plan)?;
     verify(&plan.target)?;
     ensure!(plan.shortcut.metadata()?.len() > 0);
+    // Prepare the start without starting anything. Only the exact launcher
+    // qualifies and it cannot be swapped before Windows opens it.
+    let exe = plan.target.join(LAUNCHER);
+    let (command, unchanged) = launcher(&plan)?;
+    ensure!(
+        command.get_program() == exe.as_os_str()
+            && command.get_args().len() == 0
+            && command.get_current_dir() == Some(plan.target.as_path())
+            && fs::write(&exe, b"swapped").is_err()
+            && fs::rename(&exe, plan.target.join("moved.exe")).is_err()
+    );
+    drop(unchanged);
+    let program = fs::read(&exe)?;
+    fs::write(&exe, b"changed")?;
+    ensure!(launcher(&plan).is_err());
+    fs::write(&exe, program)?;
+    ensure!(launcher(&plan).is_ok());
     let state = plan.target.join("App/State");
     fs::create_dir(&state)?;
     fs::write(state.join("keep.txt"), b"sample")?;
@@ -252,25 +311,27 @@ fn run(test: bool) -> Result<()> {
     if test {
         return self_test();
     }
+    if dialog::waiting() {
+        return Ok(());
+    }
     let base = folder(&FOLDERID_LocalAppData)?;
     let menu = folder(&FOLDERID_Programs)?;
     let plan = Plan::paths(&base, &menu)?;
     if removal::present(&plan.target)? {
         return removal::run(&plan);
     }
-    require_free(&plan.shortcut)?;
-    let Some(done) = readiness::install(&plan)? else {
-        return Ok(());
-    };
-    unsafe {
-        MessageBoxW(
-            None,
-            &HSTRING::from(done),
-            TITLE,
-            MB_OK | MB_ICONINFORMATION,
-        );
+    ensure!(
+        !removal::present(&plan.shortcut)?,
+        "An older Start menu shortcut has the same name:\n{}\n\nSetup never replaces files. Delete that shortcut, then open Setup again.",
+        plan.shortcut.display()
+    );
+    match readiness::install(&plan) {
+        Ok(Some(done)) => finish(&plan, &done),
+        Ok(None) => Ok(()),
+        // Another Setup window finished first.
+        Err(_) if removal::present(&plan.target)? => removal::run(&plan),
+        Err(e) => Err(e),
     }
-    Ok(())
 }
 
 fn main() -> std::process::ExitCode {
@@ -283,11 +344,22 @@ fn main() -> std::process::ExitCode {
         if test {
             eprintln!("{e:#}")
         } else {
-            let msg = HSTRING::from(format!(
-                "Setup stopped.\n\n{e:#}\n\nYour library and profiles stay in place. Keep the program and Setup backup folders intact."
-            ));
-            unsafe {
-                MessageBoxW(None, &msg, TITLE, MB_OK | MB_ICONERROR);
+            let page = dialog::Page {
+                look: dialog::Look::Error,
+                title: "Setup stopped".into(),
+                text: format!("{e:#}\n\nYour library and settings were not changed."),
+                details: String::new(),
+                note: "",
+                buttons: Vec::new(),
+                start: dialog::Choice::Stop,
+                asks: false,
+            };
+            // The older message box also works if Windows can't show the page.
+            if dialog::show(&page).is_err() {
+                let text = HSTRING::from(format!("{}\n\n{}", page.title, page.text));
+                unsafe {
+                    MessageBoxW(None, &text, &HSTRING::from(NAME), MB_OK | MB_ICONERROR);
+                }
             }
         }
         return std::process::ExitCode::FAILURE;

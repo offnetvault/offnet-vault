@@ -31,7 +31,7 @@ Get the newest version from the [Releases page](../../releases/latest). You need
 
 ## First steps
 
-1. Extract the whole ZIP, then open **Offline Vault.exe**.
+1. Extract the whole ZIP, then open **Offline Vault.exe**. With the Setup file, choose **Install**, then **Open now**.
 2. Choose **Create a Vault** and pick a new folder for your library.
 3. Open **Help me choose** and start with something small.
 

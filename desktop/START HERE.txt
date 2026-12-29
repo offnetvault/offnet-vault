@@ -13,7 +13,8 @@ WHAT YOU NEED
 THE FIRST TIME
 1. ZIP: extract the whole folder somewhere you can write, such as
    Documents. Keep the App folder beside Offline Vault.exe.
-   Setup: open Offline Vault from the Start menu.
+   Setup: open Offline Vault from the Start menu. You do not need the
+   Setup file for that.
 2. Choose Create a Vault and pick a new folder for your library. Keep
    it outside the program folder.
 3. Your library starts empty. Open Download & Store or Help me choose.
@@ -36,11 +37,14 @@ Your library is a separate folder and stays where it is.
    settings, favorites and queue.
 4. Open the new version and check your library. Keep the old copy until
    you are happy, and use only one version at a time.
+Setup keeps each version in its own folder. To see those folders, type
+%LOCALAPPDATA% in the address bar of File Explorer.
 
 REMOVING IT
-Close Vault. For the ZIP, move the program folder away. For Setup, run the
-same Setup file again. Your library folder is never removed for you. Your
-settings are in App\State. Keep that folder if you may come back.
+Close Vault. For the ZIP, move the program folder away. For Setup, open the
+same Setup file again and choose Remove. It asks once more first, and it can
+put the program back later. Your library folder is never removed for you.
+Your settings are in App\State. Keep that folder if you may come back.
 
 GOOD TO KNOW
 - No account is needed. Vault does not send usage reports.

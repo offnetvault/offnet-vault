@@ -10,7 +10,7 @@ name = "vault-desktop"
 path = "main.rs"
 
 [features]
-private-setup = ["windows/Win32_Storage_FileSystem"]
+private-setup = ["windows/Win32_Storage_FileSystem", "windows/Win32_UI_Controls"]
 
 [[bin]]
 name = "vault-setup"

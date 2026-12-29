@@ -1,9 +1,12 @@
 //! Reversible, per-version maintenance. Only the original fixed filenames
 //! and shortcut can move. Profiles and unrelated files are never enumerated.
-use super::*;
+use super::{
+    dialog::{self, Choice, Look, Page},
+    *,
+};
 use std::{
     mem::{offset_of, size_of},
-    os::windows::{ffi::OsStrExt, fs::OpenOptionsExt, io::AsRawHandle},
+    os::windows::{ffi::OsStrExt, io::AsRawHandle},
 };
 use windows::Win32::{
     Foundation::HANDLE,
@@ -53,7 +56,7 @@ pub(super) fn present(path: &Path) -> Result<bool> {
     }
 }
 
-fn pin_dir(path: &Path) -> Result<File> {
+pub(super) fn pin_dir(path: &Path) -> Result<File> {
     checked_parent(path)?;
     let dir = fs::OpenOptions::new()
         .read(true)
@@ -125,6 +128,32 @@ fn relocate(file: &File, destination: &Path) -> Result<()> {
     Ok(())
 }
 
+fn held(plan: &Plan, name: &str) -> PathBuf {
+    plan.target
+        .join(HOLD)
+        .join(format!("{}.saved", name.replace('/', "_")))
+}
+
+// Only a look at which files exist. It also works while Vault is open.
+// Every move still needs the full review below.
+fn installed(plan: &Plan) -> Result<bool> {
+    let shortcut = format!("{NAME}.lnk");
+    for name in FILES.iter().map(|f| f.0).chain([shortcut.as_str()]) {
+        if present(&held(plan, name))? {
+            return Ok(false);
+        }
+    }
+    present(&plan.target.join(LAUNCHER))
+}
+
+// Windows error 32 or 33. Another program has one of the files open.
+fn in_use(error: &anyhow::Error) -> bool {
+    error
+        .chain()
+        .filter_map(|cause| cause.downcast_ref::<std::io::Error>())
+        .any(|cause| matches!(cause.raw_os_error(), Some(32 | 33)))
+}
+
 struct Entry {
     name: String,
     live: PathBuf,
@@ -185,7 +214,7 @@ impl Review {
         let mut entries = Vec::new();
         // The shortcut and launcher go away first and return last.
         let mut names = FILES.to_vec();
-        names.sort_by_key(|(name, _, _)| *name != "Offline Vault.exe");
+        names.sort_by_key(|(name, _, _)| *name != LAUNCHER);
         let shortcut = plan
             .shortcut
             .file_name()
@@ -202,7 +231,7 @@ impl Review {
             } else {
                 plan.shortcut.clone()
             };
-            let held = backup.join(format!("{}.saved", name.replace('/', "_")));
+            let held = held(plan, name);
             let stored = present(&held)?;
             ensure!(
                 present(&live)? != stored,
@@ -254,16 +283,26 @@ impl Review {
         })
     }
 
-    fn prompt(&self, plan: &Plan) -> String {
-        let question = match self.action {
-            Action::Remove => "Remove this program and its Start menu shortcut?",
-            Action::Restore => "Restore this program and its Start menu shortcut?",
-            Action::Recover => "A move was interrupted. Restore these remaining files?",
-        };
-        let summary = if self.action == Action::Remove {
-            "Setup saves these files locally. This does not free disk space. Keep the backup folder and run this Setup again to restore."
-        } else {
-            "Setup will return these files to their original locations. It will not overwrite files or start Vault."
+    fn page(&self, plan: &Plan) -> Page {
+        let (verb, end, text, button) = match self.action {
+            Action::Remove => (
+                "Remove",
+                "?",
+                "Your library, downloads and settings stay on this PC.\n\nSetup keeps the program files in a backup folder, so this does not free up space. To put the program back later, open this Setup file again.",
+                "&Remove",
+            ),
+            Action::Restore => (
+                "Install",
+                " again?",
+                "You removed it earlier. Setup kept the program files and can put them back. Your library, downloads and settings are still here.",
+                "&Install",
+            ),
+            Action::Recover => (
+                "Repair",
+                "?",
+                "Setup was stopped last time before it finished. Some program files are still in its backup folder and it can put them back now.\n\nYour library, downloads and settings are not affected.",
+                "&Repair",
+            ),
         };
         let list = self
             .entries
@@ -277,8 +316,8 @@ impl Review {
         } else {
             "Already in place".to_owned()
         };
-        format!(
-            "{question}\n{NAME}  •  Unsigned build\n\nProgram folder\n{}\n\nFiles\n{}\n\nStart menu shortcut\n{shortcut}\n\nBackup folder\n{}\n\n{summary}\n\nThe library, downloads, both profiles, settings, verification records and other files stay in place. Choose No to cancel.",
+        let details = format!(
+            "Program folder\n{}\n\nFiles\n{}\n\nStart menu shortcut\n{shortcut}\n\nBackup folder\n{}\n\nUnsigned build. Setup moves only these files and never replaces others.",
             plan.target.display(),
             if list.is_empty() {
                 "Already in place"
@@ -286,7 +325,26 @@ impl Review {
                 &list
             },
             plan.target.join(HOLD).display()
-        )
+        );
+        Page {
+            look: if self.action == Action::Recover {
+                Look::Warning
+            } else {
+                Look::Vault
+            },
+            title: format!("{verb} {NAME}{end}"),
+            text: text.into(),
+            details,
+            note: "",
+            buttons: vec![(Choice::Go, button)],
+            // Enter never removes the program.
+            start: if self.action == Action::Remove {
+                Choice::Stop
+            } else {
+                Choice::Go
+            },
+            asks: true,
+        }
     }
 
     fn apply(&self) -> Result<()> {
@@ -319,43 +377,117 @@ impl Entry {
     }
 }
 
-fn review(plan: &Plan, approve: impl FnOnce(&str) -> bool) -> Result<Option<Action>> {
+fn review(plan: &Plan, approve: impl FnOnce(&Page) -> Result<bool>) -> Result<Option<Action>> {
     let session = Review::open(plan)?;
-    if !approve(&session.prompt(plan)) {
+    if !approve(&session.page(plan))? {
         return Ok(None);
     }
     session.apply()?;
     Ok(Some(session.action))
 }
 
-pub(super) fn run(plan: &Plan) -> Result<()> {
-    let result = review(plan, |prompt| unsafe {
-        MessageBoxW(
-            None,
-            &HSTRING::from(prompt),
-            TITLE,
-            MB_YESNO | MB_DEFBUTTON2 | MB_ICONINFORMATION,
-        ) == IDYES
-    })?;
-    let text = match result {
-        None => return Ok(()),
-        Some(Action::Remove) => format!(
-            "{NAME} was moved to Setup backup. Your library and settings stayed in place.\n\nKeep this folder and reopen this version of Setup to restore.\n{}",
-            plan.target.join(HOLD).display()
-        ),
-        Some(_) => format!(
-            "{NAME} was restored. You can open it from the Start menu. Your library and settings stayed in place."
-        ),
+// Setup opened again while the program is in place. Most people only want
+// to open it, so that comes first and removing always asks once more.
+fn already(plan: &Plan) -> Result<Page> {
+    let text = if present(&plan.shortcut)? {
+        "You can open it from the Start menu any time. You do not need this Setup file for that."
+    } else {
+        "Its Start menu shortcut is missing. You can open it here."
     };
-    unsafe {
-        MessageBoxW(
-            None,
-            &HSTRING::from(text),
-            TITLE,
-            MB_OK | MB_ICONINFORMATION,
-        );
+    Ok(Page {
+        look: Look::Vault,
+        title: format!("{NAME} is already installed"),
+        text: text.into(),
+        details: format!("Program folder\n{}", plan.target.display()),
+        note: "",
+        buttons: vec![
+            (Choice::Open, "&Open Offline Vault"),
+            (
+                Choice::Remove,
+                "&Remove it from this PC\nYour library, downloads and settings stay. Setup asks once more first.",
+            ),
+        ],
+        start: Choice::Open,
+        asks: true,
+    })
+}
+
+fn close_first(error: &anyhow::Error) -> Page {
+    Page {
+        look: Look::Warning,
+        title: format!("Close {NAME} first"),
+        text: "Setup can’t move the program files while they are in use. Close the Offline Vault window, and its command window if you use it in your browser. Then choose Try again.".into(),
+        details: format!("{error:#}"),
+        note: "",
+        buttons: vec![(Choice::Go, "&Try again")],
+        start: Choice::Go,
+        asks: true,
     }
-    Ok(())
+}
+
+fn moved(plan: &Plan, action: Action) -> Page {
+    let removed = action == Action::Remove;
+    Page {
+        look: Look::Vault,
+        title: if removed {
+            format!("{NAME} was removed")
+        } else {
+            format!("{NAME} is installed again")
+        },
+        text: if removed {
+            "Your library, downloads and settings are still on this PC.\n\nTo put the program back, open this Setup file again."
+        } else {
+            "Open it from the Start menu. Your library, downloads and settings are as you left them."
+        }
+        .into(),
+        details: if removed {
+            format!(
+                "Keep this folder. Setup needs it to put the program back.\n{}",
+                plan.target.join(HOLD).display()
+            )
+        } else {
+            format!("Program folder\n{}", plan.target.display())
+        },
+        note: "",
+        buttons: if removed {
+            Vec::new()
+        } else {
+            vec![(Choice::Open, "&Open now")]
+        },
+        start: if removed { Choice::Stop } else { Choice::Open },
+        asks: false,
+    }
+}
+
+pub(super) fn run(plan: &Plan) -> Result<()> {
+    if installed(plan)? {
+        match dialog::show(&already(plan)?)? {
+            Choice::Open => return open(plan),
+            Choice::Remove => {}
+            _ => return Ok(()),
+        }
+    }
+    let action = loop {
+        match review(plan, |page| Ok(dialog::show(page)? == Choice::Go)) {
+            Err(e) if in_use(&e) => {
+                if dialog::show(&close_first(&e))? != Choice::Go {
+                    return Ok(());
+                }
+            }
+            result => {
+                break result.with_context(|| {
+                    format!(
+                        "Something in the program folder is not as Setup left it, so nothing more was changed. Keep this folder as it is, with its Setup backup:\n{}\n\nReason",
+                        plan.target.display()
+                    )
+                })?;
+            }
+        }
+    };
+    match action {
+        Some(action) => finish(plan, &moved(plan, action)),
+        None => Ok(()),
+    }
 }
 
 // Invoked only with the new installation created by --self-test. Simulated
@@ -380,31 +512,44 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
         Ok(())
     };
     let link = fs::read(&plan.shortcut)?;
+    // Opened again, Setup offers to open the program. It never goes
+    // straight to removing it, and Enter never means remove.
+    ensure!(installed(plan)?);
+    let again = already(plan)?;
+    again.check(&[Choice::Open, Choice::Remove], Choice::Open)?;
+    ensure!(again.asks && again.title.contains("already installed"));
+    ensure!(again.text.contains("Start menu any time"));
     let mut shown = String::new();
     ensure!(
-        review(plan, |s| {
-            shown = s.to_string();
-            false
+        review(plan, |page| {
+            page.check(&[Choice::Go], Choice::Stop)?;
+            ensure!(page.asks && page.title.starts_with("Remove "));
+            ensure!(page.text.contains("library, downloads and settings stay"));
+            shown = page.details.clone();
+            Ok(false)
         })?
         .is_none()
     );
-    ensure!(
-        shown.contains("Remove")
-            && shown.contains("library")
-            && shown.contains(&plan.shortcut.display().to_string())
-    );
+    ensure!(shown.contains(&plan.shortcut.display().to_string()));
     for &(name, _, _) in FILES {
         ensure!(shown.contains(name));
     }
+    ensure!(review(plan, |_| bail!("No window")).is_err());
     verify(&plan.target)?;
     ensure!(fs::read(&plan.shortcut)? == link);
+    let busy = |plan: &Plan| -> Result<()> {
+        ensure!(installed(plan)?);
+        let error = Review::open(plan).err().context("Moved a file in use")?;
+        ensure!(in_use(&error));
+        close_first(&error).check(&[Choice::Go], Choice::Go)
+    };
     for profile in [&state, &preview] {
         let locked = File::create_new(profile.join("instance.lock"))?;
-        ensure!(Review::open(plan).is_err());
+        busy(plan)?;
         drop(locked);
     }
     let held_open = File::open(app.join("OfflineVault.exe"))?;
-    ensure!(Review::open(plan).is_err());
+    busy(plan)?;
     drop(held_open);
     // Even an exact program with another hard link must not move.
     {
@@ -420,7 +565,8 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
     changed[0] ^= 1;
     fs::write(plan.target.join("START HERE.txt"), &changed)?;
     ensure!(
-        Review::open(plan).is_err() && fs::read(plan.target.join("START HERE.txt"))? == changed
+        Review::open(plan).is_err_and(|e| !in_use(&e))
+            && fs::read(plan.target.join("START HERE.txt"))? == changed
     );
     fs::write(plan.target.join("START HERE.txt"), &original)?;
     fs::write(&plan.shortcut, b"different shortcut")?;
@@ -451,17 +597,29 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
         drop(check);
         let partial = Review::open(plan)?;
         ensure!(partial.action == Action::Recover && partial.entries.len() == count);
+        let page = partial.page(plan);
+        page.check(&[Choice::Go], Choice::Go)?;
+        ensure!(page.title.starts_with("Repair ") && !installed(plan)?);
         partial.apply()?;
         drop(partial);
         untouched()?;
     }
-    ensure!(review(plan, |_| true)? == Some(Action::Remove));
-    ensure!(!present(&plan.shortcut)?);
+    ensure!(review(plan, |_| Ok(true))? == Some(Action::Remove));
+    ensure!(!present(&plan.shortcut)? && !installed(plan)?);
+    moved(plan, Action::Remove).check(&[], Choice::Stop)?;
     for &(name, _, _) in FILES {
         ensure!(!present(&plan.target.join(name))?);
     }
     untouched()?;
-    ensure!(review(plan, |_| false)?.is_none() && !present(&plan.shortcut)?);
+    ensure!(
+        review(plan, |page| {
+            page.check(&[Choice::Go], Choice::Go)?;
+            ensure!(page.title.starts_with("Install ") && page.title.ends_with(" again?"));
+            Ok(false)
+        })?
+        .is_none()
+            && !present(&plan.shortcut)?
+    );
     let guide = backup.join("START HERE.txt.saved");
     fs::write(&guide, &changed)?;
     ensure!(Review::open(plan).is_err() && !present(&plan.shortcut)?);
@@ -478,17 +636,23 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
         relocate(&e.file, e.destination())?;
     }
     drop(restore);
-    ensure!(review(plan, |_| true)? == Some(Action::Recover));
-    ensure!(review(plan, |_| true)? == Some(Action::Remove));
-    ensure!(review(plan, |_| true)? == Some(Action::Restore));
+    ensure!(review(plan, |_| Ok(true))? == Some(Action::Recover));
+    ensure!(review(plan, |_| Ok(true))? == Some(Action::Remove));
+    ensure!(review(plan, |_| Ok(true))? == Some(Action::Restore));
+    moved(plan, Action::Restore).check(&[Choice::Open], Choice::Open)?;
     verify(&plan.target)?;
+    // A shortcut deleted by hand changes the words, not the way in.
+    let aside = backup.join("shortcut.test");
+    publish(&plan.shortcut, &aside)?;
+    ensure!(installed(plan)? && already(plan)?.text.contains("shortcut is missing"));
+    publish(&aside, &plan.shortcut)?;
     ensure!(
         fs::read(&plan.shortcut)? == link
             && fs::read(backup.join("unrelated.txt"))? == b"keep this"
     );
     untouched()?;
     println!(
-        "Reversible removal passed. Preview, cancel, locks, changed files, collision rollback, every interruption point, partial restore and both profiles checked."
+        "Reversible removal passed. Every window, cancel, locks, changed files, collision rollback, every interruption point, partial restore and both profiles checked."
     );
     Ok(())
 }

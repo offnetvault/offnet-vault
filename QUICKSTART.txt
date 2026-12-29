@@ -86,8 +86,8 @@ For a new standalone installation, Setup checks disk space and looks
 for WebView2 locally. Allow extra space for settings and downloads.
 If the desktop cannot open, run Open Vault.cmd in the installed folder.
 
-For a standalone copy installed by this version of Windows Setup, close
-Vault and reopen that Setup file to review removal or restore. Keep the
+If you used the Setup file, open the same file again to open Vault, to
+remove it or to put it back. Close Vault before you remove it. Keep the
 Setup backup folder intact. Portable and original copies stay separate.
 
 Browser access

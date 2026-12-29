@@ -15,6 +15,8 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 3. Open **Offline Vault.exe**. Keep the **App** folder next to it.
 4. Choose **Create a Vault**. Pick a new folder for your library, outside the program folder.
 
+**Using the Setup file instead?** Open it, choose **Install**, then **Open now**. From then on, open Offline Vault from the Start menu.
+
 ![Welcome screen](images/welcome.png)
 
 **If Windows shows a warning,** that is because the app is not signed yet. Check that you got it from the Releases page. If anything looks wrong or you are unsure, stop there. Do not turn off Windows protection.
@@ -39,9 +41,11 @@ Your library is its own folder and stays where it is.
 4. Open the new version. Check that your library and favorites are there.
 5. Keep the old folder until you are happy. Use only one version at a time.
 
+If you used Setup, each version has its own folder. To see them, type `%LOCALAPPDATA%` in the address bar of File Explorer.
+
 ## Remove it
 
-Close the app and delete the program folder, or run the same Setup file again if you used Setup. Your library folder is never removed for you. Your settings are in **App\State**, so keep that folder if you might come back.
+Close the app and delete the program folder. If you used Setup, open the same Setup file again and choose **Remove** instead. It asks once more first and can put the program back later. Your library folder is never removed for you. Your settings are in **App\State**, so keep that folder if you might come back.
 
 ## Check a download (optional)
 

@@ -41,6 +41,7 @@ SOURCE = [
 KIT = [
     (5, python('tests/privacy.py --kit', 'tests/setup.py --kit', 'tests/window_access.py --kit',
                'tests/browser_session.py --kit', 'tests/windows_paths.py --kit', 'tests/release_check.py',
+               'tests/setup_clicks.py --kit',
                'maintenance/distribution.py --kit', 'maintenance/windows_setup.py --verify')
         + ['node tests/releases.cjs --kit']),
     (1, python('tests/browser_start.py --kit')),
