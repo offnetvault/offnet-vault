@@ -106,12 +106,17 @@ assert.equal(reportMatches(reportSample).length,1);
 assert.match(reportStrip(reportSample),/Needs attention · 2/);
 state.job.active=true;assert.doesNotMatch(reportActions(reportSample),/retryReport/);state.job.active=false;
 assert.match(speedAdvice({active:true,phase:'Verifying'},0),/final checksum/);
-// A new speed sample starts where the line already is, then moves one step.
-assert.equal(speedPoints([],1),'');assert.equal(speedPoints([5],1),'');
-const settled=speedPoints([2,4],1),arriving=speedPoints([2,4,8],0);
-assert.equal(settled,'587.0,24.5 600.0,3.0');
-assert.equal(arriving,settled+' 600.0,3.0');
-assert.equal(speedPoints([2,4,8],1),'574.0,35.3 587.0,24.5 600.0,3.0');
+// The speed line goes through every reading. Its curves stay between the two
+// readings around them, and time only moves it sideways.
+const speeds=[[0,2],[1300,8],[2600,4],[3900,4],[5200,6]];
+const curve=clock=>speedPath(speeds,clock,8).slice(1).split('C').map(part=>part.trim().split(' ').map(Number));
+const shown=curve(5200),heights=speeds.map(([,v])=>46-43*v/8);
+assert.deepEqual(shown.map(part=>part.at(-2)),[548,561,574,587,600]);
+shown.forEach((part,i)=>{
+ assert(Math.abs(part.at(-1)-heights[i])<.01,'reading '+i);
+ if(i)for(const y of [part[1],part[3]])assert(y>=Math.min(heights[i-1],heights[i])-.01&&y<=Math.max(heights[i-1],heights[i])+.01,'curve '+i)
+});
+curve(5300).forEach((part,i)=>part.forEach((n,j)=>assert(Math.abs(shown[i][j]-n-(j%2?0:1))<.02,'steady move')));
 const checkSample={profile:{checks:3},one:1e8,parallel:2e8,full:3e8,read:{file:'<sample>',rate:4e8}};
 assert.match(testResults(checkSample),/2.00×/);
 assert.doesNotMatch(testResults(checkSample),/<sample>/);

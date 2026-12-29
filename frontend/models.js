@@ -118,7 +118,7 @@ function versionScreen(v){
   (helpers.length?'<details class="mfMore"'+(models.length?'':' open')+'><summary>Helper files, not the full model · '+helpers.length+'</summary>'+draw(helpers)+'</details>':'')+
   '<p class="mfNote">“Fits” is an estimate from the file size. Long chats need extra memory.</p>';
  return '<div class="inside review sourceReview mfDialog">'+modelSteps(2)+'<h2>'+esc(v.repo.split('/')[1])+'</h2><p>Published by <b>'+esc(v.repo.split('/')[0])+'</b> · License '+esc(v.info?.license||'unknown')+'</p>'+body+
-  ((v.excluded||[]).length?'<details class="mfMore"><summary>Files Vault can’t offer · '+v.excluded.length+'</summary>'+v.excluded.map(e=>'<p>'+esc(e.file)+'<br><small>'+esc(e.reason)+'</small></p>').join('')+'</details>':'')+
+  ((v.excluded||[]).length?'<details class="mfMore"><summary>Files Vault can’t offer · '+v.excluded.length+'</summary>'+v.excluded.map(e=>'<p class="canCopy">'+esc(e.file)+'<br><small>'+esc(e.reason)+'</small></p>').join('')+'</details>':'')+
   '<small>File list read '+esc(stampText(v.at))+'</small><div class="actions spaced">'+
   (canDiscover()?btn('mf-load','Read the list again','recover',current||blocked?'soft':'primary',v.repo):btn('network','Network settings','cloud','soft'))+btn('openSource','Source details','verify','soft',topicKey('models',v.repo))+btn('close','Close')+'</div></div>'
 }

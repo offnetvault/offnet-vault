@@ -30,7 +30,7 @@ function fitCandidates(pc,all){
 function hardwareBlock(){
  const h=machine.info, retry=btn('readHardware','Refresh','recover','soft');
  if(machine.loading||(!h&&!machine.error))return '<div class="section" role="status">Reading system memory and graphics adapters…</div>';
- if(!h)return '<div class="section"><h3>Hardware unavailable</h3><p>'+esc(machine.error)+'</p>'+retry+'</div>';
+ if(!h)return '<div class="section"><h3>Hardware unavailable</h3><p class="canCopy">'+esc(machine.error)+'</p>'+retry+'</div>';
  const profiles=detectedProfiles(h);
  machine.index=Math.max(0,Math.min(profiles.length-1,machine.index));
  const focus=profiles[machine.index];

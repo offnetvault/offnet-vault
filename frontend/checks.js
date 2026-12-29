@@ -296,7 +296,7 @@ function additionActions(x,c,m){
  const reason=blocked?'':local?blockReason(true):manager?(deskHeld(x.id)?'Restore this item in Downloads first.':deckReason()):canDiscover()?blockReason():'Choose Online in Network settings to review a download.';
  const verify=local&&!blockReason(true)&&!state.last?.scan;
  const download=!blocked&&!local&&!reason;
- return (reason?'<p>'+esc(reason)+'</p>':'')+
+ return (reason?'<p class="canCopy">'+esc(reason)+'</p>':'')+
   (local&&state.last?.scan?'<p>Finish the paused scan before starting another verification.</p>':'')+
   '<div class="actions spaced">'+(local&&typeof shelfData!=='undefined'?btn('folder','Open folder','folder','soft',x.id):'')+(verify?btn('checkExtra','Verify locally','verify','primary',x.id):'')+
   (m.kind==='Model'&&typeof desk!=='undefined'?btn('compareOne','Compare models','list','soft',x.id):'')+

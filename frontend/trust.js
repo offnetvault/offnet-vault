@@ -19,7 +19,7 @@ function fileSecurityBox(f,index){
  '<div><b>File type</b><small>'+esc(type+date(r.checked))+'</small>'+
  (reason?'':'<p>Reads the first 4 KB or less offline.</p>'+btn('security-type','Check file type','search','soft',String(index)))+'</div>'+
  '<div><b>Microsoft Defender</b><small>'+esc(av+date(r.scanned))+'</small>'+
- (reason?'<p>'+esc(reason)+'</p>':'<p>'+explanation+'</p>'+(unavailable?'':offline?btn('network','Network settings','cloud','soft'):btn('security-review','Review Defender scan','verify','soft',String(index))))+
+ (reason?'<p class="canCopy">'+esc(reason)+'</p>':'<p>'+explanation+'</p>'+(unavailable?'':offline?btn('network','Network settings','cloud','soft'):btn('security-review','Review Defender scan','verify','soft',String(index))))+
  '</div><output aria-live="polite"></output></section>'
 }
 function fileProof(f,index,open,readOnly){
@@ -166,7 +166,7 @@ async function verifyLocalSigner(b,index){
     (x.at?trustRow('Checked',stampText(x.at)):'')+
     '<p>Signing does not establish that code is harmless or prove ownership of a repository. No revocation update was requested.</p>';
   result.scrollIntoView({block:'nearest'})
- }catch(err){result.textContent=err.message}
+ }catch(err){result.innerHTML='<p class="canCopy">'+esc(err.message)+'</p>'}
  finally{b.disabled=pin.disabled=day.disabled=false}
 }
 async function componentReport(){

@@ -205,6 +205,26 @@ window.fetch=async (endpoint,params)=>{
  return {ok:true,json:async()=>structuredClone(v)}
 };
 window.onerror=(msg,_,line)=>{document.title='Error '+msg+' '+line};
+// Words on the page don't turn blue when people click or drag. Folder names,
+// addresses and codes still can be copied. Note anything on the wrong side.
+const wrong=new Map();
+window.wrongText=()=>[...wrong].map(([where,text])=>' | '+text+' ('+where+')').join('');
+window.checkText=()=>{
+ for(const part of document.body.children){
+    if(part.tagName==='SCRIPT')continue;
+    const walk=document.createTreeWalker(part,NodeFilter.SHOW_TEXT);
+    for(let n;n=walk.nextNode();){
+       const box=n.parentElement;
+       if(!n.data.trim()||box.tagName==='TEXTAREA'||!box.checkVisibility())continue;
+       const plain=getComputedStyle(box).userSelect==='none',where=box.closest('dialog')?.id||'page';
+       const control=box.closest('button,summary,label,option'),name=box.closest('.filepath');
+       const code=/[A-Z]:\\\S|https?:\/\/\S|\b[0-9a-f]{32,}\b/i.test(n.data);
+       const why=control||box.closest('h1,h2,h3,h4,nav,.label')&&!name?plain?'':'turns blue':code&&plain?'can’t copy':'';
+       if(why)wrong.set(why+' '+where+': '+[box,box.parentElement].map(el=>el.tagName+'.'+el.className).join(' in '),n.data.trim().slice(0,40))
+    }
+ }
+};
+setInterval(checkText,150);
 """
 tests=r"""
 window.addEventListener('load',async()=>{
@@ -214,6 +234,7 @@ window.addEventListener('load',async()=>{
   const click=q=>{ok($(q),q);$(q).click()};
   const go=async id=>{click('#nav [data-id="'+id+'"]');await wait()};
   const fit=what=>{
+    checkText();
     ok(document.documentElement.scrollWidth<=innerWidth+1,'overflow '+what+' '+document.documentElement.scrollWidth);
     ok(!$('#modal').open||$('#modal').scrollWidth<=$('#modal').clientWidth+2,'modal '+what)
   };
@@ -633,7 +654,8 @@ with tempfile.TemporaryDirectory(prefix='vault-workspace-',ignore_cleanup_errors
         frame=temp/'sample.html'
         frame.write_text('<!doctype html><title>pending</title><style>body{margin:0;background:#101115}iframe{border:0;display:block}</style>'
           +f'<iframe width="{width}" height="920" srcdoc="{escape(body,quote=True)}"></iframe>'
-          +'<script>setTimeout(()=>document.title=document.querySelector("iframe").contentDocument.title,11500)</script>',encoding='utf8')
+          +'<script>setTimeout(()=>{const page=document.querySelector("iframe").contentWindow;'
+          +'document.title=page.document.title+page.wrongText()},11500)</script>',encoding='utf8')
         option='--dump-dom' if save is None else '--screenshot='+str(save)
         args=[chrome,'--headless=new','--user-data-dir='+str(temp/'profile'),'--disable-background-networking',
             '--disable-extensions','--disable-sync','--disable-component-update','--disable-default-apps',
@@ -642,7 +664,7 @@ with tempfile.TemporaryDirectory(prefix='vault-workspace-',ignore_cleanup_errors
         if reduced:args.insert(1,'--force-prefers-reduced-motion')
         result=subprocess.run(args,timeout=40,stdout=subprocess.PIPE,stderr=subprocess.PIPE,creationflags=subprocess.CREATE_NO_WINDOW,check=True)
         if save is None:
-            title=result.stdout.split(b'<title>',1)[-1].split(b'</title>')[0][:220]
+            title=result.stdout.split(b'<title>',1)[-1].split(b'</title>')[0][:30000]
             assert title==b'Library checks passed',(width,title,result.stderr[-90:])
             print(width,title.decode(),flush=True)
     if '--models' in sys.argv:
@@ -1500,17 +1522,30 @@ window.addEventListener('load',async()=>{
    drawActivity();ok($('#transfer [data-act="pause"]'),'direct pause');
    // Headless pages may not draw frames, so give the line its own timer.
    const nextFrame=window.requestAnimationFrame,stopFrame=window.cancelAnimationFrame;
-   window.requestAnimationFrame=f=>setTimeout(f,16);window.cancelAnimationFrame=clearTimeout;
-   const idle=st.job;st.job=state.job;page='down';state.job.speed=5e6;rates=[1e6,1e6];rateTime=Date.now();rateStep=1300;rateKey=state.job.file+state.job.phase;
+   window.requestAnimationFrame=f=>setTimeout(()=>f(1),16);window.cancelAnimationFrame=clearTimeout;
+   const idle=st.job;st.job=state.job;page='down';state.job.speed=5e6;
+   // An old peak is about to leave on the left. Nothing may jump, however busy
+   // this computer is, so each step is compared with the time it took.
+   const began=Date.now();
+   rates=Array.from({length:49},(_,i)=>[began-(48-i)*1300,i<2?90e6:5e6+i%3*1e6]);
+   rateKey=state.job.file+state.job.phase;rateClock=began-900;ratePeak=90e6;rateDrawn=began;
    drawActivity();
-   const line=()=>$('#speedLine').getAttribute('points');
-   rates.push(9e6);rateTime=Date.now();drawSpeedLine();const start=line();
-   ok(start.split(' ').length===3,'speed samples');
-   for(let i=0;i<5;i++)await wait();
-   const middle=line();
-   for(let i=0;i<20;i++)await wait();
-   const last=line();
-   ok(start!==middle&&middle!==last,'speed line glides '+[start,middle,last].join(' / '));
+   const line=()=>$('#speedLine').getAttribute('d').slice(1).split('C').map(p=>p.trim().split(' ').slice(-2).map(Number));
+   const first=line();let before=first,at=Date.now(),side=0,height=0,moves=0,looks=0;
+   while(Date.now()-began<3400){
+      await new Promise(r=>setTimeout(r,16));
+      const now=line(),took=Date.now()-at+40;at+=took-40;looks++;
+      for(const [x,y] of now){
+         const old=before.find(p=>Math.abs(p[0]-x)<6);
+         if(!old)continue;
+         side=Math.max(side,Math.abs(old[0]-x)/(took/100));
+         height=Math.max(height,Math.abs(old[1]-y)/(43*(1-Math.exp(-took/400))+.5))
+      }
+      moves+=now.at(-3)[0]!==before.at(-3)[0];before=now
+   }
+   ok(first.length===49&&before.length>=47,'speed readings '+before.length);
+   ok(Math.min(...first.map(p=>p[1]))<4&&first.slice(3).every(p=>p[1]>40)&&before.slice(3).some(p=>p[1]<12),'new scale after the peak');
+   ok(side<1.3&&height<1&&moves>looks*.8,'speed line glides '+[side,height,moves,looks]);
    window.requestAnimationFrame=nextFrame;window.cancelAnimationFrame=stopFrame;
    page='store';st.job=idle;
    state.job=st.job;drawActivity();

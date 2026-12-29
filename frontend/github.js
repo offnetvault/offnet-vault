@@ -198,7 +198,7 @@ function ghReleases(x,files,link){
    (exact?'<p class="warning">You requested '+esc(tag)+'. The saved inspection covers '+esc(review.tag)+'. Vault will keep those versions separate.</p>':'')+
    (visible.length?visible.sort((a,b)=>Number(b.fit==='likely')-Number(a.fit==='likely')).map(html).join(''):'<p>'+(other.length?'No clear match for this computer.':tag?'No matching release in your local records.':'No release files in your saved records yet.')+'</p>')+
    (other.length?'<details class="ghOther"><summary>Other platforms · '+other.length+'</summary>'+other.map(html).join('')+'</details>':'')+
-   (excluded.length?'<details class="ghOther"><summary>Excluded from Downloads · '+excluded.length+'</summary>'+excluded.map(e=>'<p>'+esc(e.file)+'<small>'+esc(e.reason)+'</small></p>').join('')+'</details>':'')+
+   (excluded.length?'<details class="ghOther"><summary>Excluded from Downloads · '+excluded.length+'</summary>'+excluded.map(e=>'<p class="canCopy">'+esc(e.file)+'<small>'+esc(e.reason)+'</small></p>').join('')+'</details>':'')+
    (!canDiscover()&&options.length?'<p>To add a new release, review it in Online mode. The queue stays unchanged until you approve an addition.</p>':'')
 }
 function ghCompanions(v){
@@ -209,7 +209,7 @@ function ghCompanions(v){
    const status=f?({missing:'Missing',changed:'Size changed',present:'Present by size'})[f.status]||'Check file':has?'No record':v?.error?'Could not check':v?.loading?'Looking in Vault…':'No linked record';
    return '<div class="ghAsset"><div><b>'+title+'</b><small>'+esc(status)+(f?' · '+size(f.size):'')+'</small><small>'+esc(f?.leaf||note)+'</small></div>'+
      (key==='guide'&&present?btn('gh-guide','Read offline','read','soft'):'')+'</div>'
- }).join('')+(has?'<small>Snapshot commit · '+esc(v.commit)+'</small><p>These companion files use a local record and are separate from Downloads. The guide is checked when opened. The ZIP has not been rehashed.</p>':'')+
+ }).join('')+(has?'<small class="canCopy">Snapshot commit · '+esc(v.commit)+'</small><p>These companion files use a local record and are separate from Downloads. The guide is checked when opened. The ZIP has not been rehashed.</p>':'')+
  (v?.error?'<p class="warning">'+esc(v.error)+'</p>':'')
 }
 function ghOffline(link){

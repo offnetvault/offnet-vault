@@ -6,7 +6,15 @@ button,input,select{font:inherit;color:inherit}
 button,select{border:1px solid var(--line);display:inline-flex;justify-content:center;align-items:center;gap:9px;cursor:pointer;background:var(--soft);border-radius:10px;min-height:40px;padding:0 15px;font-size:14px;font-weight:550;transition:background .16s,color .16s,border-color .16s}
 button:hover,select:hover{background:var(--hover)}
 button:disabled{opacity:.5;cursor:default}
-button,summary{-webkit-user-select:none;user-select:none}
+/* Like other Windows programs, words don't turn blue when you click or drag.
+   What people may want to copy still can be selected: folder names, addresses,
+   codes, messages, answers and passages from books. */
+body,dialog,button,summary,label,h1,h2,h3,h4,.label{user-select:none}
+input,textarea,pre,code,blockquote,.canCopy,.filepath,.hash,.notice,.warning,p.relWarn,.storeReason,
+[role=alert],[role=status],.dlPath,.dlTitle small,.locDefault strong,.locPath,.locDest b,.copyEntry .grow,
+.evidenceRow span,.findCall b,.restoreFile,.restoreMore p,.restoreEvidence p,
+.shortAnswer,.pairAnswer,.sourceCard p,.volumeErrors p{user-select:text}
+:is(button,summary,label) :not(input,textarea){user-select:none!important}
 button.primary{background:#ff904f;color:#201409;border-color:transparent;font-weight:660}
 button.primary:hover{background:#ffa76f}
 button.icon{padding:0;width:39px;height:39px;min-height:0;flex:none}
@@ -151,7 +159,7 @@ summary{cursor:pointer;overflow-wrap:anywhere}
 iframe{flex:1;background:white;border:0;min-width:0}
 #toast{position:fixed;bottom:23px;left:50%;transform:translateX(-50%);padding:13px 19px;border:1px solid var(--line);background:var(--soft);border-radius:12px;box-shadow:0 6px 35px #0005;z-index:8}
 @media(min-width:1660px){body{--w:253px}#shelf.grid{grid-template-columns:repeat(auto-fill,minmax(284px,1fr))}}
-@media(max-width:1180px){body{--w:205px}aside{padding-inline:10px}.brand{font-size:19px}.feature{width:63%}#shelf.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.list .eyebrow{display:none}.info{padding:13px}.card .bookmark{top:8px;right:8px}}
+@media(max-width:1180px){body{--w:212px}aside{padding-inline:10px}#nav .nav{gap:9px;padding-inline:10px}.brand{font-size:19px}.feature{width:63%}#shelf.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.list .eyebrow{display:none}.info{padding:13px}.card .bookmark{top:8px;right:8px}}
 @media(max-width:940px){body{--w:0px}aside{width:236px;transform:translateX(-100%)}body.menu aside{transform:none}body.menu #shade{position:fixed;inset:0;background:#020309aa;z-index:4;display:block!important}#menu{display:flex!important}.brand,header{height:78px}#search{width:41vw}.feature{padding:24px}#vista{object-fit:cover;object-position:68% 50%}}
 @media(max-width:720px){main{padding:0 16px 50px}header{height:auto;flex-wrap:wrap;gap:10px;padding:16px 0}header h1{font-size:23px}#mode{margin-left:auto}#search{width:100%;order:4}#shelf.grid{grid-template-columns:repeat(2,minmax(0,1fr))}#hero{min-height:248px}.feature{width:100%;padding:24px 19px}.desc{max-width:270px;font-size:14px}.feature h2{font-size:34px}#vista{object-position:68% 50%}.arrows{right:13px;bottom:14px}.dot,#count,.ticon,.list .cover,.readhead .soft svg{display:none}.activity{padding:13px;gap:9px;align-items:flex-start;flex-wrap:wrap}.activity .grow{min-width:100%}.activity .row{flex-wrap:wrap;gap:4px 8px}.activity small{font-size:12px}.list .info{display:block}.list .meta{width:auto;margin-top:5px}.info strong{font-size:15px}.toolbar{margin-top:20px}.tools{gap:6px;width:100%}.tools select{font-size:12px;min-width:0}.switch{margin-left:auto}.mobile{display:flex!important}.find{display:none}.showmatches .find{display:block;width:100%}.showmatches iframe{display:none}.readhead{padding:0 8px;gap:6px}.readhead button{padding:0 9px}.inside{padding:20px}}
 @media(max-width:480px){#shelf.grid{gap:10px}.info{padding:10px}.card .bookmark{width:26px;height:26px}.meta,.badge{font-size:11px;gap:4px}.meta{flex-wrap:wrap}.eyebrow{font-size:9px}.info strong{font-size:14px;white-space:normal;line-height:1.22}.item{display:flex;align-items:stretch;flex-direction:column;justify-content:start;gap:0}.grid .info{flex:1;display:flex;flex-direction:column}.meta{margin-top:auto}.list .item{flex-direction:row}.list .bookmark{top:50%}.feature .primary{font-size:13px;padding:0 11px}.arrows{bottom:26px}.arrows .icon{height:28px;width:28px}#hero .bookmark{width:34px}.fade{background:linear-gradient(90deg,#130f1cf0,#1a121851)}}

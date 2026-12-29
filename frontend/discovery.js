@@ -414,7 +414,7 @@ function releaseFiles(v){
     '<div class="actions spaced">'+(v.kind==='models'&&!adapter?btn('compareRelease','Compare','list','soft',i):'')+
     (already?'<small>'+esc(status)+'</small>':canDiscover()&&!stale?btn('reviewQueue',multi?'Review all parts':'Review addition','plus','soft',i):'')+'</div></details>'
  }).join('');
- return warning+'<h3>Files you can add · '+options.length+'</h3>'+(list||noReleaseFiles(v))+(excluded.length?'<details class="releaseChoice"><summary>Excluded · '+excluded.length+'</summary>'+excluded.map(e=>'<p>'+esc(e.file)+'<br><small>'+esc(e.reason)+'</small></p>').join('')+'</details>':'')
+ return warning+'<h3>Files you can add · '+options.length+'</h3>'+(list||noReleaseFiles(v))+(excluded.length?'<details class="releaseChoice"><summary>Excluded · '+excluded.length+'</summary>'+excluded.map(e=>'<p class="canCopy">'+esc(e.file)+'<br><small>'+esc(e.reason)+'</small></p>').join('')+'</details>':'')
 }
 function openSource(key){
  const [kind,repo]=key.split(':');

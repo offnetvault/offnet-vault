@@ -228,7 +228,7 @@ async function searchBook(){
   $('#full').disabled=!d.full;$('#count').textContent=d.count.toLocaleString()+' entries';
   if(!d.title&&d.full)$('#full').checked=true;
   out.innerHTML=term?d.results.map(r=>btn('article',r[0]||r[1],'','result',r[1])).join('')||'<p>No matches. Try another phrase.</p>':'<p>Search inside this archive. Select a result to read it here.</p>';
- }catch(e){out.textContent=e.message}
+ }catch(e){out.innerHTML='<p class="canCopy">'+esc(e.message)+'</p>'}
 }
 // Resolve links against the actual document, including browser normalization
 // of relative paths. Keep only destinations in the currently open book.

@@ -20,7 +20,7 @@ function storagePanel(s){
  }).join('');
  const entries=s.places.map(p=>{
    const main=p.key==='archive',used=['Models','GitHub'].some(role=>storageDefault(s,role)===p.key);
-   return '<div class="locEntry"><span class="locDrive '+(p.connected?'':'locOffline')+'">'+icon(p.connected?'drive':'alert',21)+'</span><div class="grow"><b>'+esc(p.path)+'</b><small>'+
+   return '<div class="locEntry"><span class="locDrive '+(p.connected?'':'locOffline')+'">'+icon(p.connected?'drive':'alert',21)+'</span><div class="grow"><b class="canCopy">'+esc(p.path)+'</b><small>'+
      (main?'Original archive':p.assigned+' assigned '+(p.assigned===1?'item':'items'))+' · <span class="'+(p.connected?'':'locOffline')+'">'+freeLabel(p)+'</span></small></div>'+
      (edit&&!main?'<div class="locButtons">'+(!p.connected?btn('loc-link','Reconnect','folder','soft',p.key):'')+(!used&&!p.assigned?btn('loc-forget','Forget','','',p.key):'')+'</div>':'')+'</div>'
  }).join('');
@@ -56,7 +56,7 @@ function storageForm(key){
    '<p>'+(p?'Locate the same folder on the original drive. Vault will check its identity before reconnecting.':
    'Choose a local drive and a new or empty folder outside your archive. For nested folders, the parent must already exist.')+'</p>'+
    '<div class="locFields"><label>Drive<select id="locDrive">'+options+'</select></label><label>Folder on drive<input id="locPath" autocomplete="off" maxlength="197" value="'+esc(folder)+'"></label></div>'+
-   '<p>'+(p?'Previous location · '+esc(p.path):'Example · Archive\\Vault Downloads. You can also paste a full drive path. No files will be moved.')+'</p>','preview','Review folder',key)
+   '<p class="canCopy">'+(p?'Previous location · '+esc(p.path):'Example · Archive\\Vault Downloads. You can also paste a full drive path. No files will be moved.')+'</p>','preview','Review folder',key)
 }
 function storageChoice(role){
  const assign=!role,s=assign?batchRequest.storage:storageInfo;
@@ -166,7 +166,7 @@ function copyOptions(s,edit){
    if(!p)return '';
    const active=state.job.active&&state.job.local_copy&&state.job.ids?.includes(t.id);
    return '<div class="locEntry"><span class="locDrive '+(c.retained?'':'locOffline')+'">'+icon(c.retained?'folder':'pause',18)+'</span>'+
-     '<div class="grow"><b>'+esc(copyLabel(t))+'</b><small>'+(c.retained?'Previous copy':active?'Copy in progress':'Unfinished copy')+' · '+esc(p.path)+'</small></div>'+
+     '<div class="grow"><b>'+esc(copyLabel(t))+'</b><small class="canCopy">'+(c.retained?'Previous copy':active?'Copy in progress':'Unfinished copy')+' · '+esc(p.path)+'</small></div>'+
      (edit&&p.connected&&t.eligible?btn('loc-continue',c.retained?'Switch back':'Review & resume',c.retained?'recover':'right','soft',t.id+','+p.key):
       !p.connected?'<small class="locOffline">Reconnect drive</small>':!t.eligible?'<small>Check source</small>':'')+'</div>'
  })).join('');
@@ -201,7 +201,7 @@ function copyChoice(s,id,key){
     '<div class="actions">'+btn('page','Open Storage','drive','primary','storage')+btn('close','Close')+'</div></div>');return
  }
  storageDialog('Choose a destination','<b class="copyName">'+esc(copyLabel(t))+'</b>'+
-   '<p>'+size(t.bytes)+' · '+t.files+(t.files===1?' file':' files')+' · From '+esc(storagePlace(s,t.from).path)+'</p>'+
+   '<p class="canCopy">'+size(t.bytes)+' · '+t.files+(t.files===1?' file':' files')+' · From '+esc(storagePlace(s,t.from).path)+'</p>'+
    '<label>Use a copy in<select id="copyTarget">'+storagePicker({places:targets},key||targets[0].key)+'</select></label>'+
    '<div id="copyMode"></div><p>Other versions, vision adapters and queued downloads stay in their current folders.</p>','check-copy','Review copy',t.id);
  const pick=$('#copyTarget');
@@ -223,7 +223,7 @@ async function reviewLocalCopy(id){
  const saved=v.bytes-v.needed;
  const body='<b class="copyName">'+esc(copyLabel(v))+'</b>'+
    '<div class="copyRoute">'+[['Current folder',v.source],['Use after verification',v.path]].map(([label,path])=>
-   '<div>'+icon('drive',19)+'<span><small>'+label+'</small><strong>'+esc(path)+'</strong></span></div>').join('')+'</div>'+
+   '<div>'+icon('drive',19)+'<span><small>'+label+'</small><strong class="canCopy">'+esc(path)+'</strong></span></div>').join('')+'</div>'+
    '<div class="copySize"><span><small>Space needed</small><b>'+size(v.needed)+'</b></span><span><small>To verify</small><b>'+size(v.bytes)+'</b></span></div>'+
    (saved&&!recheck?'<small>'+size(saved)+' already saved at the destination</small>':'')+
    '<p>The library switches only after every SHA-256 check passes. Your current files stay on disk. No internet connection is needed.</p>'+
@@ -231,7 +231,7 @@ async function reviewLocalCopy(id){
    (v.fresh?'<p class="locOffline">Vault will keep previous partial files and start unfinished files from zero.</p>':'')+
    '<details class="copyParts"><summary>'+v.files.length+(v.files.length===1?' file':' files')+' · Paths and checksums</summary>'+
    v.files.map(f=>'<div><b>'+esc(f.file)+'</b><small>'+size(f.bytes)+' · '+({check:'Verify existing copy',resume:'Compare and resume',copy:'New copy'})[f.target.action]+'</small>'+
-     '<small>'+esc(v.path+'\\Additions\\'+v.role+'\\'+v.id+'\\'+f.file)+'</small><code>'+esc(f.sha256)+'</code></div>').join('')+'</details>';
+     '<small class="canCopy">'+esc(v.path+'\\Additions\\'+v.role+'\\'+v.id+'\\'+f.file)+'</small><code>'+esc(f.sha256)+'</code></div>').join('')+'</details>';
  storageReview=v.enough?{...fields,token:v.token,approved:true}:null;
  if(!v.enough){
    show('<div class="inside review locDialog"><h2>More space needed</h2>'+body+'<p class="warning">Leave at least 5 GB free on the destination drive.</p>'+btn('close','Close')+'</div>');return

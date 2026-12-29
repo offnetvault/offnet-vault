@@ -190,10 +190,10 @@ function confirmRestore(selection,plan){
 function restoreReport(el,v,request){
  const count=k=>v.groups.filter(g=>restoreBucket(g)===k).length;
  const summary=[['all','All entries',v.groups.length],['candidate','Missing here',count('candidate')],['attention','Needs review',count('attention')],['present','Already here',count('present')]];
- const spaces=v.space.map(d=>'<div class="restoreSpace"><span class="grow"><b>'+esc(d.folders.join(' · '))+'</b><small>'+size(d.needed)+' for missing files · '+size(d.reserve)+' reserve</small></span><b class="'+(d.enough?'positive':'warning')+'">'+(d.free==null?'Check free space':size(d.free)+' free'+(d.enough?'':' · Low space'))+'</b></div>').join('');
+ const spaces=v.space.map(d=>'<div class="restoreSpace"><span class="grow"><b class="canCopy">'+esc(d.folders.join(' · '))+'</b><small>'+size(d.needed)+' for missing files · '+size(d.reserve)+' reserve</small></span><b class="'+(d.enough?'positive':'warning')+'">'+(d.free==null?'Check free space':size(d.free)+' free'+(d.enough?'':' · Low space'))+'</b></div>').join('');
  el.innerHTML='<div class="restoreResult section"><div class="label">Comparison · '+esc(v.id.slice(0,10))+'</div>'+
    '<div class="restoreHead"><h2 tabindex="-1">Library comparison</h2>'+btn('restore-again','Compare again','recover','soft')+'</div>'+
-   '<p>'+esc(v.path)+' · '+v.files+(v.files===1?' file':' files')+' · '+size(v.bytes)+' listed</p>'+
+   '<p class="canCopy">'+esc(v.path)+' · '+v.files+(v.files===1?' file':' files')+' · '+size(v.bytes)+' listed</p>'+
    '<div class="restoreMetrics" role="group" aria-label="Filter comparison">'+summary.map(([key,label,n])=>'<button data-view="'+key+'" aria-pressed="'+(key==='all')+'"><span>'+label+'</span><b>'+n+'</b></button>').join('')+'</div>'+
    '<p>'+(v.needed?'<b>'+size(v.needed)+'</b> in missing files with matching backup sizes. ':'')+'Each split model counts as one entry. This comparison checks sizes and saved records. It does not reread file contents or confirm the publisher.</p>'+
    spaces+'<div class="restoreChoices"></div><label class="search">'+icon('search',16)+'<input id="restoreQuery" type="search" aria-label="Filter backup files" placeholder="Find a file or project"></label>'+

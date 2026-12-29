@@ -8,7 +8,8 @@ const sections={
  media:{name:'Creative studio',icon:'ai'},models:{name:'Find a model',icon:'ai'},github:{name:'GitHub',icon:'software'},updates:{name:'Project updates',icon:'clock'},releases:{name:'App updates',icon:'down'},
  health:{name:'Archive health',icon:'verify'},readiness:{name:'Offline readiness',icon:'ok'},storage:{name:'Storage',icon:'drive'},machines:{name:'Computers',icon:'software'},history:{name:'Activity',icon:'list'}
 };
-let rates=[],rateKey='',rateTime=0,rateStep=1300,rateFrame=0;
+// Speed readings as [time, bytes per second], and the moment the graph is showing.
+let rates=[],rateKey='',rateClock=0,ratePeak=0,rateDrawn=0,rateFrame=0;
 let archiveReport, feed, activePanel=0, persistence=Promise.resolve();
 const modes=['offline','restricted','online'];
 const labelMode=m=>m==='offline'?'Offline':m==='restricted'?'Restricted':'Online';
@@ -61,14 +62,18 @@ function drawActivity(){
   const name=j.active&&j.restore_set?'Restoring files':j.active&&j.local_copy?'Copy & switch':j.active&&j.recovery?'Local recovery':j.active&&j.backup?'Local backup':j.active&&j.verify?(j.smart?'Checking changes':'Archive verification'):x?.name||(j.file?j.file.split('/').pop():'Preparing selection');
   html='<div class="activity"><div class="ticon">'+icon(checking?'verify':'down',22)+'</div><div class="grow"><div class="row"><b>'+esc(name)+'</b><span class="progress">'+(n*100/Math.max(1,d)).toFixed(1)+'%</span><small class="speed">'+esc(rate+(speed&&n<d?' · '+eta((d-n)/speed)+' left':''))+'</small></div>'+bar(n,d)+'<div class="row muted"><small>'+esc(detail)+'</small><small>'+size(n)+' / '+size(d)+'</small></div></div>'+(j.active&&j.local_copy?(page==='storage'?btn('pause','Pause','pause','soft'):btn('page','View','right','soft','storage')):j.active&&j.restore_set?(page==='restore'?btn('pause','Pause','pause','soft'):btn('page','View','right','soft','restore')):j.active&&j.recovery?(page==='recovery'?btn('pause','Pause','pause','soft'):btn('page','View','right','soft','recovery')):j.backup?(page==='backup'?btn('pause','Pause','pause','soft'):btn('page','View','right','soft','backup')):page==='store'&&j.active&&!j.verify?btn('pause',j.ids?.length>1?'Pause all':'Pause','pause','soft'):page!=='down'?btn('page','View','right','soft','down'):j.active?btn('pause',!j.verify&&j.ids?.length>1?'Pause all':'Pause','pause','soft'):'')+'</div>';
  }
- if(page==='down'&&active){
+ if(active){
+    // Keep readings on every page, so the graph is complete when you come back.
     const key=j.verify?'verify':j.active?j.file+j.phase:old.id;
-    if(rateKey!==key){rateKey=key;rates=[];rateTime=0}
-    const now=Date.now();
-    if(now-rateTime>1100){rateStep=rateTime?Math.min(3000,now-rateTime):1300;rates.push(j.active?j.speed:stat(old.id).speed||0);rates=rates.slice(-46);rateTime=now}
-    const peak=Math.max(...rates,1);
+    const now=Date.now(),since=now-(rates.at(-1)?.[0]||0);
+    if(rateKey!==key||since<0||since>15000){rateKey=key;rates=[];rateClock=0}
+    if(!rates.length||since>1100)rates.push([now,j.active?j.speed:stat(old.id).speed||0]);
+    while(rates.length>2&&rates[1][0]<now-68000)rates.shift()
+ }
+ if(page==='down'&&active){
+    const peak=Math.max(...rates.map(([,speed])=>speed),1);
     const remaining=j.active?j.ids.filter(k=>by[k]&&!ready(k)):[],extra=activeBytesLeft(j);
-    html+='<div class="section chart"><div class="row"><b>'+(j.local_copy?'Copy':j.recovery?'Recovery':j.backup?'Backup':j.verify||j.phase==='Verifying'?'Verification':'Transfer')+' speed</b><small>Peak '+size(peak>1?peak:0)+'/s</small></div><svg viewBox="0 0 600 50" width="100%" height="50" preserveAspectRatio="none" role="img" aria-label="Recent speed"><polyline id="speedLine" fill="none" stroke="#ff884d" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+(extra?'<small>Estimated batch remaining · '+size(extra)+'</small>'+forecastLine(extra):remaining.length>1&&!j.verify?'<small>'+remaining.length+' items left · '+size(remain(remaining))+'</small>'+forecastLine(remain(remaining),state.planner.scheduled?state.planner.plan:null):'')+'</div>'
+    html+='<div class="section chart"><div class="row"><b>'+(j.local_copy?'Copy':j.recovery?'Recovery':j.backup?'Backup':j.verify||j.phase==='Verifying'?'Verification':'Transfer')+' speed</b><small>Peak '+size(peak>1?peak:0)+'/s</small></div><svg viewBox="0 0 600 50" width="100%" height="50" preserveAspectRatio="none" role="img" aria-label="Recent speed"><path id="speedLine" fill="none" stroke="#ff884d" stroke-width="2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>'+(extra?'<small>Estimated batch remaining · '+size(extra)+'</small>'+forecastLine(extra):remaining.length>1&&!j.verify?'<small>'+remaining.length+' items left · '+size(remain(remaining))+'</small>'+forecastLine(remain(remaining),state.planner.scheduled?state.planner.plan:null):'')+'</div>'
  }
  if(page==='down'&&j.active){
    const hint=speedAdvice(j,state.cap);
@@ -91,25 +96,39 @@ function drawActivity(){
  drawSpeedLine();
  updateOriginalTotals(p,state.size)
 }
-// The newest sample slides in over the time between two samples, so the line
-// moves steadily. `part` runs from 0 (previous sample) to 1 (newest sample).
-function speedPoints(list,part){
- const end=list.length-1;
- if(end<1)return '';
- const before=Math.max(...list.slice(0,-1),1),peak=before+(Math.max(...list,1)-before)*part;
- return list.map((v,i)=>{
-    const value=i===end?list[end-1]+(v-list[end-1])*part:v;
-    return [(i===end?600:600-(end-i-1+part)*13).toFixed(1),Math.max(3,46-43*value/peak).toFixed(1)].join(',')
- }).join(' ')
+// A rounded line through every reading. The right edge is the moment in `clock`
+// and the width is one minute. The slopes keep it between neighboring readings,
+// so it never shows a speed that wasn't measured.
+function speedPath(list,clock,peak){
+ const p=list.map(([time,speed])=>[600+(time-clock)/100,46-43*Math.min(1,speed/peak)]);
+ const rise=p.slice(1).map(([x,y],i)=>(y-p[i][1])/(x-p[i][0]));
+ const slope=p.map((_,i)=>{
+    const a=rise[i-1]??rise[i],b=rise[i]??a;
+    return a*b>0?2*a*b/(a+b):0
+ });
+ return p.map(([x,y],i)=>{
+    if(!i)return 'M'+x.toFixed(2)+' '+y.toFixed(2);
+    const [u,v]=p[i-1],h=(x-u)/3;
+    return 'C'+[u+h,v+slope[i-1]*h,x-h,y-slope[i]*h,x,y].map(n=>n.toFixed(2)).join(' ')
+ }).join('')
 }
-function drawSpeedLine(){
+// The graph stays a moment behind the newest reading and moves at a steady pace.
+// It slows down when a reading is late and eases to a new scale, so nothing jumps.
+function drawSpeedLine(frame){
  cancelAnimationFrame(rateFrame);
  const line=$('#speedLine');
- if(!line||!rates.length)return;
+ if(!line||rates.length<2)return;
+ const now=Date.now(),passed=Math.min(250,Math.max(0,now-rateDrawn));
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const part=still?1:Math.min(1,(Date.now()-rateTime)/rateStep);
- line.setAttribute('points',speedPoints(rates,part));
- if(part<1)rateFrame=requestAnimationFrame(drawSpeedLine)
+ if(frame&&passed<10){rateFrame=requestAnimationFrame(drawSpeedLine);return}
+ rateDrawn=now;
+ const newest=rates.at(-1)[0],ahead=newest-rateClock,fresh=still||ahead<0||ahead>6000;
+ if(fresh)rateClock=still?newest:Math.max(rates[0][0],newest-1700);
+ else rateClock+=passed*Math.min(ahead>3000?1.2:1,ahead/400);
+ const top=Math.max(...rates.filter(([time],i)=>(rates[i+1]?.[0]??time)>rateClock-60000).map(([,speed])=>speed),1);
+ ratePeak=fresh?top:ratePeak+(top-ratePeak)*(1-Math.exp(-passed/400));
+ line.setAttribute('d',speedPath(rates,rateClock,ratePeak));
+ if(!still)rateFrame=requestAnimationFrame(drawSpeedLine)
 }
 function stopExplanation(message){
  if(/timed out|deadline has elapsed/i.test(message))return 'Connection timed out. Review saved progress in Downloads.';
@@ -138,7 +157,7 @@ function reviewPausedScan(last){
    (last.smart?'<p>This scan checks changes. Previous successful checks can be reused across scans.</p>':'')+
    '<div class="summary">'+last.ids.map(id=>'<div class="line">'+esc(by[id]?.name||id)+'</div>').join('')+'</div>'+
    '<p>Resume keeps the original order. For an independent check of every byte, start a fresh scan.</p>'+
-   (reason?'<p>'+esc(reason)+'</p>':'<div class="actions">'+btn('resumeScan','Resume scan','verify','primary',last.seq)+
+   (reason?'<p class="canCopy">'+esc(reason)+'</p>':'<div class="actions">'+btn('resumeScan','Resume scan','verify','primary',last.seq)+
    (last.ids.every(k=>by[k])?btn('verifySet','Review fresh scan','search','soft',last.ids.join(',')):'')+'</div>')+
    '<div class="actions spaced">'+btn('close','Cancel')+'</div></div>')
 }
@@ -292,7 +311,7 @@ function readiness(){
 }
 function storage(){
  const totals=catalog.groups.map(g=>{const a=items.filter(x=>x.group===g.id);return [g,a.reduce((n,x)=>n+x.bytes,0),a.reduce((n,x)=>n+stat(x.id).n,0)]});
- return '<div id="locations" class="section" aria-live="polite">Checking storage locations…</div><div class="section driveTarget"><span class="dashGlyph">'+icon('drive',23)+'</span><div class="grow"><div class="label">Original archive</div><strong>'+esc(state.root)+'</strong><small>Titles from the catalog stay here. New folders apply to additions from other sources.</small></div>'+btn('page','Back up to another drive','drive','soft','backup')+'</div><div class="metrics">'+pill(size(state.total),'Drive capacity')+pill(size(state.free),'Free now')+pill(size(Math.max(0,state.total-state.free)),'Used on this drive')+'</div>'+driveCard()+'<div class="section"><div class="label">Manual checklist</div><h2>Optional extras</h2><p>Plan space for 30 optional entries including installers, maps and creative tools. Check what overlaps the original collection.</p>'+btn('extraList','Review extras','list','soft')+'</div><div class="section"><h2>Drive capacity calculator</h2><p>This estimates how many copies of the original collection fit on an empty drive. Manage download folders at the top of this page.</p><div class="row"><input aria-label="New drive capacity in terabytes" type="number" id="futureSize" min="0.1" max="1000" step="0.1" value="4"> TB <strong class="grow" id="capacityEstimate" aria-live="polite"></strong></div></div><div class="section"><h2>Original collection</h2>'+totals.map(([g,sum,n])=>'<div class="groupRow"><div class="row"><b>'+esc(g.title)+'</b><small>'+size(n)+' / '+size(sum)+'</small></div>'+bar(n,sum)+'</div>').join('')+'</div>'
+ return '<div id="locations" class="section" aria-live="polite">Checking storage locations…</div><div class="section driveTarget"><span class="dashGlyph">'+icon('drive',23)+'</span><div class="grow"><div class="label">Original archive</div><strong class="canCopy">'+esc(state.root)+'</strong><small>Titles from the catalog stay here. New folders apply to additions from other sources.</small></div>'+btn('page','Back up to another drive','drive','soft','backup')+'</div><div class="metrics">'+pill(size(state.total),'Drive capacity')+pill(size(state.free),'Free now')+pill(size(Math.max(0,state.total-state.free)),'Used on this drive')+'</div>'+driveCard()+'<div class="section"><div class="label">Manual checklist</div><h2>Optional extras</h2><p>Plan space for 30 optional entries including installers, maps and creative tools. Check what overlaps the original collection.</p>'+btn('extraList','Review extras','list','soft')+'</div><div class="section"><h2>Drive capacity calculator</h2><p>This estimates how many copies of the original collection fit on an empty drive. Manage download folders at the top of this page.</p><div class="row"><input aria-label="New drive capacity in terabytes" type="number" id="futureSize" min="0.1" max="1000" step="0.1" value="4"> TB <strong class="grow" id="capacityEstimate" aria-live="polite"></strong></div></div><div class="section"><h2>Original collection</h2>'+totals.map(([g,sum,n])=>'<div class="groupRow"><div class="row"><b>'+esc(g.title)+'</b><small>'+size(n)+' / '+size(sum)+'</small></div>'+bar(n,sum)+'</div>').join('')+'</div>'
 }
 function detailExtra(x){
  $('#modal .inside h3').insertAdjacentHTML('beforebegin','<p>'+btn('inspectLocal','File security','verify','soft',x.id)+'</p>');
@@ -323,7 +342,7 @@ async function panel(){
     else{
        feed=await data('/api/discover');if(seq===activePanel&&page===k)mountDiscovery(el,k)
     }
- }catch(e){el.textContent=e.message}
+ }catch(e){el.innerHTML='<p class="canCopy">'+esc(e.message)+'</p>'}
 }
 async function queueExtras(){
  return loadDownloads()
@@ -413,7 +432,7 @@ function driveCard(){
  return '<section class="section" id="driveCheck"><div class="row"><h2>Drive connection</h2>'+(!drivePending?btn('driveInfo','Refresh','drive'):'')+'</div>'+
  (drivePending?'<p>Reading Windows drive information…</p>':d?.bus?'<p>'+[d.bus,d.link,d.health?'Windows health · '+d.health:'',d.model].filter(Boolean).map(esc).join(' · ')+'</p>'+
  (d.limited?'<p class="warning">This drive supports SuperSpeed but is connected at a slower USB speed. After all work stops, safely eject it and try a USB 3 port and SuperSpeed cable.</p>':'')+
- '<small>Reported by Windows. This does not test file contents or predict drive failure.</small>':'<p>'+esc(d?.message||'Check connection speed and Windows drive health without reading archive contents.')+'</p>')+'</section>'
+ '<small>Reported by Windows. This does not test file contents or predict drive failure.</small>':'<p class="canCopy">'+esc(d?.message||'Check connection speed and Windows drive health without reading archive contents.')+'</p>')+'</section>'
 }
 async function refreshDrive(force=false){
  if(drivePending||(!force&&(state.preview||Date.now()-driveAt<300000)))return;

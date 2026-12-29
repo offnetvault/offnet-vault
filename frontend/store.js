@@ -178,7 +178,7 @@ function storePlan(){
   !empty&&state.mode==='offline'?'You can review files offline. Choose Restricted in Network settings to allow catalog downloads.':!empty&&deviceOffline()?networkBlock():'';
  return '<div class="storePlanTop"><h3>Your selection</h3>'+(empty?'':btn('store-clear','Clear','','soft'))+'</div>'+
   (files?'<div class="storeLines">'+files+'</div>':'<p>Add one item or choose a ready-made set. You can remove anything before approval.</p>')+
-  '<div class="storeDestination">'+icon('drive',22)+'<span><small>Saving to</small><b>'+esc(state.root)+'</b></span></div>'+
+  '<div class="storeDestination">'+icon('drive',22)+'<span><small>Saving to</small><b class="canCopy">'+esc(state.root)+'</b></span></div>'+
   '<div class="storeMeasure"><span>Free space</span><b>'+(Number.isFinite(p.free)?size(p.free):'Unknown')+'</b></div>'+
   '<div class="storeMeasure"><span>Kept free</span><b>'+size(p.reserve)+'</b></div>'+
   (p.saved?'<div class="storeMeasure"><span>Already saved</span><b>'+size(p.saved)+'</b></div>':'')+
@@ -251,7 +251,7 @@ function storeOffline(e){
  const host=$('#panel');
  if($('#modal').open)$('#modal').close();
  if(!$('#storeResults')&&$('[data-act="store-retry"]'))return;
- host.innerHTML='<div class="section"><h2>Can’t read your Vault</h2><p>Check that the app is running and reconnect the drive. Your selection is still here.</p><p>'+esc(e.message)+'</p>'+btn('store-retry','Try again','recover','primary')+'</div>'
+ host.innerHTML='<div class="section"><h2>Can’t read your Vault</h2><p>Check that the app is running and reconnect the drive. Your selection is still here.</p><p class="canCopy">'+esc(e.message)+'</p>'+btn('store-retry','Try again','recover','primary')+'</div>'
 }
 function storeWeightBytes(x){
  // Mixed image pipelines also require separate components outside GGUF.

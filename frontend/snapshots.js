@@ -179,7 +179,7 @@ function ghBindRelease(result,release){
    if(!item){target.innerHTML='';return}
    const f=item.files[0],destination=result.githubRoot?result.githubRoot.replace(/[\\/]$/,'')+'\\'+f.path.replaceAll('/','\\'):'Check Storage before adding';
    target.innerHTML='<small>'+esc(ghPlatform(f.path.split('/').pop(),gh.platform).label)+' · Published SHA-256</small><code>'+esc(f.digest)+'</code>'+
-     '<small>'+esc(f.url)+'</small><small>Proposed release destination</small><code>'+esc(destination)+'</code><div class="actions spaced"><button id="ghReleaseOnly" class="soft">Review release only</button></div>';
+     '<small class="canCopy">'+esc(f.url)+'</small><small>Proposed release destination</small><code>'+esc(destination)+'</code><div class="actions spaced"><button id="ghReleaseOnly" class="soft">Review release only</button></div>';
    $('#ghReleaseOnly').onclick=()=>{
        if(!canDiscover()||!$('#modal').open)return;
        if(!ghSavedTags(release.repo).some(v=>v.token===release.token&&v.observation?.available)){

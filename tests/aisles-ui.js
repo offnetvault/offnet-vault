@@ -13,6 +13,7 @@ window.addEventListener('load',async()=>{
  const type=(q,text)=>{const box=$(q);box.focus();box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}))};
  const fit=where=>{
    ok(document.documentElement.scrollWidth<=innerWidth+1,'layout '+where+' '+document.documentElement.scrollWidth);
+   ok([...$$('#nav .nav')].every(b=>b.offsetHeight<41),'menu on one line '+innerWidth);
    for(const e of $$('#storeBar,.storeSearch,.aisle,.aisle>summary,.aisleRow,.aisleRow .storeItem,.aisleMore,.storeEmpty,#modal[open]'))
      if(e.clientWidth&&seen(e))ok(e.scrollWidth<=e.clientWidth+2,'overflow '+where+' '+e.className+' '+e.scrollWidth+'/'+e.clientWidth)
  };

@@ -137,7 +137,7 @@ function importDialog(){
        if(token!==fileTicket||out!==$('#importResult'))return;
        out.innerHTML=importOptions(v);incoming=v;
        out.onchange=updateImport;updateImport()
-    }catch(err){if(token===fileTicket){incoming=null;out.textContent=err.message}}
+    }catch(err){if(token===fileTicket){incoming=null;out.innerHTML='<p class="canCopy">'+esc(err.message)+'</p>'}}
  }
 }
 async function mergeSelected(b){

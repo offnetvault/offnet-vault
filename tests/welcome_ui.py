@@ -39,6 +39,10 @@ function check(v,m){if(!v)throw Error(m)}
 function fits(){check(document.documentElement.scrollWidth<=innerWidth,'overflow '+document.documentElement.scrollWidth)}
 (async()=>{
  await tick();fits();
+ // Words here don't turn blue when clicked. Folder names and messages can be copied.
+ const canCopy=q=>getComputedStyle(document.querySelector(q)).userSelect==='text';
+ check(!['h1','h2','.choices b','.choices span','#remember','#review','footer'].some(canCopy),'highlighted words');
+ check(['#path','#notice','#savedPath','#chosen','#error'].every(canCopy),'text to copy');
  for(const opName of ['open','create','restore']){
   document.querySelector('[data-op="'+opName+'"]').click();
   check(!$('select').hidden,'select');fits();

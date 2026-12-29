@@ -295,7 +295,7 @@ function extraList(){
        if(row.group!==group)return '';
        const overlap=row.related.map(id=>by[id]).filter(Boolean).map(x=>esc(x.name)+' · '+size(x.bytes)+' · '+(ready(x.id)?'on disk':'in catalog')).join('<br>');
        return '<article><div class="row"><b>'+esc(row.name)+'</b><label><input type="number" min="0" max="100000" step="any" aria-label="Extra GB for '+esc(row.name)+'" data-extra="'+i+'" placeholder="GB" value="'+esc(extraAllowances.get(i)??'')+'"> GB</label></div>'+
-        '<small>Manual / '+esc(row.folder)+'</small><p>'+esc(row.check)+'</p>'+
+        '<small class="canCopy">Manual / '+esc(row.folder)+'</small><p>'+esc(row.check)+'</p>'+
         (overlap?'<div class="relatedExtra"><b>Check existing items first</b><br>'+overlap+'</div>':'')+
         '<small class="extraSource">'+esc(row.source||'Local records')+'</small></article>'
     }).join('');
