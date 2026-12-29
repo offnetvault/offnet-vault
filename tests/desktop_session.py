@@ -1,4 +1,5 @@
 """Private test pipe for disposable desktop children. Older kits predate it."""
+import http.client
 import re
 import secrets
 import urllib.request
@@ -13,6 +14,24 @@ def begin(proc, version=None):
     pipe.write(f"WINDOW {key}\n".encode("ascii"))
     pipe.flush()
     return {"X-Vault-Window": key}
+
+
+class OnePiece(http.client.HTTPConnection):
+    """Send the header and body of a request together.
+
+    The service refuses some requests before it reads the body. If the body
+    came a moment later, Windows could drop the connection before the test
+    had read the refusal.
+    """
+    def send(self, data):
+        if self.sock is None:
+            self.connect()
+        self.unsent = getattr(self, "unsent", b"") + data
+
+    def getresponse(self):
+        data, self.unsent = self.unsent, b""
+        self.sock.sendall(data)
+        return super().getresponse()
 
 
 def local_client(origin, headers):
@@ -33,4 +52,8 @@ def local_client(origin, headers):
         def redirect_request(self, *args):
             raise RuntimeError("Unexpected redirect")
 
-    return urllib.request.build_opener(urllib.request.ProxyHandler({}), LocalOnly(), NoRedirect())
+    class Together(urllib.request.HTTPHandler):
+        def http_open(self, request):
+            return self.do_open(OnePiece, request)
+
+    return urllib.request.build_opener(urllib.request.ProxyHandler({}), LocalOnly(), NoRedirect(), Together())
