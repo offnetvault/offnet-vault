@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.31','Books stay offline in any browser','If you open Vault in an ordinary browser, a page in a saved book can no longer contact a website on its own. The normal Vault window already blocked this. Your books and settings stay as they are.'],
  ['0.46.30','Open a Vault you already have','Create a Vault now offers to open the folder if it already is a Vault, so nothing has to be deleted. If Vault cannot start, it says why, and where to get a missing Microsoft part. Feedback and App updates say where to go.'],
  ['0.46.29','Cancel a download','A paused download now has a Cancel button. It asks first, then deletes what was saved so far and takes the download off your list. Setup can copy your settings from an older version, so your favorites, queue and added items come along.'],
  ['0.46.28','A clearer Setup','Setup now has buttons that say what they do, and you can open Vault as soon as it finishes. Opening the same Setup file again offers to open Vault first. Removing it always asks once more, and your library, downloads and settings stay.'],

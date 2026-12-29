@@ -1,8 +1,15 @@
 # What changed
 
-## 0.46.30
+## 0.46.31
 
 The first version made for sharing.
+
+- Pages in a saved book can no longer contact a website on their own when Vault runs in an ordinary browser (Open Vault.cmd). Before, a page made for that purpose could do it, even in Offline mode. The normal Vault window already blocked this.
+- A drawing opened from a book is shown as a plain picture.
+
+## 0.46.30
+
+Not published.
 
 - Create a Vault offers to open the folder if it already is a Vault. Nothing has to be deleted. If the folder holds other files, the app asks you to keep them and choose a different name.
 - When you open a Vault without your old settings, the app says that items you added are listed again once you copy those settings.
