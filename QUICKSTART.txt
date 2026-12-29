@@ -4,9 +4,9 @@ Getting started
 
 Open Offline Vault.exe. On a new installation, choose Create a Vault and
 review an empty folder on a local drive. Setup copies the built-in index.
-Only files you choose to download will take up library space. On disk
-starts empty. Browse catalog lists available items. AI models can be saved
-even when the computer would struggle to run them.
+Only files you choose to download will take up library space. My library
+starts empty. Download & Store lists what you can save. AI models can be
+saved even when the computer would struggle to run them.
 
 My library opens on saved titles. Choose All items + catalog in the filter
 to include optional downloads. Dashboard compares saved titles with verified
@@ -152,11 +152,12 @@ unsigned. It has no public release feed or trusted signing key. No update
 is downloaded or installed. Model and repository checks are separate
 under Project updates.
 
-Vault picks
+Suggestions
 
-Choose Vault picks in My library, AI Hub or Download & Store. Starter
-picks shows one idea per topic. Use the menu to see All picks or open
-a topic to compare options. Search across the list by name or purpose.
+Open Download & Store, or choose Suggestions in My library or AI Hub.
+A few to start with shows one idea per topic. Use the menu to see All
+suggestions or open a topic to compare options. The search box on this
+tab looks through every title, not only the suggestions.
 Choose a title for its source, format, required files and license label.
 A missing license label means you need to check the original terms.
 
@@ -167,10 +168,22 @@ This dated list works offline and is independent of online popularity.
 
 Download & Store
 
-Start with one title or open Ready-made sets. Add a set and remove
-unwanted items before review. The list uses the local catalog and includes catalog-
-only personal sets. It counts shared items once. Use AI Hub or
-GitHub for publisher listings and Downloads for previously added files.
+There are five tabs. Suggested is a short list to start with. AI models,
+Books & guides and Software hold every title in groups. Open a group, such
+as Qwen or Home & repair, to see what is inside and add what you want.
+Books & guides are to read. The Python program is in Software and its
+manual is in Books & guides. Ready-made sets add several titles at once.
+Remove unwanted items before review. Shared items count once.
+
+The search box looks through the open tab. If another tab has a match, a
+button takes you there. For anything else, Find another model searches
+Hugging Face and Find more on GitHub searches for programs. Both need
+Online mode and show you the search before it is sent. Vault saves
+programs. It never installs them.
+
+AI models reads how much memory this PC has when you open it, so each
+version can say if it should fit. The reading stays in the open window.
+It is not saved or sent. You can save a model that does not fit.
 
 Select a title for details. Can I store it? compares remaining bytes with
 drive space and leaves 5 GB free. Can I run it? offers a local memory
@@ -183,7 +196,7 @@ Review again. Approve download starts the selected files. No model or
 installer runs. An approval can expire or become invalid after a change.
 
 Pause in the progress bar. Review unfinished items to resume. For errors
-or items set aside, open Downloads. On disk lists saved catalog items.
+or items set aside, open Downloads. My library lists what you saved.
 Open folder reveals the files. A checksum verifies the expected bytes.
 A completed backup record is historical. Check that the copy still exists
 on another physical drive before relying on it.
@@ -710,9 +723,10 @@ A separate server can supply numbered citations without quoted lines.
 
 Memory estimates
 
-Open Local AI or Computers. Windows reports the RAM it can use, available
-RAM, logical processor count and dedicated memory for each graphics
-adapter. The app keeps this snapshot in the open tab. Refresh updates it.
+Open Local AI or Computers, or AI models in Download & Store. Windows
+reports the RAM it can use, available RAM, logical processor count and
+dedicated memory for each graphics adapter. The app keeps this snapshot
+in the open tab. Refresh updates it.
 No machine scan is saved. Select a memory pool to see matching GGUF
 weights. Include catalog adds missing models to the comparison only.
 Use Computers and Review new profile to edit a budget before saving it.

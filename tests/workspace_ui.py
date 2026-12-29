@@ -654,6 +654,15 @@ with tempfile.TemporaryDirectory(prefix='vault-workspace-',ignore_cleanup_errors
                 for width in [1360,390]:
                     browser(width,f"const captureStep='{step}';"+action,p/'local'/f'Find-model-{step}-{width}.png')
         sys.exit(0)
+    if '--aisles' in sys.argv:
+        action=(p/'tests/aisles-ui.js').read_text(encoding='utf8')
+        for width in [] if '--aisles-preview' in sys.argv else [1380,1024,820,390,320]:
+            browser(width,"const captureStep='';"+action)
+        if '--aisles-preview' in sys.argv:
+            jobs=[(step,width) for step in ['suggested','models','family','elsewhere','books','software'] for width in [1380,390]]
+            for step,width in jobs:
+                browser(width,f"const captureStep='{step}';"+action,p/'local'/f'Aisles-{step}-{width}.png')
+        sys.exit(0)
     if '--queue' in sys.argv:
         action=(p/'tests/queue-ui.js').read_text(encoding='utf8')
         for width in [1336,820,390,320]:
@@ -1033,7 +1042,8 @@ window.addEventListener('load',async()=>{
       click('[data-act="release-check"]');fit(mode);
       ok($('#relMode').innerText.includes(mode==='restricted'?'Restricted':'no online release feed'),'mode '+mode)
    }
-   ok(sampleCalls.filter(a=>a!=='storeInfo').join()==='appFiles,appSignatures'&&!pendingDownload&&!state.job.active,'unexpected '+sampleCalls);
+   // AI models read this PC's memory once, here on this PC. Nothing else may be asked.
+   ok(sampleCalls.filter(a=>a!=='storeInfo').join()==='appFiles,appSignatures,computer'&&!pendingDownload&&!state.job.active,'unexpected '+sampleCalls);
    document.title='Library checks passed'
  }catch(e){document.title='Failed '+e.message+' '+String(e.stack).split('\n')[1]?.slice(-65)}
 });"""
@@ -1088,7 +1098,7 @@ window.addEventListener('load',async()=>{
    task('chat');
    $('#query').value='Gemma';findInput();ok(suggested()==='gem12','task search');
    $('#query').value='unmatched';findInput();click('[data-act="store-reset-search"]');
-   ok(suggested()==='q9b'&&document.activeElement===$('#query'),'reset search');
+   ok(suggested()==='q9b'&&document.activeElement===$('#storeSearch')&&!$('#storeSearch').value,'reset search');
    space(null);ok(!suggested()&&$('.guideEmpty').innerText.includes('unknown'),'unknown space');
    space(5e9);ok(!suggested()&&$('.guideEmpty').innerText.includes('more space'),'disk reserve');
    space(5e9+by.tiny.bytes);ok(suggested()==='tiny','exact fit');
@@ -1241,20 +1251,22 @@ window.addEventListener('load',async()=>{
    const estimate=async()=>{click('[data-act="store-estimate"]');await wait()};
    const pc=(name,dedicated)=>({ram:64e9,adapters:[{name,dedicated,shared:32e9}]});
    for(const [info,yes,no] of [
-       [pc('NVIDIA RTX 2080',8e9),'NVIDIA RTX 2080 · Over capacity','NVIDIA RTX 2080 · Within budget'],
-       [pc('AMD Radeon',24e9),'AMD Radeon · Within budget','AMD Radeon · Over capacity'],
-       [pc('Integrated',0),'System RAM · Within budget','Integrated ·'],
-       [pc('<svg onload=alert(1)>',8e9),'<svg onload=alert(1)>','never'],
-       [{ram:null,adapters:[]},'Memory details unavailable','Within budget'],
-       [null,'Memory details unavailable','Within budget']]){
+       [pc('NVIDIA RTX 2080',8e9),'Should fit, but slower','Too big'],
+       [pc('AMD Radeon',24e9),'Should fit','slower'],
+       [pc('Integrated',0),'Should fit','slower'],
+       [{ram:16e9,adapters:[]},'Memory','Should fit'],
+       [{ram:18e9,adapters:[]},'Tight fit','Should fit'],
+       [{ram:8e9,adapters:[]},'Too big for this PC','Should fit'],
+       [{ram:null,adapters:[]},'Memory details unavailable','Should fit'],
+       [null,'Memory details unavailable','Should fit']]){
      fixture=info;await estimate();fit('estimate');
-     const report=info?.adapters.length?$('.pickRow [data-act="store-info"][data-id="q38"]').innerText:text();
-     ok(report.includes(yes)&&!report.includes(no)&&!$('.pickFit svg'),'hardware '+yes+' '+report.slice(-85));
+     const report=yes.startsWith('Memory')?$('.pickHead').innerText+$('.pickRow [data-id="q38"]').innerText:$('.pickRow [data-id="q38"]').innerText;
+     ok((yes==='Memory'||report.includes(yes))&&!report.includes(no),'hardware '+yes+' '+report.slice(-85));
      ok(storeSelection().join()==='q38'&&$('[data-act="store-add"][data-id="oss120"]'),'fit does not block');
      if(info)await estimate()
    }
    window.fetch=original;
-   ok(!storeView.pc&&!$('.pickFit'),'cleared');
+   ok(!storeView.pc&&!$('.fitText'),'cleared');
    choose('all');fit('all');
    ok($$('.pickRow').length===24&&$('.pickRow [data-act="folder"][data-id="wiki"]'),'all and saved');
    click('[data-act="store-add"][data-id="zip"]');fit('subset');
@@ -1262,10 +1274,11 @@ window.addEventListener('load',async()=>{
    search('top AI models');ok($$('.pickRow').length===14,'AI short list');
    search('small LLM');ok($('.pickRow [data-id="tiny"]')&&$('.pickRow [data-id="q4b"]')&&!$('.pickRow [data-id="sdxl"]'),'small models');
    search('python');ok($$('.pickRow').length===1&&$('.pickRow [data-id="devdocs-6"]'),'search across picks');
-   search('no matches here');ok($('.storeEmpty'),'empty');click('.storeEmpty button');
+   ok($('.storeGroup [data-id="python"]')&&$('.storeGroup [data-act="store-add"][data-id="uv"]'),'then every other title');
+   search('no matches here');ok($('.storeEmpty'),'empty');click('.storeEmpty [data-act="store-reset-search"]');
+   ok($$('.pickRow').length===24&&$('#pickGroup').value==='all','back to the list');
    document.body.classList.add('light');
-   click('.storeTabs [data-id="all"]');search('lightweight');click('#storeHelp .pickLink');await wait();
-   ok($('#query').value==='lightweight'&&$('.pickRow [data-id="tiny"]'),'search from catalog');fit('light');
+   search('lightweight');ok($('.pickRow [data-id="tiny"]'),'search by topic');fit('light');
    click('#nav [data-id="ai"]');await wait();ok($('#workspace .pickLink'),'hub');
    search('coding');await wait();fit('finder');click('#finder .pickLink');await wait();
    ok($('#query').value==='coding'&&$('.pickRow [data-id="coder"]')&&storeSelection().join()==='q38,zip','global search');
@@ -1312,7 +1325,7 @@ window.addEventListener('load',async()=>{
     key('Tab',true);key('/');ok(document.activeElement===$(next),'stay inside tour');
     click(next);await wait();
     check('Download & Store','#nav [data-id="store"]');
-    key('ArrowRight');check('Find a file','#search');key('ArrowLeft');
+    key('ArrowRight');check('Find a file','#storeBar .storeSearch');key('ArrowLeft');
     check('Download & Store','#nav [data-id="store"]');
     click(next);click(next);
     check('Choose an AI model','.storeTabs [data-id="ai"]');
@@ -1322,7 +1335,7 @@ window.addEventListener('load',async()=>{
     click('#tour [data-tour="back"]');click(next);click(next);await wait();
     check('Review before downloading','#storePlan [data-act="store-review"]');
     click(next);check('Pause and resume','#nav [data-id="down"]');
-    click(next);check('Find your saved files','.storeTabs [data-id="saved"]');
+    click(next);check('Find your saved files','#nav [data-id="home"]');
     click(next);check('Check your files','#nav [data-id="health"]');
     click(next);await persistence;
     ok(!dialog.open&&page==='home'&&catalog.ui.firstTour==='completed'&&!tourEligible(),'completed');
@@ -1366,8 +1379,13 @@ window.addEventListener('load',async()=>{
     $('#query').value='nothing-matches-here';$('#query').oninput();await wait();
     replay();click(next);click(next);click(next);
     check('Your selection','#storePlan h3');key('Escape');
+    // Closed groups have Add buttons that nobody can see yet.
+    click('.storeTabs [data-id="read"]');replay();click(next);click(next);click(next);
+    check('Your selection','#storePlan h3');key('Escape');
+    click('[data-aisle="read:manuals"]>summary');await wait();replay();click(next);click(next);click(next);
+    check('Add to your selection','[data-aisle="read:manuals"] [data-act="store-add"]');key('Escape');
     click('#nav [data-id="home"]');$('#query').value='Python';$('#query').oninput();
-    replay();click(next);click(next);check('Choose an AI model','#nav [data-id="ai"]');
+    replay();click(next);check('Find a file','#search');click(next);check('Choose an AI model','#nav [data-id="ai"]');
     key('Escape');await persistence;
     ok(page==='home'&&$('#query').value==='Python'&&storeView.chosen.has('q38'),'preserve home search');
     delete catalog.ui.firstTour;
@@ -1462,13 +1480,19 @@ window.addEventListener('load',async()=>{
    ok(storeView.chosen.size===3&&storeSpace(storeSelection()).saved===500000000,'shared items and partial');
    ok(!$('[data-act="store-add"][data-id="books"]')&&!$('[data-act="store-add"][data-id="wiki"]'),'skip later and saved');
    fits('collections');
-   click('[data-act="store-tab"][data-id="saved"]');
+   click('[data-act="store-tab"][data-id="read"]');
+   ok($('[data-aisle="read:encyclopedias"]').innerText.includes('1 saved')&&!$('.storeTabs [data-id="saved"]'),'saved titles stay in their group');
+   click('[data-aisle="read:encyclopedias"]>summary');await wait();fits('open group');
+   ok($('.aisleRow [data-act="folder"][data-id="wiki"]')&&$('.aisleRow [data-id="wiki"]').innerText.includes('Verified'),'saved row');
    click('[data-act="store-info"][data-id="wiki"]');
    ok($('#modal').textContent.includes('Backup recorded on E:')&&$('#modal [data-act="folder"]'),'backup record');click('#modal .exit');
-   click('[data-act="store-tab"][data-id="all"]');$('#query').value='Kobold';findInput();
+   click('[data-act="store-tab"][data-id="software"]');$('#query').value='Kobold';findInput();
+   ok($('.aisle[open] [data-act="store-info"][data-id="kobold"]').innerText.includes('Needs attention'),'problem shown in the list');
    click('[data-act="store-info"][data-id="kobold"]');ok($('#modal').textContent.includes('source is unavailable'),'failed source');click('#modal .exit');
    click('[data-act="store-clear"]');ok(!storeView.chosen.size,'clear');
-   click('[data-act="store-tab"][data-id="all"]');
+   click('[data-act="store-tab"][data-id="picks"]');
+   state.last={kind:'fetch',state:'done',ids:['wiki']};
+   ok(storeLast().includes('data-act="page" data-id="home"')&&!storeLast().includes('store-tab'),'saved titles are in My library');
    state.last={kind:'fetch',state:'paused',ids:['q4b','books','wiki']};
    await panel();click('[data-act="store-resume"]');
    ok(storeSelection().join(',')==='q4b'&&$('#storePlan').textContent.includes('Already saved'),'resume eligible only');

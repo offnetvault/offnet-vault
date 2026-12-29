@@ -21,8 +21,8 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 
 ## Save your first item
 
-1. Open **Help me choose** or **Download & Store**.
-2. Pick something small. Open it to see its source, size and checks.
+1. Open **Download & Store**. It starts with a few suggestions. The other tabs list AI models, books and software in groups you can open.
+2. Pick something small. Open it to see its source, size and checks. **Help me choose** can suggest one.
 3. Choose **Add**, then **Review files**.
 4. Switch from Offline to Online, then approve the download.
 5. Switch back to Offline when it finishes. The item stays in **My library**.

@@ -7,10 +7,11 @@ const read=name=>fs.readFileSync(path.join(base,name),'utf8');
 const {items}=JSON.parse(read('assets/catalog.json'));
 const {readers}=JSON.parse(read('assets/display.json'));
 const data=vm.runInNewContext(read('frontend/picks.js')+'\n;({pickGroups,pickEdition,pickLicenses,pickLicense,guideGoals})');
+const {aisles,aisleIndex,originalsLine}=vm.runInNewContext(read('frontend/aisles.js')+'\n;({aisles,aisleIndex,originalsLine})');
 const ids=new Set(),groups=new Set(),cards=new Set();
 const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB';
-const sheet=['# Vault picks · '+data.pickEdition,'',
- 'These are proposed Offline Vault recommendations for review. The first title in each topic appears under **Starter picks**. Choose **All picks** to see the full list or select a topic to compare options. Each title is a separate choice.','',
+const sheet=['# Suggestions · '+data.pickEdition,'',
+ 'These titles appear under **Suggested** in Download & Store. The first title in each topic is in **A few to start with**. Choose **All suggestions** to see the full list or select a topic to compare options. Each title is a separate choice.','',
  'Size includes the whole catalog entry before any credit for existing files. Open a title in Download & Store for its source, components and any separate runtime needed. The license column shows labels from pinned model cards. A dash means the catalog lacks a matching label. Check the original terms before sharing files.',''];
 for(const [key,title,hint,rows] of data.pickGroups){
  assert(!groups.has(key)&&rows.length>=2);
@@ -49,7 +50,30 @@ assert.equal(groups.size,7);
 assert.equal(ids.size,24);
 assert.equal(cards.size,data.pickLicenses.size);
 assert.equal(cards.size,15);
-const doc='VAULT_PICKS.md';
+// AI models, Books & guides and Software must list every catalog title exactly
+// once, in the matching list and with one plain sentence or two about it.
+// The types follow the same rules as src/catalog.rs.
+const every=items.flatMap(x=>{
+ const first=x.files[0].path;
+ if(first.endsWith('.zim'))return x.files.map((_,i)=>({id:x.files.length>1?x.id+'-'+i:x.id,type:'read'}));
+ return [{id:x.id,type:x.group==='originals'?'weights':first.startsWith('Software/')&&x.id!=='kokoro'?'software':'ai'}]
+});
+const placed=[];
+for(const [tab,groups] of Object.entries(aisles))for(const {key,name,about,titles,cover,originals=[]} of groups){
+ assert(key&&name&&/\.$/.test(about)&&titles.length&&(!cover||aisleIndex.has(cover)),name);
+ for(const [id,line] of titles)assert(line.length<=90&&/^[A-Z].*\.$/.test(line)&&!/current desktop|this computer|Radeon/i.test(line),id+' '+line);
+ for(const id of [...titles.map(([id])=>id),...originals])placed.push([tab,id,originals.includes(id)]);
+}
+assert.equal(every.length,91);
+assert.deepEqual(placed.map(([,id])=>id).sort(),every.map(x=>x.id).sort(),'Each title needs exactly one place');
+for(const [tab,id,original] of placed){
+ const type=every.find(x=>x.id===id).type;
+ assert.equal(type==='weights',original,id+' is marked wrongly as original files');
+ assert.equal(type==='weights'?'ai':type,tab,id+' is in the wrong list');
+ assert.equal(aisleIndex.get(id).tab,tab);
+}
+assert.equal(aisleIndex.get('src9').line,originalsLine);
+const doc='SUGGESTIONS.md';
 if(process.argv.includes('--write'))fs.writeFileSync(path.join(base,doc),sheet.join('\n'));
 assert.equal(read(doc),sheet.join('\n'),'Review the changes and regenerate with node tests/picks.cjs --write');
-console.log('Vault picks checked against the bundled catalog and review sheet.',ids.size,'titles,',cards.size,'distinct model cards.');
+console.log('Suggestions and store lists checked against the bundled catalog and review sheet.',ids.size,'titles,',cards.size,'distinct model cards.');

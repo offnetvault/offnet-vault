@@ -17,21 +17,23 @@ function rememberTour(value){
 const tourStops=[
  ['#nav [data-id="store"]','folder','Download & Store',
   'Start here to keep files on this drive. Try Help me choose for a suggestion by task and size, or open Ready-made sets for several at once. You can save a model without running it.'],
- ['#search','search','Find a file',
-  'Try typing a name or topic like “Python” in Download & Store. Clear the search to browse again. Ctrl + K puts the cursor in search.'],
+ ['#storeBar .storeSearch','search','Find a file',
+  'Try typing a name or topic like “Python” in Download & Store. Clear the search to browse again. Ctrl + K puts the cursor in search.','#search'],
  ['.storeTabs [data-id="ai"]','ai','Choose an AI model',
-  'Open a model title to check drive space. For supported models, Estimate on this PC checks memory for running it. You can skip that check if you only want a copy.','#nav [data-id="ai"]'],
+  'Open AI models, then a name such as Qwen or Gemma. Each version shows its size and whether this PC has the memory to run it. You can save any of them.','#nav [data-id="ai"]'],
  ['#storeResults [data-act="store-add"]','list','Add to your selection',
   'Choose Add beside an available item. It goes into Your selection, where you can remove it or check how much space will be left. No download starts yet.','#nav [data-id="store"]'],
  ['#storePlan [data-act="store-review"]','verify','Review before downloading',
   'Choose Review files to check the source, size and destination. You can review offline. To download, choose Restricted in Network settings and approve the files yourself.','#policy'],
  ['#nav [data-id="down"]','down','Pause and resume',
   'Open Downloads to see progress or pause a transfer. When you resume, Vault can reuse matching files and partial downloads.'],
- ['.storeTabs [data-id="saved"]','drive','Find your saved files',
-  'Choose On disk in Download & Store, then Open folder. My library also includes your saved additions. Use Backup & recovery to make a second copy on another drive.','#nav [data-id="home"]'],
+ ['#nav [data-id="home"]','drive','Find your saved files',
+  'My library shows everything you saved. Open a title to read it or find its folder. Use Backup & recovery to make a second copy on another drive.'],
  ['#nav [data-id="health"]','verify','Check your files',
   'Open Security & health for file checks. A matching checksum confirms the bytes match the record. Only run software you trust. Replay this tour anytime from Library guide.']
 ];
+// Skip buttons inside a closed group. Point only at something on the page.
+const tourTarget=selector=>$$(selector).find(el=>!el.checkVisibility||el.checkVisibility());
 function openTour(invite){
  const dialog=$('#tour'),frame=$('#tourFrame'),card=$('#tourCard'),side=$('#side');
  if(dialog.open)return;
@@ -41,15 +43,15 @@ function openTour(invite){
  // workspace, use its visible controls and preserve the page and any draft.
  const visit=page==='home'&&filter==='ready'&&
     !$('#query').value&&$('#finder').hidden&&!library.family&&!library.purpose&&
-    library.group<0&&library.facet==='all'&&!storeView.chosen.size&&storeView.tab==='all';
+    library.group<0&&library.facet==='all'&&!storeView.chosen.size&&storeView.tab==='picks';
  let index=invite?-1:0,visited=false;
  document.body.classList.remove('menu');
  function currentStop(){
     const stop=tourStops[index];
     if(!stop)return;
-    if(page==='store'&&$('#storeResults')&&index===3&&!$(stop[0])){
+    if(page==='store'&&$('#storeResults')&&index===3&&!tourTarget(stop[0])){
        return ['#storePlan h3','list','Your selection',
-          'There’s no Add button in these results. Saved items already have a copy here. For other titles, choose Add when available, then check your selection and free space here.']
+          'No Add button is showing right now. Open a group or clear your search to see one. Saved titles already have a copy here. What you add is listed here with the space it needs.']
     }
     if(page!=='store'&&index===2){
        return [stop[4],'ai',stop[2],
@@ -61,7 +63,7 @@ function openTour(invite){
     if(!dialog.open)return;
     const w=dialog.clientWidth,h=dialog.clientHeight,gap=20,pad=12;
     const stop=currentStop();
-    const target=stop&&((page==='store'||!stop[4]?$(stop[0]):null)||(stop[4]&&$(stop[4])));
+    const target=stop&&((page==='store'||!stop[4]?tourTarget(stop[0]):null)||(stop[4]&&tourTarget(stop[4])));
     if(stop&&$('#tourTitle').textContent!==stop[2]){
        $('#tourTitle').textContent=stop[2];
        $('#tourText').textContent=stop[3]

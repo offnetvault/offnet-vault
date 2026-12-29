@@ -1,8 +1,10 @@
 'use strict';
 // A session selection is separate from the saved download queue. Only the
 // existing source review can issue a transfer approval, even for one file.
-const storeView={tab:'all',limit:12,chosen:new Set(),info:null,indices:new Map(),pc:null,revision:0};
-const storeTabs=[['all','All items'],['guide','Help me choose'],['picks','Vault picks'],['ai','AI models'],['read','Books & guides'],['software','Software'],['sets','Ready-made sets'],['saved','On disk']];
+const storeView={tab:'picks',limit:12,chosen:new Set(),open:new Set(),info:null,indices:new Map(),pc:null,revision:0};
+// Help me choose opens from a button and counts as part of Suggested.
+const storeTabs=[['picks','Suggested'],['ai','AI models'],['read','Books & guides'],['software','Software'],['sets','Ready-made sets']];
+const storeSearches={picks:'Search all titles…',guide:'Search within this task…',ai:'Search AI models…',read:'Search books & guides…',software:'Search software…',sets:'Search sets…'};
 const storeStarts=[
  ['store','Download & Store','Choose files to keep offline.','down'],
  ['ai','Explore AI','Browse models and compare memory estimates.','ai'],
@@ -89,6 +91,21 @@ function storeRow(x){
    ' · '+storeCount(x.files.length,'file')+'</small></span></button>'+
    storeControl(x)+'</article>'
 }
+// One plain answer for this PC. Open a title to see each kind of memory.
+function storeFit(x){
+ const bytes=storeView.pc&&isModel(x)?storeWeightBytes(x):0;
+ if(!bytes)return '';
+ const pools=detectedProfiles(storeView.pc).map(pc=>({gpu:pc.pool==='gpu',tone:memoryBand(bytes,pc)[1]}));
+ const best=['positive','warning','over'].find(tone=>pools.some(p=>p.tone===tone));
+ if(!best)return '';
+ const slower=best==='positive'&&pools.some(p=>p.gpu)&&!pools.some(p=>p.gpu&&p.tone==='positive');
+ return ' · <span class="fitText '+best+'">'+(slower?'Should fit, but slower':{positive:'Should fit',warning:'Tight fit',over:'Too big for this PC'}[best])+'</span>'
+}
+function storeFacts(x){
+ const s=stat(x.id),done=ready(x.id),label=storeStatus(x);
+ return '<small class="storeMeta"><strong>'+size(done?x.bytes:storeLeft(x))+(s.state==='partial'&&s.n?' left':'')+'</strong>'+storeFit(x)+
+   (label==='Available'?'':' · <span class="'+(storeProblem(x.id)?'warn':done?'good':'')+'">'+esc(label)+'</span>')+'</small>'
+}
 function storePaint(previous){
  for(const c of $$('#storeResults canvas')){
     const cached=previous.get(c.dataset.art);
@@ -107,31 +124,46 @@ function drawStoreItems(){
  for(const c of host.querySelectorAll('canvas')){
    observer.unobserve(c);if(c.dataset.painted)previous.set(c.dataset.art,c)
  }
- if(tab==='guide'){
-   drawGuide(term);storePaint(previous);return
+ drawStoreBar();
+ if(tab==='guide')drawGuide(term);
+ else if(tab==='picks')drawPicks(term);
+ else if(tab==='sets')drawSets(term);
+ else drawAisle(tab,term);
+ storePaint(previous);
+ // Each version shows whether it fits, so this list reads the memory itself.
+ // The reading stays in this window, as it does in Local AI and Computers.
+ if(tab==='ai'&&!storeView.pc&&!pickView.problem)readMemory()
+}
+function drawSets(term){
+ const sets=storeGroups().map((g,i)=>({g,i})).filter(({g})=>!term||findMatch(g.name,term)||g.ids.some(id=>findMatch(searchText.get(id)||by[id].name,term)));
+ $('#storeMatches').textContent=storeCount(sets.length,'set');
+ $('#storeHelp').textContent='Only missing catalog items are added. Shared files count once.';
+ $('#storeResults').innerHTML=sets.slice(0,storeView.limit).map(({g,i})=>storeGroupRow(g,i)).join('')||
+  '<div class="storeEmpty">'+icon('folder',26)+'<b>No sets match “'+esc(term)+'”</b>'+btn('store-reset-search','Clear search','close','soft')+'</div>';
+ if(sets.length>storeView.limit)$('#storeResults').insertAdjacentHTML('beforeend',btn('store-more','Show more sets','down','soft'))
+}
+// What to do when the list doesn’t have it. Both open a search the user reviews first.
+function storeMore(tab){
+ return tab==='ai'?btn('mf-open','Find another model','cloud','soft'):tab==='software'?btn('find-online','Find more on GitHub','cloud','soft'):''
+}
+// Rebuild the box only for another tab, so typing keeps its place.
+function drawStoreBar(){
+ const bar=$('#storeBar'),tab=storeView.tab;
+ if(bar.dataset.tab!==tab){
+   bar.dataset.tab=tab;
+   bar.innerHTML='<label class="storeSearch">'+icon('search',17)+'<input id="storeSearch" type="search" maxlength="120" autocomplete="off" spellcheck="false" aria-label="'+storeSearches[tab].slice(0,-1)+'" placeholder="'+storeSearches[tab]+'"></label>'+
+     (tab==='picks'?btn('store-tab','Help me choose','tune','soft','guide'):tab==='guide'?btn('store-tab','Back to suggestions','left','soft','picks'):storeMore(tab));
+   $('#storeSearch').oninput=e=>{$('#query').value=e.target.value;findInput()};
+   $('#storeSearch').onkeydown=e=>{
+     if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#storeResults summary,#storeResults button')?.focus()}
+   }
  }
- if(tab==='picks'){
-   drawPicks(term);storePaint(previous);return
- }
- $('#query').placeholder='Search the catalog…';
- storeHelp();
- if(term&&['all','ai'].includes(tab)){
-   const shortcut=pickShortcut(term);
-   if(shortcut)$('#storeHelp').innerHTML=shortcut
- }
- const match=x=>!term||findMatch(searchText.get(x.id)||x.name,term);
- const selected=tab==='sets'?storeGroups().map((g,i)=>({g,i})).filter(({g})=>!term||findMatch(g.name,term)||g.ids.some(id=>match(by[id]))):
-    items.filter(x=>match(x)&&(tab==='all'||tab===x.type||(tab==='ai'&&isModel(x))||(tab==='saved'&&ready(x.id))));
- const rank=x=>{
-    const index=prioritized.indexOf(x.id);
-    return (ready(x.id)?2000:0)+(index>=0?index:100)
- };
- if(tab!=='sets')selected.sort((a,b)=>rank(a)-rank(b));
- $('#storeMatches').textContent=storeCount(selected.length,tab==='sets'?'set':'item');
- host.innerHTML=selected.slice(0,storeView.limit).map(x=>tab==='sets'?storeGroupRow(x.g,x.i):storeRow(x)).join('')||
-  '<div class="storeEmpty">'+icon('folder',26)+'<b>'+(term?'No matching items':'No catalog downloads here yet')+'</b>'+btn('store-tab','Browse all items','list','soft','all')+'</div>';
- if(selected.length>storeView.limit)host.insertAdjacentHTML('beforeend',btn('store-more','Show more items','down','soft'));
- storePaint(previous)
+ const box=$('#storeSearch');
+ if(box.value!==$('#query').value)box.value=$('#query').value
+}
+function markStoreTab(){
+ const active=storeView.tab==='guide'?'picks':storeView.tab;
+ for(const b of $$('.storeTabs button'))b.setAttribute('aria-pressed',String(b.dataset.id===active))
 }
 function storeSelection(){
  return [...storeView.chosen].filter(id=>!ready(id))
@@ -178,7 +210,7 @@ function storeLast(){
  const missing=last.ids.filter(id=>!ready(id));
  if(!missing.length){
     return '<div class="storeRecent">'+icon('ok')+'<span>Saved '+esc(by[last.ids[0]].name)+(last.ids.length>1?' and '+(last.ids.length-1)+' more':'')+'</span>'+
-       btn('folder','Open folder','folder','soft',last.ids[0])+btn('store-tab','On disk','list','soft','saved')+'</div>'
+       btn('folder','Open folder','folder','soft',last.ids[0])+btn('page','My library','home','soft','home')+'</div>'
  }
  if(!['paused','error','interrupted'].includes(last.state))return '';
  const retry=missing.filter(k=>!storeProblem(k));
@@ -200,13 +232,16 @@ async function mountStore(seq){
   let index=0;
   storeView.indices=new Map(items.map(x=>[x.id,x.files.map(()=>index++)]));
   for(const id of storeView.chosen)if(ready(id))storeView.chosen.delete(id);
+  const typing=document.activeElement?.id==='storeSearch'?document.activeElement.selectionStart:-1;
   host.innerHTML='<div class="storePage"><div class="storeHead"><div><h2>What would you like to save?</h2>'+
    '<p>Save files for later, even if this PC can’t run them. Select a title for details.</p></div>'+btn('store-start','Start here','tune','soft')+'</div>'+
    storeLast()+'<div class="storeTabs" role="group" aria-label="Browse catalog">'+
-   storeTabs.map(([key,label])=>'<button class="soft" data-act="store-tab" data-id="'+key+'" aria-pressed="'+(storeView.tab===key)+'">'+(key==='picks'?icon('ai',15):'')+esc(label)+'</button>').join('')+
-   '</div><div class="storeGrid"><div class="storeCatalog"><div class="storeHint"><span id="storeMatches"></span><span id="storeHelp"></span></div><div id="storeResults"></div></div>'+
+   storeTabs.map(([key,label])=>'<button class="soft" data-act="store-tab" data-id="'+key+'">'+(key==='picks'?icon('ai',15):'')+esc(label)+'</button>').join('')+
+   '</div><div class="storeGrid"><div class="storeCatalog"><div id="storeBar"></div><div class="storeHint"><span id="storeMatches"></span><span id="storeHelp"></span></div><div id="storeResults"></div></div>'+
    '<div id="storePlan" tabindex="-1"></div></div><button type="button" data-act="store-jump" class="primary" hidden id="storeCounter"></button></div>';
-  drawStoreItems();updateStoreSpace()
+  $('#storeResults').addEventListener('toggle',rememberAisle,true);
+  markStoreTab();drawStoreItems();updateStoreSpace();
+  if(typing>=0){$('#storeSearch')?.focus({preventScroll:true});$('#storeSearch')?.setSelectionRange(typing,typing)}
  }catch(e){
    if(page==='store'&&seq===activePanel)storeOffline(e)
  }
@@ -218,11 +253,6 @@ function storeOffline(e){
  if(!$('#storeResults')&&$('[data-act="store-retry"]'))return;
  host.innerHTML='<div class="section"><h2>Can’t read your Vault</h2><p>Check that the app is running and reconnect the drive. Your selection is still here.</p><p>'+esc(e.message)+'</p>'+btn('store-retry','Try again','recover','primary')+'</div>'
 }
-function storeHelp(){
- $('#storeHelp').textContent=storeView.tab==='sets'?'Only missing catalog items are added. Shared files count once.':
-   storeView.tab==='saved'?'For added files, open My library.':'Search by name or topic above.'
-}
-
 function storeWeightBytes(x){
  // Mixed image pipelines also require separate components outside GGUF.
  if(x.files.some(f=>/\.safetensors$/i.test(f.path)))return 0;
@@ -242,7 +272,7 @@ function storeDetails(id){
  const x=by[id],p=storeSpace([id]),problem=storeProblem(id),done=ready(id),inList=storeView.chosen.has(id);
  const fit=problem|| (done?'All files are on disk.':p.label);
  show('<div class="inside review storeDetails"><div class="label">Catalog item</div><h2>'+esc(x.name)+'</h2>'+
-  (['guide','picks'].includes(storeView.tab)?pickDetails(x):'<p>'+esc(x.note||x.role)+'</p>')+securityGlance(x,stat(id),undefined,'store')+
+  (pickIndex.has(id)?pickDetails(x):'<p>'+esc(aisleIndex.get(id)?.line||x.role)+'</p>'+(x.note?'<p><small>'+esc(x.note)+'</small></p>':''))+securityGlance(x,stat(id),undefined,'store')+
   '<div class="storeBlock"><h3>Can I store it?</h3><b class="'+(!problem&&(done||p.enough)?'good':'warn')+'">'+esc(fit)+'</b>'+
   trustRow('Destination',state.root)+trustRow('On disk',storeStatus(x)+' · '+size(p.saved)+' of '+size(x.bytes))+
   (done?trustRow('File integrity',stat(id).verified?'Last checksum matched':'Not verified')+trustRow('Backup',storeBackup(id))+
@@ -332,13 +362,13 @@ async function storeAction(key,id,button){
  if(key==='find'){
     if(!by[id])return;
     if($('#modal').open)$('#modal').close();
-    storeView.tab='all';storeView.limit=12;navigate('store');
+    storeView.tab=aisleIndex.get(id)?.tab||'picks';storeView.limit=12;navigate('store');
     $('#query').value=by[id].name;
     return
  }
  if(key==='picks'){
     const term=id==='search'?finderTerm():'';
-    storeView.tab='picks';pickView.group=term?'all':'start';
+    storeView.tab='picks';storeView.limit=12;pickView.group='start';
     navigate('store');
     $('#query').value=term;
     return
@@ -356,13 +386,16 @@ async function storeAction(key,id,button){
  if(key==='retry'){try{await refresh();if(page==='store')await panel()}catch(e){storeOffline(e);toast('Reconnect your Vault drive and try again.')}return}
  if(page!=='store'||!storeView.info)return;
  switch(key){
-   case 'tab':
+   case 'tab':case 'look':
+      if(id!=='guide'&&!storeTabs.some(([tab])=>tab===id))break;
       storeView.tab=id;storeView.limit=12;
-      $('#query').value='';findReset();
-      for(const b of $$('.storeTabs button'))b.setAttribute('aria-pressed',String(b.dataset.id===id));
+      // Look keeps the typed words and opens another list that has a match.
+      if(key==='tab'){$('#query').value='';findReset()}
       if(id==='picks')pickView.group='start';
-      drawStoreItems();break;
-   case 'reset-search':$('#query').value='';findInput();$('#query').focus();break;
+      markStoreTab();drawStoreItems();
+      if(!button.isConnected)$('#storeSearch').focus({preventScroll:true});
+      break;
+   case 'reset-search':$('#query').value='';findInput();$('#storeSearch').focus();break;
    case 'next':
       guideView.current=id;drawStoreItems();
       $('#guideAnswer [data-act="store-next"]')?.focus({preventScroll:true});break;
@@ -375,7 +408,7 @@ async function storeAction(key,id,button){
       button.disabled=true;
       try{storeView.pc=await call('computer');pickView.problem=''}
       finally{button.disabled=false}
-      if(page==='store'&&storeView.tab==='picks')drawStoreItems();
+      if(page==='store'&&['picks','ai'].includes(storeView.tab))drawStoreItems();
       if(button.isConnected&&$('#modal').open)$('#storeHardware').innerHTML='<h3>Can I run it?</h3>'+storeHardware(by[id]);
       break
    }

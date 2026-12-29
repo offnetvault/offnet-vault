@@ -180,7 +180,9 @@ function navigate(k,clear=true,scope=null){
     filter=scope.filter||'all';sort=scope.sort||sort;$('#query').value=scope.query||'';
     if(scope.query){finder.last=scope.query.trim();finder.scope=true}
  }
- $('#query').placeholder=k==='store'?'Search the catalog…':k==='down'?'Filter downloads…':k==='github'?'Find projects or tools…':k==='ai'||k==='models'?'Find models or publishers…':k==='read'?'Find books or topics…':'Search your Vault…';
+ // Download & Store has its own search box above the list.
+ $('#search').hidden=k==='store';
+ $('#query').placeholder=k==='down'?'Filter downloads…':k==='github'?'Find projects or tools…':k==='ai'||k==='models'?'Find models or publishers…':k==='read'?'Find books or topics…':'Search your Vault…';
  workspaceBar();nav();feature();transfer();if(k==='down')downloads();else if(!$('#panel').hidden)panel();else toolbar();
  if(['home','ai','dashboard','health','fav','software','machines','localAI'].includes(k))refreshShelf();
  window.scrollTo(0,0)
@@ -444,7 +446,8 @@ document.addEventListener('keydown',e=>{
  if(browserSession.ended||$('#sessionStop')?.open)return;
  if($('#modal').open||$('#reader').open||$('#tour')?.open||$('#community')?.open)return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&e.target.tagName!=='INPUT'){
-  e.preventDefault();if(page!=='store'&&page!=='down'&&(page!=='home'||library.facet!=='all'||library.group>=0||filter!=='all'))navigate('home');$('#query').focus();$('#query').select()
+  e.preventDefault();if(page!=='store'&&page!=='down'&&(page!=='home'||library.facet!=='all'||library.group>=0||filter!=='all'))navigate('home');
+  const box=page==='store'&&$('#storeSearch')||$('#query');box.focus();box.select()
  }
  if(e.key==='Escape')document.body.classList.remove('menu')
 });
@@ -542,7 +545,6 @@ async function init(){
  $('#query').oninput=findInput;
  $('#query').onkeydown=e=>{
     if(e.key==='Escape'){e.preventDefault();$('#query').value='';findInput()}
-    if(page==='store'&&e.key==='Enter'){$('#storeResults button')?.focus();return}
     if(e.key==='Enter'&&!e.isComposing&&finderTerm()){
        e.preventDefault();finder.scope=false;drawFinder();$('#finder [data-act="find-open"]')?.focus()
     }
@@ -570,6 +572,8 @@ async function init(){
  const guidance={
     'llama-win':'Keep the two ZIPs separate. Use the CPU build or Vulkan with compatible graphics drivers. Release b13368.',
     q38:'Check your memory budget in Computers before running this model. Include the projector to inspect screenshots.',
+    oss120:'Large text reasoning model. Works best on a PC with a lot of memory, for example 128 GB. Leave space for the system and context.',
+    python:'Full installer for Windows x64. AI libraries may require another Python version.',
     qwen4:'Keep the three numbered parts together and open part 1. Use an SSD and a recent llama.cpp build with qwen4_moe support. It reads some weights from disk as needed.'
  };
  items=catalog.items.map(x=>Object.hasOwn(guidance,x.id)?{...x,note:guidance[x.id]}:x);

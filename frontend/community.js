@@ -231,6 +231,7 @@ function privacyGuide(){
     '<p>Vault works without an account. Keep your app folder private, especially on a shared PC.</p>'+
     row('What stays on this PC?',(state.temporary?'This reader uses a temporary profile. Closing normally discards it. ':
        'Your local profile can include the library location, bookmarks, searches, covers, transfer history and errors. ')+
+       'To say whether a model should fit, the AI models list, Local AI and Computers read how much memory this PC has. That reading isn’t sent anywhere. It is saved only if you save a computer profile. '+
        'The desktop uses WebView2 InPrivate. Vault keeps saved preferences and bookmarks in its settings database. Older browser data, runtime files and exports can remain on disk. The browser edition uses your usual browser settings.')+
     row('How do I forget the last Vault location?','Close Vault. Hold Shift while opening the regular Windows desktop app. In setup, choose Forget last Vault location and review the folder. This works even if the drive is disconnected. It stops automatic opening through that record. An original installation still opens its usual library. Files and profiles stay in place and may still contain the path. Open a Vault saves the location again.')+
     row('How do I manage recent activity?','In My library → Recent, pause history, remove one item or confirm Clear history to remove recent items and reading positions. Your downloads, bookmarks and saved Vault location stay in place.',

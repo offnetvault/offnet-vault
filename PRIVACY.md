@@ -4,6 +4,8 @@ Offline Vault has no accounts, ads, analytics or usage reports. The project does
 
 **What stays on your PC.** Your library is in the folder you choose. Settings, favorites, reading positions, history and the download queue are in the program's `App\State` folder. Neither is encrypted.
 
+**This PC's memory.** The AI models list, Local AI and Computers read how much memory and graphics memory this PC has, to say whether a model should fit. The reading stays in the open window. It is saved only if you save a computer profile, and it is never sent.
+
 **When it uses the internet.** Only when you turn on Online or Restricted mode and approve an action, such as a search or a download. The site you connect to, such as Hugging Face, GitHub or Kiwix, sees your IP address and the file you ask for, as with any browser. Their own privacy rules apply.
 
 **Windows Defender.** If you ask for a Defender scan, Windows may contact Microsoft or send a sample, depending on your Windows settings.

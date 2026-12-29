@@ -9,6 +9,8 @@ const named=new Map(),scripts=[...source('index.html').matchAll(/<script src="\/
 assert(scripts.length>20);
 // One word used to name the menu, personal groups and ready-made sets.
 for(const file of scripts.filter(f=>f!=='releases.js'))assert(!/[>'"](?:(?:New|Edit|Save|Remove|All) c|C)ollections?\??[<'"]/.test(source(file)),'Say group, set or browse in '+file);
+// The suggestions had a second name. History keeps it, the app doesn't.
+for(const file of scripts.filter(f=>f!=='releases.js'))assert(!/vault pick/i.test(source(file)),'Say suggested or suggestions in '+file);
 for(const file of scripts)for(const [,name] of source(file).matchAll(/^(?:async )?function (\w+)/gm)){
  assert(!named.has(name),name+' is in both '+named.get(name)+' and '+file);named.set(name,file)
 }

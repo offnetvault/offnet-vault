@@ -76,7 +76,7 @@ function workspaceBar(){
     return '<button type="button" data-act="'+(filters?'facet':'page')+'" data-id="'+id+'" aria-pressed="'+on+'">'+icon(ico,16)+name+'</button>'
  }).join('')+'</div>';
  if(filters||page==='ai')content='<div class="startBar">'+content+'<div class="pickLinks">'+
-   btn('store-picks','Vault picks','ai','soft pickLink')+(filters?btn('store-start','Start here','tune','soft'):'')+'</div></div>';
+   btn('store-picks','Suggestions','ai','soft pickLink')+(filters?btn('store-start','Start here','tune','soft'):'')+'</div></div>';
  if(shelfData.error&&['dashboard','home','ai','software','fav','health'].includes(page))
     content+='<div class="notice">Saved additions could not be refreshed. '+btn('refreshShelf','Try again','recover','soft')+'</div>';
  host.hidden=!content;

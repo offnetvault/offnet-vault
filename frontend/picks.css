@@ -1,8 +1,8 @@
-/* Vault picks sit beside the existing Store selection and review. */
-.pickLinks,.pickTop,.pickTop label,.pickButtons,.pickFit{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* Suggested sits beside the existing Store selection and review. */
+.pickLinks,.pickTop,.pickTop label,.pickButtons{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .pickLinks{margin-left:auto}
-button.pickLink,.storeTabs [data-id="picks"][aria-pressed=false]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
-button.pickLink:hover,.storeTabs [data-id="picks"][aria-pressed=false]:hover{background:color-mix(in srgb,var(--accent) 15%,var(--panel))}
+button.pickLink{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel))}
+button.pickLink:hover{background:color-mix(in srgb,var(--accent) 15%,var(--panel))}
 .pickHead{border-block:1px solid var(--line);padding:14px 4px 16px;margin-bottom:3px;min-width:0}
 .pickTop{justify-content:space-between}
 .pickTop label{color:var(--accent);min-width:0;flex-wrap:nowrap}
@@ -21,7 +21,6 @@ button.pickLink:hover,.storeTabs [data-id="picks"][aria-pressed=false]:hover{bac
 .pickOptions svg{width:15px;height:15px}
 .pickOptions:hover{color:var(--accent);background:var(--soft)}
 .chosen .pickButtons button:first-child{color:var(--accent)}
-.pickFit{font-size:12px;gap:4px 10px;margin-top:7px}
 .pickDetails h3{margin:6px 0}
 .pickDetails p{color:var(--text);font-size:14px;line-height:1.5;margin:8px 0 12px}
 .pickDetails summary{cursor:pointer;font-size:14px;color:var(--accent)}

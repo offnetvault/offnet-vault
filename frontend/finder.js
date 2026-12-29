@@ -27,7 +27,7 @@ function findRepo(text){
 function findProvider(){
  if(finder.tab==='web'&&finder.remote)return finder.remote.source;
  if(finder.category!=='all')return finder.category;
- const area=page==='home'?library.facet:page;
+ const area=page==='home'?library.facet:page==='store'?storeView.tab:page;
  return area==='github'?'github':area==='read'||area==='wiki'?'books':area==='software'?'software':'models'
 }
 function findReset(){
@@ -173,7 +173,7 @@ function lookupPicker(source=findProvider(),term=finderTerm()){
    '<button data-act="find-source" data-id="'+key+'" aria-pressed="'+(key===selected)+'">'+icon(glyph)+'<span><b>'+title+'</b><small>'+provider+'</small></span></button>').join('')+'</div>'+
  '<label>Search words<input id="findTerm" type="search" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Enter keywords or a repository URL" value="'+esc(term)+'"></label>'+
  '<p>'+esc(finderSources[selected][3])+'</p>'+
- (can?'':'<div class="notice">'+(state.preview||state.temporary?'Use the regular app to search online.':esc(labelMode(state.mode))+' mode keeps this search local. To check a provider, select Online in Network settings and reopen Search online.')+'</div>')+
+ (can?'':'<div class="notice">'+(state.preview||state.temporary?'Use the regular app to search online.':esc(labelMode(state.mode))+' mode keeps this search local. To look online, choose Online in Network settings, then search again.')+'</div>')+
  '<div class="actions spaced">'+(can?btn('find-review','Review search','right','primary',selected):state.preview||state.temporary?'':btn('network','Network settings','cloud','primary'))+btn('close','Cancel')+'</div></div>');
  const field=$('#findTerm');field.focus();field.setSelectionRange(field.value.length,field.value.length);
  field.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('#modal [data-act="find-review"]')?.click()}}
@@ -234,6 +234,8 @@ async function findAction(action,id,b){
     }
     if(!b.isConnected||!$('#modal').open||!canDiscover())return;
     $('#modal').close();
+    // Download & Store only lists its own titles. Open a page that can show the answer.
+    if(page==='store')navigate({models:'ai',books:'read'}[request.source]||'github');
     $('#query').value=request.term;findInput();
     finder.remote={...result,term:request.term};
     finder.scope=false;finder.tab='web';finder.limit=30;drawFinder();

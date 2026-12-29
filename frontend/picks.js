@@ -9,15 +9,15 @@ const pickGroups=[
    ['oss20','Choose text reasoning for math or a second opinion on a coding problem.']
  ]],
  ['create','Creative work','Choose image generation, editing or English audio transcription.',[
-   ['sdxl','Generate images from prompts with a single checkpoint.'],
-   ['flux','Edit existing images with a model, text encoder and decoder saved together.'],
+   ['sdxl','Make pictures from a description. Everything is in one model file.'],
+   ['flux','Edit your own pictures. The parts it needs are saved together.'],
    ['base-en','Turn English audio into text with a small speech model.']
  ]],
  ['small','Lightweight AI','Choose one of these when space is tight.',[
-   ['q4b','A smaller chat model to try on a laptop or a PC without dedicated graphics.'],
+   ['q4b','A smaller chat model to try on a laptop or a PC without a graphics card.'],
    ['tiny','Keep a very small fallback for simple prompts. Double-check its answers.']
  ]],
- ['learn','Knowledge','Read the saved ZIM archives in Knowledge & books.',[
+ ['learn','Knowledge','Read these in Knowledge & books once they are saved.',[
    ['repair-0','Keep illustrated guides for fixing phones, appliances and laptops.'],
    ['travel','Browse destinations and travel notes offline. Save maps separately.'],
    ['wiki','Keep a broad encyclopedia with images if you have the disk space.']
@@ -25,20 +25,20 @@ const pickGroups=[
  ['code','Coding','Pick a coding model or save the manual and tools separately.',[
    ['coder','Review code and work through bugs with a dedicated text assistant.'],
    ['next','Keep a larger coding model for a workstation with more memory.'],
-   ['devdocs-6','Look up Python syntax offline, even without a model.'],
+   ['devdocs-6','The Python manual, for looking up code. Nothing to install.'],
    ['git','Keep a portable Windows tool for working with repository history.']
  ]],
- ['large','High capacity','These need more space. Pick one precision for the same model.',[
+ ['large','High capacity','These need more space. Choose one version of the same model.',[
    ['q38','Save a larger general assistant with support for screenshots.'],
-   ['q38-8bit','Keep the higher precision Q8 option if you have room for larger weights.'],
+   ['q38-8bit','Keep the same model in higher quality if you have the space and memory.'],
    ['gem26','Try an alternative for inspecting charts and page images.'],
    ['oss120','Archive a large text reasoning model for a high-memory computer.']
  ]],
  ['tools','Windows tools','Save the utilities you need. Nothing is installed or run here.',[
    ['zip','Unpack ZIP and 7z archives on a Windows x64 PC.'],
-   ['llama-win','Keep CPU and Vulkan builds for using compatible GGUF models later.'],
-   ['sd-win','Keep a Windows Vulkan runtime for compatible image models.'],
-   ['whisper-win','Pair this transcription tool with a separate Whisper model.'],
+   ['llama-win','Run the GGUF models you save, with or without a graphics card.'],
+   ['sd-win','Run picture models on a Windows PC with a graphics card.'],
+   ['whisper-win','Turn recordings into text. Save a Whisper model too.'],
    ['restic','Keep a backup tool for files outside the Vault. Store its password separately.']
  ]]
 ];
@@ -93,13 +93,13 @@ function pickDetails(x){
     const url=new URL(f.url),parts=url.pathname.split('/');
     return url.hostname==='download.kiwix.org'?url.hostname:url.hostname+' / '+parts.slice(1,3).join('/')
  }))];
- return '<div class="storeBlock pickDetails"><div class="label">Vault picks · '+esc(pickEdition)+'</div>'+
+ return '<div class="storeBlock pickDetails"><div class="label">Suggested · '+esc(pickEdition)+'</div>'+
    '<h3>'+esc(row.label)+'</h3><p>'+esc(row.reason)+'</p>'+
    trustRow('Full size',size(x.bytes)+' · '+pickFormat(x))+trustRow('Source',sources.join(' · '))+
    trustRow('License label',pickLicense(x))+'<p>'+esc(pickParts(x))+'</p>'+
    '<details><summary>'+storeCount(x.files.length,'file')+' included</summary>'+
    x.files.map(f=>'<small>'+esc(f.path.split('/').pop())+' · '+size(f.size)+'</small>').join('')+
-   '</details><small>Check each source’s terms before sharing files. Other picks and separate tools are never added automatically.</small></div>'
+   '</details><small>Check each source’s terms before sharing files. Other titles and separate tools are never added automatically.</small></div>'
 }
 function matchingPicks(term,group){
  return pickRows.filter(r=>{
@@ -108,55 +108,48 @@ function matchingPicks(term,group){
     if(!term)return true;
     const tags=isModel(x)?'AI models '+(storeWeightBytes(x)?'LLM text':''):x.type==='read'?'books manuals':'software utilities';
     const subject={chat:'general chat assistant',small:'small laptop beginner',large:'large workstation',code:'programming developer'}[r.key];
-    return findMatch([x.name,x.role,modelSearch(x),r.reason,r.label,tags,subject,x.link,'recommended best top picks'].join(' '),term)
+    return findMatch([x.name,x.role,modelSearch(x),r.reason,r.label,tags,subject,x.link,'suggested recommended best top picks'].join(' '),term)
  })
 }
 function pickShortcut(term){
  const count=matchingPicks(term,'all').length;
- return count?btn('store-picks','Vault picks · '+count,'ai','soft pickLink','search'):''
-}
-function pickFit(x){
- if(!storeView.pc||!isModel(x))return '';
- const bytes=storeWeightBytes(x);
- if(!bytes)return '<small>Check the runtime requirements for this format.</small>';
- const pools=detectedProfiles(storeView.pc);
- if(!pools.length)return '';
- return '<span class="pickFit"><span>'+size(bytes)+' weights</span>'+pools.map(pc=>{
-    const [label,band]=memoryBand(bytes,pc);
-    return '<span class="'+(band==='positive'?'good':'warn')+'">'+esc(pc.name)+' · '+esc(label)+'</span>'
- }).join('')+'</span>'
+ return count?btn('store-picks','Suggestions · '+count,'ai','soft pickLink','search'):''
 }
 function pickRow(r){
  const x=by[r.id],group=pickGroups.find(g=>g[0]===r.key);
- const showGroup=pickView.group!==r.key;
- const facts=[pickFormat(x),size(x.bytes),storeCount(x.files.length,'file')].join(' · ');
+ const showGroup=pickView.group!==r.key||finderTerm();
  return '<article class="storeRow pickRow'+(storeView.chosen.has(r.id)?' chosen':'')+'">'+
    '<button class="storeItem" data-act="store-info" data-id="'+esc(r.id)+'"><span class="cover">'+coverArt(x)+'</span>'+
    '<span class="storeWords"><span class="pickLabel">'+esc(r.label)+'</span><b>'+esc(x.name)+'</b>'+
-   '<small>'+esc(r.reason)+'</small><small class="storeMeta">'+esc(facts)+' · <strong class="'+(storeProblem(r.id)?'warn':ready(r.id)?'good':'')+'">'+esc(storeStatus(x))+'</strong></small>'+
-   pickFit(x)+'</span></button><div class="pickButtons">'+storeControl(x)+
+   '<small>'+esc(r.reason)+'</small>'+storeFacts(x)+'</span></button><div class="pickButtons">'+storeControl(x)+
    (showGroup?btn('store-collection',storeCount(group[3].length,'option'),'right','soft pickOptions',r.key,'See all '+r.label+' options'):'')+'</div></article>'
 }
 function drawPicks(term){
- const active=pickView.group==='start'&&term?'all':pickView.group;
+ // A search covers the whole catalog, so no title seems to be missing here.
+ const active=term?'all':pickView.group;
  const group=pickGroups.find(g=>g[0]===active);
- $('#query').placeholder=group?'Search '+group[1]+'…':'Search Vault picks…';
- const matches=matchingPicks(term,active);
- const choices=[['start','Starter picks'],['all','All picks'],...pickGroups];
+ const matches=matchingPicks(term,active),listed=new Set(matches.map(r=>r.id));
+ const named=x=>findMatch(x.name,term)?0:1;
+ const others=term?items.filter(x=>!listed.has(x.id)&&findMatch((searchText.get(x.id)||x.name)+' '+(aisleIndex.get(x.id)?.line||''),term)).
+   sort((a,b)=>named(a)-named(b)):[];
+ const choices=[['start','A few to start with'],['all','All suggestions'],...pickGroups];
  const hasPC=!!storeView.pc,pools=detectedProfiles(storeView.pc);
  const pcText=pickView.reading?'Reading local memory…':pickView.problem||(hasPC?
-    (pools.length?'GGUF weights only. Leave room for the app, context and images. Actual performance varies.':'Memory details unavailable. You can still save files.'):'Optional memory estimates stay on this PC.');
+    (pools.length?'Compares each model with this PC’s memory. Other open apps need some of it too.':'Memory details unavailable. You can still save files.'):'Optional memory estimates stay on this PC.');
  const estimates=matches.some(r=>storeWeightBytes(by[r.id]))||hasPC||pickView.reading;
- $('#storeMatches').textContent=storeCount(matches.length,'pick');
- $('#storeHelp').textContent='Offline list · '+pickEdition;
- $('#storeResults').innerHTML='<div class="pickHead"><div class="pickTop"><label>'+icon('ai',20)+
-   '<select id="pickGroup" aria-label="Set of Vault picks">'+choices.map(([id,label])=>
+ $('#storeMatches').textContent=term?storeCount(matches.length+others.length,'title'):storeCount(matches.length,'suggestion');
+ $('#storeHelp').textContent=term?'':'Offline list · '+pickEdition;
+ $('#storeResults').innerHTML=(term?'':'<div class="pickHead"><div class="pickTop"><label>'+icon('ai',20)+
+   '<select id="pickGroup" aria-label="Suggestions to show">'+choices.map(([id,label])=>
       '<option value="'+id+'"'+(id===active?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>'+
    (estimates?btn('store-estimate',hasPC?'Clear estimates':'Estimate on this PC','drive','soft'):'')+'</div>'+
    '<p>'+esc(group?group[2]:active==='start'?'One suggestion per topic. Open a title for sources and required files.':'Select any titles independently. Open one for details.')+'</p>'+
-   (estimates?'<small role="status">'+esc(pcText)+'</small>':'')+'</div>'+
-   (matches.map(pickRow).join('')||'<div class="storeEmpty"><b>No matching picks</b>'+btn('store-collection','Show all picks','list','soft','all')+'</div>');
- $('#pickGroup').onchange=e=>choosePickGroup(e.target.value);
+   (estimates?'<small role="status">'+esc(pcText)+'</small>':'')+'</div>')+
+   (matches.map(pickRow).join('')+
+    (others.length?(matches.length?'<h3 class="aislePart">Other titles</h3>':'')+'<div class="storeGroup">'+others.slice(0,storeView.limit).map(x=>aisleRow(x.id)).join('')+'</div>':'')+
+    (others.length>storeView.limit?btn('store-more','Show more titles','down','soft'):'')||
+    '<div class="storeEmpty">'+icon('search',26)+'<b>No titles match “'+esc(term)+'”</b><div class="actions">'+storeMore('ai')+storeMore('software')+btn('store-reset-search','Clear search','close','soft')+'</div></div>');
+ if($('#pickGroup'))$('#pickGroup').onchange=e=>choosePickGroup(e.target.value);
  const button=$('[data-act="store-estimate"]');
  if(button)button.disabled=pickView.reading
 }
@@ -167,20 +160,19 @@ function choosePickGroup(group){
  $('#pickGroup').focus({preventScroll:true});
  $('.pickHead').scrollIntoView({block:'nearest'})
 }
+async function readMemory(){
+ if(pickView.reading)return;
+ pickView.problem='';pickView.reading=true;drawStoreItems();
+ try{storeView.pc=await call('computer')}
+ catch{pickView.problem='Memory details unavailable. Try again or just save the files.'}
+ finally{pickView.reading=false}
+ if(page==='store'&&['picks','ai'].includes(storeView.tab))drawStoreItems()
+}
 async function estimatePicks(){
  if(pickView.reading)return;
- pickView.problem='';
- if(storeView.pc)storeView.pc=null;
- else{
-    pickView.reading=true;drawStoreItems();
-    try{storeView.pc=await call('computer')}
-    catch{pickView.problem='Memory details unavailable. Try again or just save the files.'}
-    finally{pickView.reading=false}
- }
- if(page==='store'&&storeView.tab==='picks'){
-    drawStoreItems();
-    if(!$('#modal').open&&document.activeElement===document.body)$('[data-act="store-estimate"]')?.focus({preventScroll:true})
- }
+ if(storeView.pc){storeView.pc=null;pickView.problem='';drawStoreItems()}
+ else await readMemory();
+ if(page==='store'&&!$('#modal').open&&document.activeElement===document.body)$('[data-act="store-estimate"]')?.focus({preventScroll:true})
 }
 
 // Give one answer at a time from the reviewed list. The order is editorial.
@@ -228,14 +220,14 @@ function guideSuggestion(result,term){
  if(!id)return '<div class="storeEmpty guideEmpty">'+icon(saved?'ok':'folder',24)+'<b>'+esc(message)+'</b>'+
    (saved?saved.map(k=>btn('store-info',by[k].name,'folder','soft',k)).join(''):
     blocked?btn('page','Downloads','down','soft','down'):
-    (term?btn('store-reset-search','Clear search','close','soft'):'')+btn('store-picks','Browse Vault picks','list','soft'))+'</div>';
+    (term?btn('store-reset-search','Clear search','close','soft'):'')+btn('store-picks','Browse suggestions','list','soft'))+'</div>';
  const x=by[id],row=pickIndex.get(id),selected=storeView.chosen.has(id),draft=storeSelection();
  const remaining=storeLeft(x),partial=stat(id).n>0;
  const extra=selected?draft.length-1:draft.length;
  const next=fits[(fits.indexOf(id)+1)%fits.length];
  return '<article class="guideCard'+(selected?' chosen':'')+'"><div class="guideLabel">'+
-   '<span class="pickLabel">'+(selected?'In your selection':'Vault pick')+'</span>'+
-   (fits.length>1?btn('store-next','Another pick','right','soft',next):'')+'</div>'+
+   '<span class="pickLabel">'+(selected?'In your selection':'Suggested')+'</span>'+
+   (fits.length>1?btn('store-next','Another suggestion','right','soft',next):'')+'</div>'+
    '<button class="storeItem" data-act="store-info" data-id="'+esc(id)+'"><span class="cover">'+coverArt(x)+'</span>'+
    '<span class="storeWords"><b>'+esc(x.name)+'</b><small>'+esc(row.reason)+'</small>'+
    '<span class="guideFacts">'+size(x.bytes)+' total · '+storeCount(x.files.length,'file')+' · Details '+icon('right',14)+'</span></span></button>'+
@@ -248,8 +240,7 @@ function guideSuggestion(result,term){
       'You can change your list before downloading. Nothing starts when you add a title.')+'</p></article>'
 }
 function drawGuide(term){
- $('#query').placeholder='Search within this task…';
- $('#storeHelp').textContent='From Vault picks · Works offline';
+ $('#storeHelp').textContent='From the suggestions · Works offline';
  const result=guideResult(term);
  $('#storeMatches').textContent=result.fits?storeCount(result.fits.length,'option')+' fit'+(result.fits.length===1?'s':''):'Help me choose';
  const host=$('#storeResults');

@@ -24,7 +24,7 @@ function modelFinder(){
    '<button type="submit" class="primary"'+(finding.busy?' disabled':'')+'>'+icon('search',16)+(finding.busy?'Searching…':'Search Hugging Face')+'</button></form><p class="mfNote">'+listingNotice+'</p>':modelOffline())+
   '<div role="status">'+(finding.error?'<p class="warning">'+esc(finding.error)+'</p>':list?'<p>'+(list.length?list.length+(list.length===1?' result':' results')+', most downloaded first. Popular doesn’t mean safe, so check who published it.':'No models with files Vault can save. Try a shorter name.')+'</p>':'')+'</div></section>'+
   (rows?'<div class="mfList">'+rows+'</div>':'')+
-  (list?'':'<p class="mfNote">Not sure what to look for? '+btn('store-picks','See Vault picks','ai','soft')+'</p>')
+  (list?'':'<p class="mfNote">Not sure what to look for? '+btn('store-picks','See suggestions','ai','soft')+'</p>')
 }
 function drawModelFinder(){
  if(page!=='models'||desk.modelTab!=='find')return;
@@ -179,7 +179,12 @@ async function saveChoice(){
 }
 async function modelAction(action,id,b){
  switch(action){
- case 'open':$('#modal').close();desk.modelTab='find';navigate('models');$('#mfTerm')?.focus({preventScroll:true});break;
+ case 'open':{
+   // Coming from Download & Store, carry the typed name over. Nothing is sent yet.
+   const term=page==='store'?finderTerm():'';
+   if(term&&term!==finding.term)Object.assign(finding,{term,results:null,error:''});
+   $('#modal').close();desk.modelTab='find';navigate('models');$('#mfTerm')?.focus({preventScroll:true});break
+ }
  case 'result':{const x=finding.results?.[Number(id)];if(!x)throw Error('Search again.');await modelFiles(x.name,true);break}
  case 'files':await modelFiles(id);break;
  case 'load':await loadVersions(id);break;
