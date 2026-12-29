@@ -1,8 +1,22 @@
 # What changed
 
-## 0.46.26
+## 0.46.27
 
 The first version made for sharing.
+
+- Download & Store has five tabs instead of eight. It opens on a few suggestions.
+- AI models are grouped by name, such as Qwen, GPT, Gemma and GLM. Each version shows its size and whether it should fit this PC's memory. That reading stays on your PC.
+- Books & guides and Software are in groups too. Programming manuals are apart from the programs themselves.
+- Every tab has a search box, with a button to matches in the other tabs.
+- Find another model and Find more on GitHub look online for anything that is not listed. You review each search first, and the results now open on a page that shows them.
+- "Vault picks" is now called Suggested.
+- The speed graph glides and has a rounded line. It no longer jumps when a new reading arrives or an old peak leaves.
+- Words no longer turn blue when you click or drag. Folder names, addresses, codes, messages and answers can still be copied.
+- The side menu stays on one line in a narrow window.
+
+## 0.46.26
+
+Not published.
 
 - The speed line in Downloads moves smoothly.
 - Memory estimates are green when a model fits, amber when it is tight and red when it is too big.
