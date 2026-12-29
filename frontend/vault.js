@@ -260,7 +260,7 @@ function readiness(){
     if(!grouped.has(k))grouped.set(k,[]);grouped.get(k).push(f)
  }
  const dup=[...grouped.values()].filter(g=>g.length>1);
- return '<section id="kitCheck" class="section lens">'+readerCheckView()+'</section><div class="section"><div class="label">Optional collections</div><h2>Offline kits</h2><p>Choose only the kits you want. Each count shows how many catalog titles in that kit are on disk. You can use your saved titles without collecting every kit. Test drivers, model compatibility and startup before disconnecting.</p><div class="actions">'+btn('page','Archive health','list','','health')+btn('page','Memory planner','software','','machines')+'</div></div><div class="packs">'+kitSets.map(([name,...ks],kitIndex)=>{
+ return '<section id="kitCheck" class="section lens">'+readerCheckView()+'</section><div class="section"><div class="label">Optional sets</div><h2>Offline kits</h2><p>Choose only the kits you want. Each count shows how many catalog titles in that kit are on disk. You can use your saved titles without collecting every kit. Test drivers, model compatibility and startup before disconnecting.</p><div class="actions">'+btn('page','Archive health','list','','health')+btn('page','Memory planner','software','','machines')+'</div></div><div class="packs">'+kitSets.map(([name,...ks],kitIndex)=>{
    const remaining=ks.filter(k=>!ready(k)),complete=ks.length-remaining.length;
    const conflicts=remaining.some(k=>stat(k).state==='conflict'),partial=remaining.some(k=>stat(k).state==='partial');
    const checked=!remaining.length&&ks.every(k=>stat(k).verified);

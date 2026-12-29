@@ -7,6 +7,8 @@ const source=file=>fs.readFileSync(path.join(__dirname,'../frontend',file),'utf8
 // All page scripts share one scope. A repeated function name silently replaces the first.
 const named=new Map(),scripts=[...source('index.html').matchAll(/<script src="\/([\w-]+\.js)"/g)].map(m=>m[1]);
 assert(scripts.length>20);
+// One word used to name the menu, personal groups and ready-made sets.
+for(const file of scripts.filter(f=>f!=='releases.js'))assert(!/[>'"](?:(?:New|Edit|Save|Remove|All) c|C)ollections?\??[<'"]/.test(source(file)),'Say group, set or browse in '+file);
 for(const file of scripts)for(const [,name] of source(file).matchAll(/^(?:async )?function (\w+)/gm)){
  assert(!named.has(name),name+' is in both '+named.get(name)+' and '+file);named.set(name,file)
 }

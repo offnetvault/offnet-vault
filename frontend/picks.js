@@ -150,7 +150,7 @@ function drawPicks(term){
  $('#storeMatches').textContent=storeCount(matches.length,'pick');
  $('#storeHelp').textContent='Offline list · '+pickEdition;
  $('#storeResults').innerHTML='<div class="pickHead"><div class="pickTop"><label>'+icon('ai',20)+
-   '<select id="pickGroup" aria-label="Collection of Vault picks">'+choices.map(([id,label])=>
+   '<select id="pickGroup" aria-label="Set of Vault picks">'+choices.map(([id,label])=>
       '<option value="'+id+'"'+(id===active?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select></label>'+
    (estimates?btn('store-estimate',hasPC?'Clear estimates':'Estimate on this PC','drive','soft'):'')+'</div>'+
    '<p>'+esc(group?group[2]:active==='start'?'One suggestion per topic. Open a title for sources and required files.':'Select any titles independently. Open one for details.')+'</p>'+

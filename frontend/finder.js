@@ -152,7 +152,7 @@ function drawFinder(){
    const n=id==='all'?local.length:id==='web'?online.items.length:local.filter(r=>r.tab===id).length;
    return '<button data-act="find-tab" data-id="'+id+'" aria-pressed="'+(id===finder.tab)+'">'+text+' <small>'+n+'</small></button>'
  }).join('')+'</div>'+
- (!web?'<select id="findCategory" aria-label="Search category"><option value="all">All collections</option>'+Object.entries(finderSources).map(([key,v])=>'<option value="'+key+'"'+(filter===key?' selected':'')+'>'+v[0]+'</option>').join('')+'</select>':'')+'</div>'+
+ (!web?'<select id="findCategory" aria-label="Search category"><option value="all">Everything</option>'+Object.entries(finderSources).map(([key,v])=>'<option value="'+key+'"'+(filter===key?' selected':'')+'>'+v[0]+'</option>').join('')+'</select>':'')+'</div>'+
  '<div class="findCall"><div>'+icon('cloud')+'<span><b>'+esc(term)+'</b><small>'+(state.preview||state.temporary?'Local profile · Online search unavailable':state.mode==='online'?'Review provider and query first':esc(labelMode(state.mode))+' · Review network options')+'</small></span></div>'+
  ((repo?.source==='github'||page==='github'&&githubMatch(term))?btn('gh-paste','Preview link','software','soft'):'')+btn('find-online','Search online','search','primary')+'</div>'+
  (list.length?list.slice(0,finder.limit).map(findRow).join('')+(list.length>finder.limit?btn('find-more','Show more · '+(list.length-finder.limit),'plus','soft findMore'):''):

@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.25','Clearer names','“Collections” is gone from the menus. Groups you make are under My groups, and Download & Store has Ready-made sets. Your groups keep their names and items.'],
  ['0.46.24','Clearer file checks','File check details are readable again on the approval screen. Small helper files are kept apart from full models, with a note before you approve one.'],
  ['0.46.23','Find a model in three steps','In AI Hub, open Find a model. Search by name, choose a version explained in plain words, then check the source, size and folder on one screen before you approve. Nothing downloads without that approval.'],
  ['0.46.22','A warning you can decide on','Download & Store now warns about unusual file names and local file warnings instead of blocking them. Read the reason and tick the box if you trust the source. Damaged files and source conflicts are still blocked.'],

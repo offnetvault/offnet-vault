@@ -26,7 +26,7 @@ function storagePanel(s){
  }).join('');
  return '<div class="locHeading"><div><div class="label">Storage locations</div><h2>Save new downloads to</h2></div><div class="locButtons">'+
    btn('loc-refresh','Refresh','recover','soft')+(edit?btn('loc-add','Add folder','plus','primary'):'')+'</div></div>'+
-   '<p>Choose a default for each collection. Files already queued or saved stay where they are.</p>'+
+   '<p>Choose a default folder for each type of file. Files already queued or saved stay where they are.</p>'+
    (reason?'<p class="warning">'+esc(reason)+'</p>':'')+'<div class="locDefaults">'+headings+'</div>'+
    (catalog.desktop&&!state.preview?'<p>To create, open or restore another Vault, close the app and hold Shift while opening it again.</p>':'')+
    '<h3>Drives &amp; folders</h3>'+entries+

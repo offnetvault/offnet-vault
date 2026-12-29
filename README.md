@@ -13,6 +13,10 @@ Find, save and use AI models, books and tools without the internet. Offline Vaul
 | --- | --- |
 | ![Download & Store](docs/images/store.png) | ![Details with security information](docs/images/details.png) |
 
+**Get an AI model in three steps.** Search by name, choose a version explained in plain words, then review and approve. The picture uses made-up examples.
+
+![Choosing a version of a model](docs/images/find-model.png)
+
 ## Download
 
 Get the newest version from the [Releases page](../../releases/latest). You need Windows 10 or 11, 64-bit.

@@ -651,7 +651,7 @@ with tempfile.TemporaryDirectory(prefix='vault-workspace-',ignore_cleanup_errors
             browser(width,"const captureStep='';"+action)
         if '--models-preview' in sys.argv:
             for step in ['find','choose','review','checks','helper']:
-                for width in [1100,390]:
+                for width in [1360,390]:
                     browser(width,f"const captureStep='{step}';"+action,p/'local'/f'Find-model-{step}-{width}.png')
         sys.exit(0)
     if '--queue' in sys.argv:

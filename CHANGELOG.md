@@ -1,8 +1,15 @@
 # What changed
 
-## 0.46.24
+## 0.46.25
 
 The first version made for sharing.
+
+- Clearer names. "Collections" meant three different things. The menu heading is now Browse, groups you make are under My groups, and Download & Store has Ready-made sets.
+- Your existing groups keep their names and items.
+
+## 0.46.24
+
+Not published.
 
 - Opening File check pending on the approval screen shows readable text again. It was squeezed into one letter per line.
 - Small helper files, such as MTP, dflash and draft files, have their own group in Find a model and a clear note before approval. They are not the full model.

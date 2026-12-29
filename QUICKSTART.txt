@@ -1,10 +1,10 @@
-OFFLINE VAULT  /  0.46.24   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.25   •   WINDOWS DESKTOP
 
 Getting started
 
 Open Offline Vault.exe. On a new installation, choose Create a Vault and
 review an empty folder on a local drive. Setup copies the built-in index.
-Only files you choose to download will take up collection space. On disk
+Only files you choose to download will take up library space. On disk
 starts empty. Browse catalog lists available items. AI models can be saved
 even when the computer would struggle to run them.
 
@@ -167,9 +167,9 @@ This dated list works offline and is independent of online popularity.
 
 Download & Store
 
-Start with one title or open Collections. Add a group and remove unwanted
-items before review. The list uses the local catalog and includes catalog-
-only personal collections. It counts shared items once. Use AI Hub or
+Start with one title or open Ready-made sets. Add a set and remove
+unwanted items before review. The list uses the local catalog and includes catalog-
+only personal sets. It counts shared items once. Use AI Hub or
 GitHub for publisher listings and Downloads for previously added files.
 
 Select a title for details. Can I store it? compares remaining bytes with
@@ -270,9 +270,9 @@ My library has filters for AI, GitHub, Wiki & books, Software and Added by
 you. Original catalog cards include available titles. Completed additions
 appear here automatically. A matching saved vision adapter is linked in
 the model details. Select an added card for file checks or Open folder.
-Bookmark or organize a completed addition from the library. Custom
-collections can mix additions with original items. These collections
-stay in this profile. Use Portable settings for favorites on another PC.
+Bookmark or organize a completed addition from the library. Your
+groups can mix additions with original items. These groups stay in
+this profile. Use Portable settings for favorites on another PC.
 
 Use AI Hub for My models, Find a model, Local AI, Creative studio, Ask
 my library and Original weights. Choose All uses to filter by task.
@@ -432,19 +432,19 @@ families to narrow the list. Look for the exact variant in the title
 and the format badge. Details shows the format and total package size.
 The filters Verified and Check file use the last known file status.
 
-Choose Collections, then New collection. Name it, search for items,
-check the ones to keep together and choose Save collection. Select
+Choose My groups, then New group. Name it, search for items,
+check the ones to keep together and choose Save group. Select
 matches adds every visible match. You can also open an item and choose
 Organize. A downloaded model and its attached vision adapter share one
 card. You can search by model, variant or publisher. Disconnected items
-stay in the collection unless you uncheck them. Reconnect the drive
-and reopen My library to see those cards. Removing a collection keeps
+stay in the group unless you uncheck them. Reconnect the drive
+and reopen My library to see those cards. Removing a group keeps
 the files and bookmarks intact.
 
 Choose a family, file status or search term and select Save filter.
 The saved view remembers the section, search, filter and sort order.
-Reopen it from Collections. A filter updates as items change. A
-collection keeps the items you selected. Vault saves up to 24 of each
+Reopen it from My groups. A filter updates as items change. A
+group keeps the items you selected. Vault saves up to 24 of each
 in this profile. Temporary sessions are discarded when closed.
 
 Dashboard shows current or last job, total bytes saved and verified
@@ -550,7 +550,7 @@ Start in the extracted folder
   Offline Vault.exe       Open the regular library in a Windows app.
 
 The desktop opens the familiar library in its own window. No terminal or
-browser tab is needed. Your collection stays in place.
+browser tab is needed. Your library stays in place.
 Keep the matching App files with the desktop executable.
 
 Preview uses App\PreviewState and blocks transfers and model launches.

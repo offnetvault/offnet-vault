@@ -2,11 +2,11 @@
 // A session selection is separate from the saved download queue. Only the
 // existing source review can issue a transfer approval, even for one file.
 const storeView={tab:'all',limit:12,chosen:new Set(),info:null,indices:new Map(),pc:null,revision:0};
-const storeTabs=[['all','All items'],['guide','Help me choose'],['picks','Vault picks'],['ai','AI models'],['read','Books & guides'],['software','Software'],['sets','Collections'],['saved','On disk']];
+const storeTabs=[['all','All items'],['guide','Help me choose'],['picks','Vault picks'],['ai','AI models'],['read','Books & guides'],['software','Software'],['sets','Ready-made sets'],['saved','On disk']];
 const storeStarts=[
  ['store','Download & Store','Choose files to keep offline.','down'],
  ['ai','Explore AI','Browse models and compare memory estimates.','ai'],
- ['backup','Protect my collection','Review backup and recovery options.','recover'],
+ ['backup','Protect my library','Review backup and recovery options.','recover'],
  ['everything','Explore everything','See the full catalog and your saved additions.','weights'],
  ['home','My library','Return to the standard library view.','home']
 ];
@@ -127,7 +127,7 @@ function drawStoreItems(){
     return (ready(x.id)?2000:0)+(index>=0?index:100)
  };
  if(tab!=='sets')selected.sort((a,b)=>rank(a)-rank(b));
- $('#storeMatches').textContent=storeCount(selected.length,tab==='sets'?'collection':'item');
+ $('#storeMatches').textContent=storeCount(selected.length,tab==='sets'?'set':'item');
  host.innerHTML=selected.slice(0,storeView.limit).map(x=>tab==='sets'?storeGroupRow(x.g,x.i):storeRow(x)).join('')||
   '<div class="storeEmpty">'+icon('folder',26)+'<b>'+(term?'No matching items':'No catalog downloads here yet')+'</b>'+btn('store-tab','Browse all items','list','soft','all')+'</div>';
  if(selected.length>storeView.limit)host.insertAdjacentHTML('beforeend',btn('store-more','Show more items','down','soft'));
@@ -145,7 +145,7 @@ function storePlan(){
   !empty&&!p.enough?'Choose fewer items or free up space.':!empty&&state.preview?'Preview only. Use the regular app to download.':
   !empty&&state.mode==='offline'?'You can review files offline. Choose Restricted in Network settings to allow catalog downloads.':!empty&&deviceOffline()?networkBlock():'';
  return '<div class="storePlanTop"><h3>Your selection</h3>'+(empty?'':btn('store-clear','Clear','','soft'))+'</div>'+
-  (files?'<div class="storeLines">'+files+'</div>':'<p>Add one item or choose a collection. You can remove anything before approval.</p>')+
+  (files?'<div class="storeLines">'+files+'</div>':'<p>Add one item or choose a ready-made set. You can remove anything before approval.</p>')+
   '<div class="storeDestination">'+icon('drive',22)+'<span><small>Saving to</small><b>'+esc(state.root)+'</b></span></div>'+
   '<div class="storeMeasure"><span>Free space</span><b>'+(Number.isFinite(p.free)?size(p.free):'Unknown')+'</b></div>'+
   '<div class="storeMeasure"><span>Kept free</span><b>'+size(p.reserve)+'</b></div>'+

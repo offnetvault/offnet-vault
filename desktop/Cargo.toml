@@ -1,6 +1,6 @@
 [package]
 name = "vault-desktop"
-version = "0.46.24"
+version = "0.46.25"
 edition = "2024"
 license = "GPL-3.0-or-later"
 publish = false

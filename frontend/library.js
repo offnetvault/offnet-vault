@@ -97,7 +97,7 @@ function viewSummary(list){
  const label=[g?.name,library.purpose,library.facet!=='all'?shelfFilters.find(([key])=>key===library.facet)?.[1]:'',library.family,filter==='all'?'':$('#filter')?.selectedOptions[0]?.textContent].filter(Boolean).map(esc);
  const total=list.reduce((n,x)=>n+x.bytes,0);
  summary.innerHTML='<div><b>'+ (label.join(' · ')||'Search results')+'</b><small>'+size(total)+' in this view'+(unavailable?' · '+unavailable+' unavailable':'')+'</small></div><div class="actions">'+
-   (g?btn('editGroup','Edit collection','folder','soft',library.group):btn('saveView','Save filter','plus','soft'))+
+   (g?btn('editGroup','Edit group','folder','soft',library.group):btn('saveView','Save filter','plus','soft'))+
    btn('clearScope','Clear','','soft')+'</div>'
 }
 
@@ -120,7 +120,7 @@ function readLibrary(data){
 }
 async function storeLibrary(groups,views){
  if(library.busy)throw Error('Saving the previous change.');
- if(groups.length>24||views.length>24)throw Error('Keep up to 24 collections and 24 saved filters.');
+ if(groups.length>24||views.length>24)throw Error('Keep up to 24 groups and 24 saved filters.');
  const value={groups,views};
  library.busy=true;
  try{
@@ -146,8 +146,8 @@ function collectionHub(){
    return '<div class="organizeRow"><button data-act="openView" data-id="'+i+'">'+icon('search',17)+'<span>'+esc(v.name)+
     '<small>'+esc(description)+'</small></span></button>'+ic('removeView','close','Remove filter '+v.name,i)+'</div>'
  }).join('');
- showOrganizer('Collections','<p>Group catalog items, downloaded models and GitHub releases together. Files stay where they are.</p><div class="actions">'+
-   btn('newGroup','New collection','plus','primary')+(!library.groups[library.group]?btn('saveView','Save current filter','search','soft'):'')+
+ showOrganizer('My groups','<p>Keep catalog items, downloaded models and GitHub releases together in a group. Files stay where they are.</p><div class="actions">'+
+   btn('newGroup','New group','plus','primary')+(!library.groups[library.group]?btn('saveView','Save current filter','search','soft'):'')+
    '</div>'+ (groupRows||'<p>Choose items from the library or use Organize in an item’s details.</p>')+
    '<h3>Saved filters</h3>'+(viewRows||'<p>Save a search, family or file status to see matching items as the library changes.</p>')+
    (state.temporary?'<p class="notice">Temporary session. Changes end when you close Vault.</p>':''),'#modal [data-act=newGroup]')
@@ -173,11 +173,11 @@ function editGroup(index,seed){
    const entry=shelfData.entries.find(r=>r.item.id===id);
    return field(id,entry?.item.name||id,'Unavailable · Keep checked to remember this item',true)
  }).join('');
- showOrganizer(g?'Edit collection':'New collection',nameInput(g?.name||'')+
-  (absent.length?'<p class="notice">'+absent.length+' unavailable. They stay in this collection unless you uncheck them.</p>':'')+
+ showOrganizer(g?'Edit group':'New group',nameInput(g?.name||'')+
+  (absent.length?'<p class="notice">'+absent.length+' unavailable. They stay in this group unless you uncheck them.</p>':'')+
   '<label class="organizeName">Find items<input type="search" id="memberQuery" placeholder="Search all items…"></label>'+
   '<div class="row"><small id="memberCount" aria-live="polite"></small>'+btn('groupMark','Select matches','','soft')+'</div>'+
-  '<div class="memberList">'+missing+rows+'<p id="noMembers" hidden>No matching items. Try a name or publisher.</p></div><div class="actions">'+btn('saveGroup','Save collection','ok','primary',index)+
+  '<div class="memberList">'+missing+rows+'<p id="noMembers" hidden>No matching items. Try a name or publisher.</p></div><div class="actions">'+btn('saveGroup','Save group','ok','primary',index)+
   btn('libraryHub','Cancel','','soft')+(g?btn('removeGroup','Remove','','soft',index):'')+'</div>','#organizeName');
  const fields=$$('.groupMember'),matches=()=>fields.filter(el=>lookup.has(el.value)&&!el.parentElement.hidden);
  const refresh=()=>{
@@ -207,7 +207,7 @@ function addToGroup(id){
  const available=library.groups.map((g,i)=>'<label><input type="checkbox" value="'+i+'"'+(groupMembers(g).known.has(id)?' checked':'')+'><span>'+esc(g.name)+'</span></label>').join('');
  showOrganizer('Organize item','<p>'+esc(memberTitle(item))+'</p>'+(available?'<div class="memberList">'+available+'</div>':'')+
    '<div class="actions">'+(available?btn('assignGroup','Save changes','ok','primary',id):'')+
-   btn('newGroup','New collection','plus','soft',id)+btn(item.added?'shelfReview':'detail','Back','','soft',id)+'</div>','#modal .memberList input, #modal [data-act=newGroup]')
+   btn('newGroup','New group','plus','soft',id)+btn(item.added?'shelfReview':'detail','Back','','soft',id)+'</div>','#modal .memberList input, #modal [data-act=newGroup]')
 }
 function openLibraryScope(info){
  $('#modal').close();navigate(info.page||'home',true,info)
@@ -252,13 +252,13 @@ async function libraryAction(action,id,button){
        return {name:x.name,ids:selected.has(k)?[...keep,id]:keep}
     });
     await storeLibrary(next,views);
-    $('#modal').close();if(!$('#browse').hidden)results();toast('Collections updated');return
+    $('#modal').close();if(!$('#browse').hidden)results();toast('Groups updated');return
   }
   case 'removeGroup':case 'removeView':{
     const group=action==='removeGroup',entry=group?g:views[i];
     if(!entry)return;
     if(!button.dataset.confirm){
-       showOrganizer(group?'Remove collection?':'Remove filter?', '<p>Remove “'+esc(entry.name)+'” from your saved lists? All files and bookmarks stay in place.</p><div class="actions">'+btn(action,'Remove','','primary',i)+btn('libraryHub','Cancel','','soft')+'</div>','#modal [data-act=libraryHub]');
+       showOrganizer(group?'Remove group?':'Remove filter?', '<p>Remove “'+esc(entry.name)+'” from your saved lists? All files and bookmarks stay in place.</p><div class="actions">'+btn(action,'Remove','','primary',i)+btn('libraryHub','Cancel','','soft')+'</div>','#modal [data-act=libraryHub]');
        $('#modal .primary').dataset.confirm='yes';return
     }
     await storeLibrary(group?groups.filter((_,k)=>i!==k):groups,group?views:views.filter((_,k)=>i!==k));
@@ -461,7 +461,7 @@ async function recentAction(action,id){
  }
  if(action==='recentPause')setRecent(rows,!recentShelf.paused);
  if(action==='recentClear'){
-   showOrganizer('Clear recent items?','<p>Remove recent items and reading positions from this profile. Your bookmarks, collections and files stay in place.</p><div class="actions">'+
+   showOrganizer('Clear recent items?','<p>Remove recent items and reading positions from this profile. Your bookmarks, groups and files stay in place.</p><div class="actions">'+
      btn('recentConfirm','Clear history','','primary')+btn('recentHub','Cancel')+'</div>','#modal [data-act=recentHub]');return
  }
  if(action==='recentConfirm')setRecent([]);

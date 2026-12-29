@@ -16,7 +16,7 @@ function rememberTour(value){
 }
 const tourStops=[
  ['#nav [data-id="store"]','folder','Download & Store',
-  'Start here to keep files on this drive. Try Help me choose for a suggestion by task and size, or open Collections for a group. You can save a model without running it.'],
+  'Start here to keep files on this drive. Try Help me choose for a suggestion by task and size, or open Ready-made sets for several at once. You can save a model without running it.'],
  ['#search','search','Find a file',
   'Try typing a name or topic like “Python” in Download & Store. Clear the search to browse again. Ctrl + K puts the cursor in search.'],
  ['.storeTabs [data-id="ai"]','ai','Choose an AI model',

@@ -129,7 +129,7 @@ function showCards(list){
       shelf.innerHTML='<div class="empty">'+icon('folder',28)+'<h3>No saved items yet</h3>Completed downloads will appear here.</div>';return
    }
    const none=page==='ai'&&filter==='missing'&&!$('#query').value.trim();
-   shelf.innerHTML='<div class="empty">'+icon('search',28)+'<h3>'+(none?'Nothing here is waiting to download':page==='fav'&&!favorites.size?'Your favorites will appear here':'No matching items')+'</h3>'+(library.group>=0?'Use Edit collection to add items or clear your search.':page==='fav'&&!favorites.size?'Use the bookmark on a cover to save it.':none?'This page lists models you already chose. To get a new one, search for it.':'Try a different search or filter.')+(page==='ai'?'<p>'+btn('mf-open','Find a model','down','primary')+'</p>':'')+'</div>';return
+   shelf.innerHTML='<div class="empty">'+icon('search',28)+'<h3>'+(none?'Nothing here is waiting to download':page==='fav'&&!favorites.size?'Your favorites will appear here':'No matching items')+'</h3>'+(library.group>=0?'Use Edit group to add items or clear your search.':page==='fav'&&!favorites.size?'Use the bookmark on a cover to save it.':none?'This page lists models you already chose. To get a new one, search for it.':'Try a different search or filter.')+(page==='ai'?'<p>'+btn('mf-open','Find a model','down','primary')+'</p>':'')+'</div>';return
  }
  let before=shelf.firstElementChild;
  const batch=document.createDocumentFragment();
@@ -163,7 +163,7 @@ function results(){
 function toolbar(){
  $('#pages')?.remove();
  if(page==='fav'){$('#toolbar').insertAdjacentHTML('beforebegin','<div id="pages"></div>');savedPages()}
- $('#toolbar').innerHTML='<h2>'+(page==='home'?'Browse library':'Collection')+' <small id="total"></small></h2>'+aiTools()+'<div class="row tools">'+btn('recentHub','Recent','clock','soft')+btn('libraryHub','Collections','folder','soft')+familyPicker()+'<select id="filter" aria-label="Filter"><option value="all">All items + catalog</option><option value="ready">On disk</option><option value="missing">To download</option><option value="partial">Partial</option><option value="verified">Verified</option><option value="conflict">Check file</option></select><select id="sort" aria-label="Sort"><option value="top">Recommended</option><option value="az">Name A–Z</option><option value="recent">Recently updated</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><div class="switch" role="group" aria-label="Library layout">'+['grid','list','compact'].map(v=>ic(v,v==='grid'?'home':v,v[0].toUpperCase()+v.slice(1)+' view','',v===view?'on':'').replace('<button ','<button aria-pressed="'+(v===view)+'" ')).join('')+'</div></div>';
+ $('#toolbar').innerHTML='<h2>'+(page==='home'?'Browse library':'Items')+' <small id="total"></small></h2>'+aiTools()+'<div class="row tools">'+btn('recentHub','Recent','clock','soft')+btn('libraryHub','My groups','folder','soft')+familyPicker()+'<select id="filter" aria-label="Filter"><option value="all">All items + catalog</option><option value="ready">On disk</option><option value="missing">To download</option><option value="partial">Partial</option><option value="verified">Verified</option><option value="conflict">Check file</option></select><select id="sort" aria-label="Sort"><option value="top">Recommended</option><option value="az">Name A–Z</option><option value="recent">Recently updated</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><div class="switch" role="group" aria-label="Library layout">'+['grid','list','compact'].map(v=>ic(v,v==='grid'?'home':v,v[0].toUpperCase()+v.slice(1)+' view','',v===view?'on':'').replace('<button ','<button aria-pressed="'+(v===view)+'" ')).join('')+'</div></div>';
  if($('#aiPurpose'))$('#aiPurpose').onchange=e=>{library.purpose=e.target.value;results()};
  if($('#familyPicker'))$('#familyPicker').onchange=e=>{library.family=e.target.value;results()};
  $('#sort').value=sort;$('#filter').value=filter;
@@ -556,7 +556,7 @@ async function init(){
      state.diagnosing?'Wait for the current check to finish.':
      state.launcher?.active?'Stop the local model first.':''
  });
- // Saved filter queries and collection names stay in this settings database.
+ // Saved filter queries and group names stay in this settings database.
  for(const [key,value] of Object.entries(catalog.ui))if(key!=='notificationSettings'&&key!=='libraryViews'&&key!=='libraryRecent'&&key!=='firstTour')cacheSetting(key,value);
  favorites=new Set(catalog.ui.saved||load('saved',[]));picked=new Set(catalog.ui.pick||load('pick',[]));view=catalog.ui.view||load('view','grid');if(!['grid','list','compact'].includes(view))view='grid';document.body.classList.toggle('light',catalog.ui.light??load('light',false));
  if(state.temporary){

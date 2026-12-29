@@ -60,7 +60,7 @@ function vaultNavigation(){
  const pending=shelfQueueRows().filter(r=>r.tab==='queue').length;
  return rows([['home','My library','home',items.filter(x=>ready(x.id)).length+shelfData.cards.length],['store','Download & Store','folder'],['dashboard','Dashboard','dashboard'],
    ['fav','Favorites','fav',favorites.size+starred+savedList().length],['down','Downloads','down',state.job.active||legacy()?'<i class="live"></i>':pending]])+
-   '<div class="cat">Collections</div>'+rows([['ai','AI Hub','ai'],['read','Knowledge & books','read'],['github','GitHub','software'],['software','Software','folder']])+
+   '<div class="cat">Browse</div>'+rows([['ai','AI Hub','ai'],['read','Knowledge & books','read'],['github','GitHub','software'],['software','Software','folder']])+
    '<div class="cat">Manage</div>'+rows([['releases','App updates','down'],['updates','Project updates','clock'],['health','Security & health','verify'],['backup','Backup & recovery','recover'],['storage','Storage','drive']])+
    btn('network','Network settings','cloud','nav')
 }
