@@ -614,6 +614,14 @@ fn router(s: Shared) -> Router {
             get(|| async { content(include_str!("../frontend/generations.js"), "text/javascript") }),
         )
         .route(
+            "/models.js",
+            get(|| async { content(include_str!("../frontend/models.js"), "text/javascript") }),
+        )
+        .route(
+            "/models.css",
+            get(|| async { content(include_str!("../frontend/models.css"), "text/css") }),
+        )
+        .route(
             "/discovery.js",
             get(|| async { content(include_str!("../frontend/discovery.js"), "text/javascript") }),
         )

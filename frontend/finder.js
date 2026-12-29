@@ -198,7 +198,7 @@ async function findAction(action,id,b){
        trustRow('Work',r.book)+'<p>This listing includes publication details only. Search your saved books for this title or use the reader to look inside an archive.</p>'+
        '<div class="actions">'+btn('find-book','Find title in Vault','search','primary',id)+btn('close','Close')+'</div></div>');return
    }
-   if(r.key){feed=await data('/api/discover');if(b.isConnected)openSource(r.key);return}
+   if(r.key){feed=await data('/api/discover');if(b.isConnected)await(r.key.startsWith('models:')?modelFiles(r.key.slice(7)):openSource(r.key));return}
    if(r.extra)await shelfReview(r.id);else detail(r.id);
    return
  }

@@ -355,8 +355,7 @@ fn adjustable(s: &Shared, it: &Item, from: &Path) -> Result<bool> {
     }
     Ok(true)
 }
-pub fn review(s: &Shared, items: &[&Item], files: &[Value]) -> Result<Value> {
-    let reg = Registry::read(s)?;
+pub fn review(s: &Shared, reg: &Registry, items: &[&Item], files: &[Value]) -> Result<Value> {
     let mut data = reg.info(s)?;
     let mut totals = BTreeMap::<String, u64>::new();
     let mut roles = BTreeMap::<String, std::collections::BTreeSet<String>>::new();

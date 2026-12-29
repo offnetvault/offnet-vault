@@ -35,7 +35,15 @@ pub fn extra_status(
     it: &Item,
     marks: &crate::catalog::Marks,
 ) -> Result<(&'static str, u64)> {
-    let (status, stored, _, _) = file_info(s, it, marks, &crate::locations::Registry::read(s)?)?;
+    status_in(s, it, marks, &crate::locations::Registry::read(s)?)
+}
+pub(crate) fn status_in(
+    s: &Shared,
+    it: &Item,
+    marks: &crate::catalog::Marks,
+    locations: &crate::locations::Registry,
+) -> Result<(&'static str, u64)> {
+    let (status, stored, _, _) = file_info(s, it, marks, locations)?;
     Ok((status, stored))
 }
 
@@ -488,7 +496,9 @@ pub(crate) fn store_review(s: &Shared, mut review: Value) -> Result<Value> {
     s.db.put(key, &serde_json::to_string(&records)?)?;
     Ok(review)
 }
-fn add(s: &Shared, input: &Value) -> Result<Value> {
+// Resolve one reviewed file or complete set. Every source check runs here, so a
+// choice that is not in the queue yet passes the same rules as an addition.
+pub(crate) fn candidate(s: &Shared, input: &Value) -> Result<Item> {
     let token = input["review"]
         .as_str()
         .context("Select a reviewed release")?;
@@ -556,7 +566,11 @@ fn add(s: &Shared, input: &Value) -> Result<Value> {
         !releases::old_part(&candidate),
         "Review the complete split set."
     );
-    let mut q = queue(s)?;
+    Ok(candidate)
+}
+fn add(s: &Shared, input: &Value) -> Result<Value> {
+    let candidate = candidate(s, input)?;
+    let q = queue(s)?;
     if let Some(old) = q.iter().find(|x| x.id == candidate.id) {
         ensure!(
             serde_json::to_value(&old.files)? == serde_json::to_value(&candidate.files)?,
@@ -564,11 +578,38 @@ fn add(s: &Shared, input: &Value) -> Result<Value> {
         );
         return Ok(json!({"ok":true,"duplicate":true}));
     }
-    let mut reg = crate::locations::Registry::read(s)?;
-    reg.add_item(s, &candidate)?;
-    q.push(candidate);
-    s.db.save_additions(&serde_json::to_string(&q)?, &serde_json::to_string(&reg)?)?;
+    save_with(s, q, &[candidate])?;
     Ok(json!({"ok":true}))
+}
+fn save_with(s: &Shared, mut q: Vec<Item>, new: &[Item]) -> Result<()> {
+    let mut reg = crate::locations::Registry::read(s)?;
+    for item in new {
+        reg.add_item(s, item)?;
+        q.push(item.clone());
+    }
+    s.db.save_additions(&serde_json::to_string(&q)?, &serde_json::to_string(&reg)?)
+}
+// Save approved choices, then start them. If the start is refused, the queue
+// goes back to what it was. The caller holds the queue lock.
+pub(crate) fn save_and_start(
+    s: &Shared,
+    new: &[Item],
+    start: impl FnOnce() -> Result<()>,
+) -> Result<()> {
+    if new.is_empty() {
+        return start();
+    }
+    let before = queue(s)?;
+    let places = crate::locations::Registry::read(s)?;
+    save_with(s, before.clone(), new)?;
+    start().inspect_err(|_| {
+        if let (Ok(q), Ok(reg)) = (
+            serde_json::to_string(&before),
+            serde_json::to_string(&places),
+        ) {
+            let _ = s.db.save_additions(&q, &reg);
+        }
+    })
 }
 pub async fn command(s: &Shared, input: &Value) -> Result<Value> {
     let epoch = s.epochs.load(SeqCst);

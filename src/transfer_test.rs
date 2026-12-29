@@ -1799,6 +1799,98 @@ async fn exact_tag_reviews_are_separate_and_persist() -> Result<()> {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+async fn chosen_model_is_saved_only_after_approval() -> Result<()> {
+    use crate::{discover, trust};
+    use serde_json::json;
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().to_owned();
+    Catalog::initialize(&root)?;
+    let catalog = crash_catalog(&[1; 10])?;
+    let db = Store::open(&root.join("profile.sqlite"), &catalog)?;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let app = fixture(root.clone(), catalog, db, listener.local_addr()?.port())?;
+    let server = provider_routes(Router::new());
+    let server = tokio::spawn(async move { axum::serve(listener, server).await.unwrap() });
+    app.settings("online", 0)?;
+    let list = json!({"action":"release","source":"models","repo":"fixture/dual","approved":true});
+    let old = discover::command(&app, &list).await?;
+    let listing = discover::command(&app, &list).await?;
+    let id = listing["options"][0]["id"].as_str().unwrap();
+    let review = |pick: &serde_json::Value| {
+        trust::command(
+            &app,
+            &json!({"action":"reviewDownload","ids":[id],"onlySelected":true,"pick":pick}),
+        )
+    };
+    let untouched = || -> Result<()> {
+        assert!(discover::queue(&app)?.is_empty());
+        assert!(app.db.history()?.is_empty());
+        assert!(!root.join("Additions").exists());
+        Ok(())
+    };
+    // An unknown, replaced or missing listing never reaches the approval step.
+    for pick in [&json!(null), &json!("other"), &old["token"]] {
+        assert!(review(pick).is_err());
+    }
+    let view = review(&listing["token"])?;
+    assert_eq!(view["unsaved"], json!([id]));
+    assert_eq!(view["files"].as_array().unwrap().len(), 2);
+    assert_eq!(view["checks"][id]["source"], "matched");
+    assert_eq!(view["checks"][id]["reason"], "pending");
+    assert_eq!(view["storage"]["needed"]["archive"], 4);
+    assert_eq!(view["storage"]["movable"], json!([]));
+    untouched()?;
+    let fetch = |token: &serde_json::Value, change: serde_json::Value| {
+        let mut input = json!({"action":"fetch","ids":[id],"onlySelected":true,
+            "pick":listing["token"],"token":token,"approved":true});
+        for (key, value) in change.as_object().unwrap() {
+            input[key] = value.clone();
+        }
+        trust::command(&app, &input)
+    };
+    for change in [
+        json!({"approved":false}),
+        json!({"token":"other"}),
+        json!({"pick":null}),
+        json!({"pick":old["token"]}),
+        json!({"onlySelected":false}),
+        json!({"storeOnly":true}),
+    ] {
+        let token = review(&listing["token"])?["token"].clone();
+        assert!(fetch(&token, change.clone()).is_err(), "{change}");
+        untouched()?;
+    }
+    // A refused start leaves the queue as it was.
+    let token = review(&listing["token"])?["token"].clone();
+    app.job.lock().unwrap().active = true;
+    assert!(fetch(&token, json!({})).is_err());
+    app.job.lock().unwrap().active = false;
+    untouched()?;
+    // Leaving Online mode cancels the choice.
+    let token = review(&listing["token"])?["token"].clone();
+    app.settings("restricted", 0)?;
+    assert!(review(&listing["token"]).is_err());
+    assert!(fetch(&token, json!({})).is_err());
+    untouched()?;
+    app.settings("online", 0)?;
+    let token = review(&listing["token"])?["token"].clone();
+    fetch(&token, json!({}))?;
+    assert_eq!(discover::queue(&app)?.len(), 1);
+    idle(&app).await?;
+    assert_eq!(app.db.last()?["state"], "complete");
+    assert_eq!(discover::cached(&app)?["checks"][id]["level"], "passed");
+    assert!(fetch(&token, json!({})).is_err());
+    // One approval ends with the batch. Vault is back in Restricted mode.
+    assert_eq!(app.status()?["mode"], "restricted");
+    app.settings("online", 0)?;
+    // A saved item uses the same review and is not added twice.
+    assert_eq!(review(&listing["token"])?["unsaved"], json!([]));
+    assert_eq!(discover::queue(&app)?.len(), 1);
+    server.abort();
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 3)]
 async fn guided_store_needs_a_separate_yes_for_file_warnings() -> Result<()> {
     use crate::trust;
     use serde_json::json;

@@ -1,6 +1,6 @@
 'use strict';
 // The catalog remains useful with no cached online data. A revision is a reference, not a quality ranking.
-const desk={withVision:false,modelTab:'generations',gitTab:'library',filter:'all',query:'',chosen:['q38','gem26','oss20'],pc:0,source:'',busy:false,stop:false,progress:'',visible:[],terms:{},activeReview:null};
+const desk={withVision:false,modelTab:'find',gitTab:'library',filter:'all',query:'',chosen:['q38','gem26','oss20'],pc:0,source:'',busy:false,stop:false,progress:'',visible:[],terms:{},activeReview:null};
 const canDiscover=()=>state.mode==='online'&&!state.preview;
 const nameOfSource=kind=>kind==='github'?'GitHub':'Hugging Face';
 const stampText=t=>t?new Date(t*1000).toLocaleString():'Never checked';
@@ -80,7 +80,7 @@ function followButton(x){
  return btn('followSource',on?'Following':'Follow','fav','soft '+(on?'isFollowed':''),x.key)
 }
 function sourceLinks(x){
- return '<div class="actions spaced">'+(x.kind==='github'?btn('gh-open','View project','right','soft',x.repo):btn('openSource','Review','verify','soft',x.key))+followButton(x)+ic('hideSource','close','Hide from results',x.key)+'</div>'
+ return '<div class="actions spaced">'+(x.kind==='github'?btn('gh-open','View project','right','soft',x.repo):btn('mf-files','Choose a version','right','soft',x.key.slice(7)))+followButton(x)+ic('hideSource','close','Hide from results',x.key)+'</div>'
 }
 function localSources(kind){
  return [...sources().values()].filter(x=>x.local.length||x.extra||x.observation||x.review||x.tagged||savedSource(x.key)).filter(x=>!kind||x.kind===kind)
@@ -288,7 +288,7 @@ function compareDesk(){
    '<p class="modelHint">'+(diff?'<b>'+size(diff)+' difference</b> · Largest to smallest. ':'')+'Estimates use file sizes against '+(pc.gb-pc.reserve)+' GB of '+(pc.pool==='gpu'?'VRAM':'shared memory')+' after a '+pc.reserve+' GB reserve. Actual use varies with context and runtime.</p>'+
    compareRelations(selected)+'<div class="compareGrid">'+cards+'</div>'+
    '<p>Typical uses come from catalog labels or names. A past Vault test applies to that exact weight file. It cannot confirm LM Studio support or performance on the selected profile. Speed samples and ratings stay in this tab.</p>'+
-   '<div class="actions spaced">'+btn('page','Edit computers','software','soft','machines')+btn('publisherView','Discover models','search','soft')+'</div></section>'
+   '<div class="actions spaced">'+btn('page','Edit computers','software','soft','machines')+btn('mf-open','Find a model','down','soft')+'</div></section>'
 }
 
 function selectedResults(kind){
@@ -315,12 +315,13 @@ function discoveryResults(kind){
 }
 function mountDiscovery(el,k){
  const models=k==='models',comparing=k==='compareAI',tab=comparing?'compare':models?desk.modelTab:desk.gitTab;
- const tabs=models?[['compare','Compare models'],['generations','New generations'],['publishers','Publisher releases'],['library','Model sources']]:[['library','Library projects'],['trending','Rising projects']];
+ const tabs=models?[['find','Search'],['generations','New generations'],['publishers','Publisher releases'],['library','Model sources']]:[['library','Library projects'],['trending','Rising projects']];
  const nav=k==='updates'||comparing?'':'<div class="actions sourceTabs">'+tabs.map(([key,label])=>btn('sourceTab',label,'',tab===key?'primary':'',key)).join('')+'</div>';
- const body=k==='updates'?updateMonitor():k==='github'&&tab==='library'?ghDashboard():tab==='compare'?compareDesk():tab==='generations'?generationDesk():tab==='library'?'<section class="section"><h2>'+(models?'Model sources':'GitHub sources')+'</h2><p>Review catalog references, saved releases and followed projects. Checks only run on request.</p>'+privacyHint()+sourceList(localSources(k))+'</section>':discoveryResults(k);
- el.innerHTML=nav+body+(comparing||k==='github'?'':additions());
+ const body=k==='updates'?updateMonitor():k==='github'&&tab==='library'?ghDashboard():tab==='compare'?compareDesk():models&&tab==='find'?modelFinder():tab==='generations'?generationDesk():tab==='library'?'<section class="section"><h2>'+(models?'Model sources':'GitHub sources')+'</h2><p>Review catalog references, saved releases and followed projects. Checks only run on request.</p>'+privacyHint()+sourceList(localSources(k))+'</section>':discoveryResults(k);
+ el.innerHTML=nav+body+(comparing||k==='github'||tab==='find'?'':additions());
  if(k==='github'&&tab==='library')bindGithub();
  if(models&&tab==='generations')bindGenerations(el);
+ if(models&&tab==='find')bindModelFinder();
  if($('#repoScope')){
     $('#repoFilter').oninput=e=>{desk.query=e.target.value;$('#monitorRows').innerHTML=monitorRows()};
     $('#repoScope').onchange=e=>{desk.filter=e.target.value;$('#monitorRows').innerHTML=monitorRows()}
@@ -471,7 +472,10 @@ async function discoveryAction(a,id,b){
  case 'inspectSource':{
     const [source,repo]=id.split(':');listingPrompt(source,repo,true);break
  }
- case 'reviewQueue':inspectChoice(desk.activeReview?.options[Number(id)]);break;
+ case 'reviewQueue':
+    if(desk.activeReview?.kind==='models'){finding.repo=desk.activeReview.repo;await reviewChoice(desk.activeReview.options[Number(id)]?.id)}
+    else inspectChoice(desk.activeReview?.options[Number(id)]);
+    break;
  case 'compareRelease':{
     const x=desk.activeReview?.options[Number(id)];if(!x)throw Error('Review the model again.');
     desk.chosen[2]=x.id;$('#modal').close();navigate('compareAI');break

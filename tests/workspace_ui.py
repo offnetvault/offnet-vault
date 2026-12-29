@@ -355,8 +355,9 @@ window.addEventListener('load',async()=>{
   click('#modal [data-act="find-go"]');await wait();
   ok(sampleCalls.filter(k=>k==='lookup').length===1&&$('#finder').textContent.includes('Demo/DeepSeek'),'approved once');
   ok(!$('#finder img')&&$('#finder').textContent.includes('<img'),'escaped search results');fit('provider results');
+  const listed=sampleCalls.filter(k=>k==='release').length;
   click('#finder [data-act="find-open"]');await wait();
-  ok($('#modal').textContent.includes('Inspect files'),'handoff for separate review');
+  ok($('#modal [data-act="mf-load"]')&&$('#modal').textContent.includes('IP address')&&!$('#modal [data-act="approveTransfer"]')&&sampleCalls.filter(k=>k==='release').length===listed,'handoff for separate review');
   click('#modal .exit');
   click('#search [data-act="find-online"]');click('#modal [data-id="books"]');
   $('#findTerm').value='Demo';click('#modal [data-act="find-review"]');await wait();
@@ -644,6 +645,15 @@ with tempfile.TemporaryDirectory(prefix='vault-workspace-',ignore_cleanup_errors
             title=result.stdout.split(b'<title>',1)[-1].split(b'</title>')[0][:220]
             assert title==b'Library checks passed',(width,title,result.stderr[-90:])
             print(width,title.decode(),flush=True)
+    if '--models' in sys.argv:
+        action=(p/'tests/models-ui.js').read_text(encoding='utf8')
+        for width in [] if '--models-preview' in sys.argv else [1380,820,390,320]:
+            browser(width,"const captureStep='';"+action)
+        if '--models-preview' in sys.argv:
+            for step in ['find','choose','review']:
+                for width in [1100,390]:
+                    browser(width,f"const captureStep='{step}';"+action,p/'local'/f'Find-model-{step}-{width}.png')
+        sys.exit(0)
     if '--queue' in sys.argv:
         action=(p/'tests/queue-ui.js').read_text(encoding='utf8')
         for width in [1336,820,390,320]:

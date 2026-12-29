@@ -99,7 +99,35 @@ fn evidence(reviews: &Value, observations: &Value, f: &Asset) -> Value {
     Value::Null
 }
 
-fn snapshot(s: &Shared, ids: &[String], plan: Option<&Plan>) -> Result<Value> {
+// Choices from a reviewed model listing that are not in the queue yet. They are
+// only saved once the owner approves this exact download.
+fn chosen(s: &Shared, input: &Value, ids: &[String]) -> Result<Vec<catalog::Item>> {
+    let Some(review) = input.get("pick").filter(|v| !v.is_null()) else {
+        return Ok(vec![]);
+    };
+    ensure!(
+        !s.preview && s.online.load(SeqCst) == 2,
+        "Use Online mode to choose files from a listing."
+    );
+    let queue = discover::queue(s)?;
+    let new: Vec<_> = ids
+        .iter()
+        .filter(|id| !queue.iter().any(|x| x.id == **id))
+        .map(|id| discover::candidate(s, &json!({"review":review,"key":id})))
+        .collect::<Result<_>>()?;
+    ensure!(
+        new.iter().all(|x| x.role == "Models"),
+        "Only models can be chosen this way."
+    );
+    Ok(new)
+}
+
+fn snapshot(
+    s: &Shared,
+    ids: &[String],
+    plan: Option<&Plan>,
+    new: &[catalog::Item],
+) -> Result<Value> {
     Catalog::ensure_root(&s.root)?;
     ensure!(
         !ids.is_empty()
@@ -107,9 +135,14 @@ fn snapshot(s: &Shared, ids: &[String], plan: Option<&Plan>) -> Result<Value> {
             && ids.iter().collect::<HashSet<_>>().len() == ids.len(),
         "Choose distinct items."
     );
-    let extra = s.supplemental(ids)?;
+    let mut extra = s.supplemental(ids)?;
+    extra.extend_from_slice(new);
     let marks = s.db.marks()?;
-    let inspections = crate::addition_checks::Inspections::read(s)?;
+    let mut inspections = crate::addition_checks::Inspections::read(s)?;
+    for item in new {
+        inspections.locations.add_item(s, item)?;
+    }
+    let inspections = inspections;
     let reviews = &inspections.reviews;
     let mut checks = json!({});
     let mut files = Vec::new();
@@ -124,10 +157,10 @@ fn snapshot(s: &Shared, ids: &[String], plan: Option<&Plan>) -> Result<Value> {
         };
         if item.group == "extras" {
             selected.push(item);
-            let state = discover::extra_status(s, item, &marks)?.0;
+            let state = discover::status_in(s, item, &marks, &inspections.locations)?.0;
             checks[id] = inspections.check(s, item, state)?;
         }
-        let folder = crate::locations::root(s, id)?;
+        let folder = inspections.locations.for_item(s, id)?;
         for f in &item.files {
             let (dest, partial) = f.paths(&folder)?;
             let complete = disk(&dest)?;
@@ -164,13 +197,17 @@ fn snapshot(s: &Shared, ids: &[String], plan: Option<&Plan>) -> Result<Value> {
                 "githubPin":if s.catalog.item(id).is_ok(){crate::pinned::preview(f)}else{None},"authenticode":crate::signer::supported(f),"saved":saved,"mark":mark,"conflict":conflict,"evidence":facts}));
         }
     }
-    let storage = if selected.len() == ids.len() {
-        crate::locations::review(s, &selected, &files)?
+    let mut storage = if selected.len() == ids.len() {
+        crate::locations::review(s, &inspections.locations, &selected, &files)?
     } else {
         Value::Null
     };
+    // A folder change is saved with the queue entry, so it needs one first.
+    if let Some(movable) = storage["movable"].as_array_mut() {
+        movable.retain(|id| !new.iter().any(|x| *id == x.id));
+    }
     Ok(
-        json!({"storage":storage,"ids":ids,"plan":plan,"files":files,"checks":checks,"root":s.root,"mode":mode_name(s.online.load(SeqCst)),
+        json!({"storage":storage,"unsaved":new.iter().map(|x|&x.id).collect::<Vec<_>>(),"ids":ids,"plan":plan,"files":files,"checks":checks,"root":s.root,"mode":mode_name(s.online.load(SeqCst)),
         "epoch":s.epochs.load(SeqCst),"cap":s.cap.load(SeqCst)}),
     )
 }
@@ -201,7 +238,7 @@ pub fn command(s: &Shared, input: &Value) -> Result<Value> {
     };
     if action == "fileEvidence" {
         ensure!(plan.is_none() && ids.len() == 1, "Select one item.");
-        let mut data = snapshot(s, &ids, None)?;
+        let mut data = snapshot(s, &ids, None, &[])?;
         data["defenderAvailable"] = json!(crate::security::available());
         return Ok(data);
     }
@@ -212,7 +249,12 @@ pub fn command(s: &Shared, input: &Value) -> Result<Value> {
             "This permission covers reviewed additions only."
         );
     }
-    let mut view = snapshot(s, &ids, plan.as_ref())?;
+    let new = chosen(s, input, &ids)?;
+    ensure!(
+        new.is_empty() || (plan.is_none() && input["storeOnly"] != true),
+        "Approve this model on its own first."
+    );
+    let mut view = snapshot(s, &ids, plan.as_ref(), &new)?;
     view["onlySelected"] = json!(once);
     if input["storeOnly"] == true {
         let layout = crate::downloads::Layout::read(s)?;
@@ -292,11 +334,13 @@ pub fn command(s: &Shared, input: &Value) -> Result<Value> {
             s.plan.lock().unwrap().is_none(),
             "Cancel the download schedule before starting a separate queue."
         );
-        if once {
-            s.approved_batch_locked(ids, None)?;
-        } else {
-            s.start_locked(ids, false, false, false)?;
-        }
+        discover::save_and_start(s, &new, || {
+            if once {
+                s.approved_batch_locked(ids, None)
+            } else {
+                s.start_locked(ids, false, false, false)
+            }
+        })?;
     }
     Ok(json!({"ok":true}))
 }

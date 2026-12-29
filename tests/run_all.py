@@ -29,7 +29,7 @@ SOURCE = [
     (6, ['node --check '+p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'frontend').glob('*.js'))]
         + ['node '+p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'tests').glob('*.cjs'))]
         + [UI+flags for flags in ('', '--store --picks --guide', '--personal', '--queue', '--library', '--session',
-                                  '--privacy --community', '--tour', '--releases', '--plans')]
+                                  '--privacy --community', '--tour', '--models', '--releases', '--plans')]
         + python(*('tests/'+n+'.py' for n in ('checks_ui', 'downloads_ui', 'welcome_ui', 'smoke', 'privacy', 'desktop',
                                              'setup', 'window_access', 'browser_session', 'windows_paths',
                                              'vault_isolation', 'handoff', 'dependencies', 'distribution')))

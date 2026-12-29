@@ -4,6 +4,12 @@ const vm=require('node:vm');
 const path=require('node:path');
 const assert=require('node:assert/strict');
 const source=file=>fs.readFileSync(path.join(__dirname,'../frontend',file),'utf8');
+// All page scripts share one scope. A repeated function name silently replaces the first.
+const named=new Map(),scripts=[...source('index.html').matchAll(/<script src="\/([\w-]+\.js)"/g)].map(m=>m[1]);
+assert(scripts.length>20);
+for(const file of scripts)for(const [,name] of source(file).matchAll(/^(?:async )?function (\w+)/gm)){
+ assert(!named.has(name),name+' is in both '+named.get(name)+' and '+file);named.set(name,file)
+}
 const elements=new Map();
 const document={
   addEventListener(){},
@@ -18,7 +24,7 @@ const ctx=vm.createContext({document,assert,rawItems,IntersectionObserver:class{
 ctx.manualExtras=require('../assets/manual.json');
 ctx.coverFamilies=require('../planning/families.json');
 ctx.illustration=require('../planning/illustration.cjs');
-for(const f of ['session.js','library.js','covers.js','vault.js','planner.js','launch.js','local.js','semantic.js','study.js','backup.js','generations.js','discovery.js','performance.js','monitor.js','forecast.js','dashboard.js','checks.js','downloads.js','trust.js','workspace.js','github.js','snapshots.js','finder.js','app.js']){
+for(const f of ['session.js','library.js','covers.js','vault.js','planner.js','launch.js','local.js','semantic.js','study.js','backup.js','generations.js','discovery.js','models.js','performance.js','monitor.js','forecast.js','dashboard.js','checks.js','downloads.js','trust.js','workspace.js','github.js','snapshots.js','finder.js','app.js']){
  const js=source(f);
  vm.runInContext(f==='app.js'?js.slice(0,js.lastIndexOf('\ninit().catch')):js,ctx,{filename:f});
 }

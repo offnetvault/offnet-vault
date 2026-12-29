@@ -3,7 +3,7 @@
 // participate in library browsing. No external requests or downloads here.
 const shelfData={entries:[],cards:[],saved:new Set(),layout:{},issues:{},loaded:false,error:false,request:0};
 const shelfFilters=[['all','All items','home'],['ai','AI','ai'],['github','GitHub','software'],['wiki','Wiki & books','read'],['software','Software','folder'],['added','Outside catalog','plus']];
-const hubTabs=[['ai','My models','ai'],['compareAI','Compare models','list'],['localAI','Local AI','software'],['media','Creative studio','weights'],['study','Ask my library','search'],['models','Discover models','cloud'],['weights','Original weights','folder']];
+const hubTabs=[['ai','My models','ai'],['models','Find a model','down'],['compareAI','Compare models','list'],['localAI','Local AI','software'],['media','Creative studio','weights'],['study','Ask my library','search'],['weights','Original weights','folder']];
 const manageTabs=[['health','Archive health','verify'],['readiness','Offline readiness','ok'],['history','Activity','clock']];
 const driveTabs=[['storage','Storage','drive'],['machines','Computers','software']];
 const copyTabs=[['backup','Backups','drive'],['restore','Restore files','list'],['recovery','Recovery','recover']];

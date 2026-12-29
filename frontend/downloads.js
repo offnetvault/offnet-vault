@@ -257,13 +257,14 @@ function deckPlan(rows,ids){
  if(!ids.length||new Set(ids).size!==ids.length||found.some(r=>!r||r.original||r.done||r.inJob||checkTone(r.c)==='warning'||deskHeld(r.id)))throw Error('Selection changed. Review the queue again.');
  return found
 }
-function batchScreen(v,rows,option){
+// listing: a choice from Find a model that is not in the queue yet.
+function batchScreen(v,rows,option,listing=null){
  const files=v.files,amount=files.reduce((sum,f)=>sum+f.asset.size-f.saved,0);
  const blocked=files.some(f=>f.conflict||f.evidence?.stage==='blocked')||rows.some(r=>!v.checks?.[r.id]||checkTone(v.checks[r.id])==='warning');
  const why=blocked?approvalStop(v):
    (v.storage?!v.storage.enough:amount+5e9>state.free)?'Keep at least 5 GB free on each drive. Choose another folder or select fewer items.':deckReason();
  const hosts=[...new Set(files.map(f=>f.asset.url.split('/')[2]))];
- const total=rows.length===1?rows[0].info.title:rows.length+' items';
+ const total=listing?(rows[0].info.title+' '+rows[0].info.variant).trim():rows.length===1?rows[0].info.title:rows.length+' items';
  const programs=rows.some(r=>r.x.role==='GitHub');
  const signals=rows.map(r=>sourceSignals(r.info,v.checks?.[r.id]||missingCheck));
  const receipt=approvalGlance(v,'batch');
@@ -281,18 +282,22 @@ function batchScreen(v,rows,option){
  }).join('');
  const warning=state.last?.scan?'<p class="warning">Starting this job replaces your paused scan. Cancel to keep that scan.</p>':'';
  const note=v.mode==='restricted'?'Only these files and their approved file hosts can transfer. Restricted mode stays on.':v.onlySelected?'Vault will return to Restricted when this batch stops.':'Online mode will stay on.';
- return '<div class="inside review trustView dlReview"><div class="label">Confirm download</div><h2>'+esc(total)+'</h2>'+
+ const places=v.storage?batchLocations(v.storage,rows.length-(v.unsaved?.length||0)):trustRow('Save to',v.root+'\\Additions\\'+(hosts.length===1?rows[0].x.role+'\\':''));
+ const parts=r=>r.info.kind==='Vision adapter'?'1 image support file':r.x.files.length>1?'Complete set of '+r.x.files.length+' files':'1 file';
+ return '<div class="inside review trustView dlReview">'+(listing?modelSteps(3)+btn('mf-back','Choose another version','left','soft'):'<div class="label">Confirm download</div>')+'<h2>'+esc(total)+'</h2>'+
    '<div class="dlReceipt"><strong>'+size(amount)+'</strong><span>'+files.length+(files.length===1?' file':' files')+(v.storage?' · '+Object.keys(v.storage.needed).length+(Object.keys(v.storage.needed).length===1?' folder':' folders'):' · '+size(state.free)+' free')+'</span>'+forecastLine(amount)+'</div>'+
+   (listing?trustRow('Source','huggingface.co/'+listing.repo)+trustRow('Files',rows.map(parts).join(' + '))+places+
+     (v.storage?.places.filter(p=>p.connected).length>1?'<p>'+btn('mf-folder','Change folder','folder','soft')+' <small>This also saves your choice in Downloads.</small></p>':''):'')+
    receipt+'<div class="dlReviewList">'+types+'</div>'+
    '<small class="dlHelp">Expand any status to see the source, file checks and antivirus status.</small>'+
    (option?'<div class="dlChoice">'+deckButton(option.on?'Exclude vision file':'Include vision file','adapter',option.id,'','weights')+'</div>':'')+
-   trustRow('From',hosts.join(', '))+(v.storage?batchLocations(v.storage,rows.length):trustRow('Save to',v.root+'\\Additions\\'+(hosts.length===1?rows[0].x.role+'\\':'')))+
+   (listing?'':trustRow('From',hosts.join(', '))+places)+
    '<p>'+note+' Checksums verify file integrity. Vault never runs downloads. Defender scans require separate approval. Retrying a transfer can use extra data.</p>'+
    (programs?'<p class="warning">Includes software. A checksum cannot tell you whether code is safe. Check the uploader before proceeding.</p>':'')+
    (v.mode==='online'?deckButton(v.onlySelected?'Keep Online afterward':'Return to Restricted afterward','policy',v.onlySelected?'stay':'return'):'')+
    '<details class="dlTechnical"><summary>Sources, locations and checksums</summary><div class="trustList">'+files.map((f,i)=>fileProof(f,i,false,false)).join('')+'</div></details>'+
    warning+(why?'<p class="warning">'+esc(why)+'</p>':'')+
-   '<div class="actions spaced">'+(!why?btn('approveTransfer','Approve download','down','primary'):'')+btn('close','Cancel')+'</div></div>'
+   '<div class="actions spaced">'+(!why?btn('approveTransfer','Approve download','down','primary'):'')+(listing?btn('mf-later','Save for later','clock','soft'):'')+btn('close','Cancel')+'</div>'+(listing?'<small>Nothing downloads until you approve. Save for later only keeps this choice in Downloads.</small>':'')+'</div>'
 }
 let batchRequest=null;
 async function reviewBatch(ids,option=null,once=true){
@@ -389,6 +394,7 @@ function deckReorder(rows,id,action,target){
  return editDeck('move',id,before)
 }
 async function downloadAction(key,id,button){
+ if(batchRequest?.pick&&['policy','adapter'].includes(key))return choiceOption(key,id);
  if(key==='reload')return loadDownloads();
  const rows=deckRows(),r=rows.find(v=>v.id===id);
  const selectable=()=>deckVisible(rows).filter(v=>!v.original&&v.tab==='queue'&&!v.inJob).map(v=>v.id);

@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.22   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.23   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -247,6 +247,21 @@ project URL to review the repository name without tracking parameters.
 Books uses Open Library for publication details only. Look inside saved
 archives with the reader or Ask my library.
 
+Download a new AI model
+
+1. Open AI Hub > Find a model. Looking for new models needs Online mode.
+2. Type a name, such as Qwen 8B, and choose Search Hugging Face. The page
+   says what is sent. Only listings with GGUF files appear.
+3. Select Choose a version. Smaller versions need less memory. Larger ones
+   keep more quality. A model split into several files is one choice.
+   Suggested is a guess from the file size, not a test of the model.
+4. Check the source, size and folder on the next screen. Open the checks if
+   you want details. Choose Approve download to start, or Save for later to
+   keep the choice in Downloads. Cancel keeps nothing.
+
+After an approved download ends, Vault returns to Restricted mode unless
+you chose Keep Online afterward. Vault never runs the model by itself.
+
 Find your way around
 
 My library has filters for AI, GitHub, Wiki & books, Software and Added by
@@ -257,8 +272,8 @@ Bookmark or organize a completed addition from the library. Custom
 collections can mix additions with original items. These collections
 stay in this profile. Use Portable settings for favorites on another PC.
 
-Use AI Hub for My models, Local AI, Creative studio, Ask my library,
-Discover models and Original weights. Choose All uses to filter by task.
+Use AI Hub for My models, Find a model, Local AI, Creative studio, Ask
+my library and Original weights. Choose All uses to filter by task.
 Labels for added models are suggestions based on filenames. Compare
 memory uses estimates from your computer profiles. It cannot predict
 runtime compatibility. New additions are never launched automatically.
@@ -555,8 +570,8 @@ desktop app.
 
 Look for newer model generations
 
-1. Open AI Hub > Discover models and choose New generations. You can also open it
-   from Project updates. The original catalog and saved results work offline.
+1. Open AI Hub > Find a model and choose New generations. You can also
+   open it from Project updates. The original catalog and saved results work offline.
 2. Filter by family. Compare from selects the highest generation on disk
    by default, or a catalog entry when none are present. Choose another
    model to see higher version numbers. Expand the options for details.
@@ -906,7 +921,7 @@ GitHub projects in 0.38.0
     Reopen the same selection to see a previous result offline. A failed
     check can invalidate the exact tag review. Recheck before relying on it.
 
-Try Model discovery, GitHub and Project updates
+Try Find a model, GitHub and Project updates
 
 1. Compare three models. Change the computer at the top and compare each
    weight size with the available memory. Allow space for runtime overhead,
@@ -914,7 +929,7 @@ Try Model discovery, GitHub and Project updates
 2. In GitHub, open Library projects. Review a source and choose Follow.
    In Project updates, choose Following. You can filter by name while offline.
    Preview preferences stay separate from the regular app.
-3. For new releases, use the regular app in Online mode. In Model discovery,
+3. For new releases, use the regular app in Online mode. In Find a model,
    choose Publisher releases. Enter a publisher such as Qwen, then choose
    Check online. The first check saves a baseline. Later checks mark entries
    absent from that baseline or the most recent results. GitHub offers a
@@ -928,9 +943,9 @@ Try Model discovery, GitHub and Project updates
    without verification. A matching hash alone cannot show a file is safe.
    Missing advisory information means the app could not check advisories.
 6. Standard numbered GGUF sets need every part and a digest for each one.
-   Review the combined size before choosing Add to queue. Additions are
-   separate from the original 325 files. Starting a transfer takes another
-   review under Downloads and a click on Approve download.
+   Vault offers a complete set as one choice. Additions are separate from
+   the original 325 files. A transfer starts only after you review it and
+   choose Approve download.
 
 Back up your library
 

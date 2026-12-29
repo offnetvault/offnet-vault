@@ -1,8 +1,18 @@
 # What changed
 
-## 0.46.22
+## 0.46.23
 
 The first version made for sharing.
+
+- AI Hub has a new **Find a model** tab. Search by name, choose a version, then check the source, size and folder on one screen and approve the download there.
+- Each version says in plain words how big it is, how good its answers are likely to be and whether it should fit your computer. Models split into several files count as one choice.
+- Choosing a version no longer adds it to Downloads. It is saved only when you approve it or choose Save for later.
+- One click on Search Hugging Face or Choose a version sends the request described on that page. There is no extra window in between.
+- Every source check, the file checks and your approval work as before.
+
+## 0.46.22
+
+Not published.
 
 - Download & Store now warns about unusual file names and local file warnings instead of blocking them. You read the reason and tick a box before the download can start. Portable Git can be saved this way.
 - Damaged or different files, source conflicts and missing parts are still blocked.

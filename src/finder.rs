@@ -31,7 +31,7 @@ fn endpoint(source: &str, term: &str) -> Result<Url> {
         return Ok(Url::parse(&format!("https://api.github.com/repos/{term}"))?);
     }
     let mut url = Url::parse(match source {
-        "models" => "https://huggingface.co/api/models",
+        "models" | "gguf" => "https://huggingface.co/api/models",
         "github" | "software" => "https://api.github.com/search/repositories",
         "books" => "https://openlibrary.org/search.json",
         _ => bail!("Choose a supported provider."),
@@ -39,7 +39,11 @@ fn endpoint(source: &str, term: &str) -> Result<Url> {
     {
         let mut pairs = url.query_pairs_mut();
         match source {
-            "models" => {
+            "models" | "gguf" => {
+                // Vault saves GGUF files. Listings without one only add dead ends.
+                if source == "gguf" {
+                    pairs.append_pair("filter", "gguf");
+                }
                 pairs
                     .append_pair("search", term)
                     .append_pair("sort", "downloads")
@@ -70,7 +74,7 @@ fn clean(s: &Value, n: usize) -> String {
 }
 fn results(source: &str, response: &Value) -> Result<Value> {
     let rows = match source {
-        "models" => response,
+        "models" | "gguf" => response,
         "books" => &response["docs"],
         _ => &response["items"],
     }
@@ -93,7 +97,7 @@ fn results(source: &str, response: &Value) -> Result<Value> {
             items.push(json!({"name":title,"book":key,"text":clean(&r["author_name"][0],100),"year":r["first_publish_year"].as_u64().filter(|&n|n<10000)}));
             continue;
         }
-        let model = source == "models";
+        let model = matches!(source, "models" | "gguf");
         let Some(name) = r[if model { "id" } else { "full_name" }]
             .as_str()
             .filter(|s| discover::repo(s))
@@ -222,6 +226,10 @@ mod tests {
             "DeepSeek & C++"
         );
         assert_eq!(
+            endpoint("gguf", "qwen 8b")?.as_str(),
+            "https://huggingface.co/api/models?filter=gguf&search=qwen+8b&sort=downloads&direction=-1&limit=30"
+        );
+        assert_eq!(
             endpoint("github", "NVIDIA/NOCA")?.as_str(),
             "https://api.github.com/repos/NVIDIA/NOCA"
         );
@@ -275,6 +283,7 @@ mod tests {
         assert!(command(&app, &send).await.is_err());
         for (source, term, name) in [
             ("models", "DeepSeek", "demo/DeepSeek"),
+            ("gguf", "DeepSeek", "demo/DeepSeek"),
             ("books", "local", "Demo book"),
             ("github", "tool", "demo/test"),
             ("software", "demo/test", "demo/test"),

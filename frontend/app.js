@@ -128,7 +128,8 @@ function showCards(list){
    if(filter==='ready'&&page==='home'&&!$('#query').value.trim()&&library.group<0&&library.facet==='all'){
       shelf.innerHTML='<div class="empty">'+icon('folder',28)+'<h3>No saved items yet</h3>Completed downloads will appear here.</div>';return
    }
-   shelf.innerHTML='<div class="empty">'+icon('search',28)+'<h3>'+(page==='fav'&&!favorites.size?'Your favorites will appear here':'No matching items')+'</h3>'+(library.group>=0?'Use Edit collection to add items or clear your search.':page==='fav'&&!favorites.size?'Use the bookmark on a cover to save it.':'Try a different search or filter.')+'</div>';return
+   const none=page==='ai'&&filter==='missing'&&!$('#query').value.trim();
+   shelf.innerHTML='<div class="empty">'+icon('search',28)+'<h3>'+(none?'Nothing here is waiting to download':page==='fav'&&!favorites.size?'Your favorites will appear here':'No matching items')+'</h3>'+(library.group>=0?'Use Edit collection to add items or clear your search.':page==='fav'&&!favorites.size?'Use the bookmark on a cover to save it.':none?'This page lists models you already chose. To get a new one, search for it.':'Try a different search or filter.')+(page==='ai'?'<p>'+btn('mf-open','Find a model','down','primary')+'</p>':'')+'</div>';return
  }
  let before=shelf.firstElementChild;
  const batch=document.createDocumentFragment();
@@ -325,6 +326,7 @@ document.addEventListener('click',async e=>{
   if(a.startsWith('loc-')){await locationAction(a.slice(4),id,b);return}
   if(a.startsWith('find-')){await findAction(a.slice(5),id,b);return}
   if(a.startsWith('security-')){await securityAction(a,Number(id),b);return}
+  if(a.startsWith('mf-')){await modelAction(a.slice(3),id,b);return}
   if(a.startsWith('dl-')){await downloadAction(a.slice(3),id,b);return}
   // A review uses a fresh inventory even when another app changed a file
   // between polls. The engine repeats its own checks at job start.
