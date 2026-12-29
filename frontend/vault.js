@@ -137,7 +137,7 @@ function stopExplanation(message){
  return 'The job stopped. Expand for technical details.'
 }
 function lastJobNotice(last){
- if(!last||last.state==='complete'||state.job.active)return '';
+ if(!last||['complete','cancelled'].includes(last.state)||state.job.active)return '';
  if(last.kind==='verify'&&last.state==='paused'){
     const n=last.scan?.files||0;
     return '<div class="pausedScan"><div><b>Archive scan paused</b><small>'+

@@ -225,7 +225,7 @@ body.light #panel .label,body.light .review .label{color:var(--accent)}
 .queueRail span{min-width:5px}
 .queueLegend{display:flex;flex-wrap:wrap;gap:6px 16px;color:var(--sub);font-size:13px}
 .queueLegend i,.fileOutcome i{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%}
-.tone-existing{background:#679bdd}.tone-verified{background:var(--green)}.tone-waiting{background:#85899a}.tone-working{background:var(--accent)}.tone-issue{background:#ed677b}
+.tone-existing{background:#679bdd}.tone-verified{background:var(--green)}.tone-waiting{background:#85899a}.tone-working{background:var(--accent)}.tone-issue{background:#ed677b}.tone-cancelled{background:#5b6072}
 .queueFilters{display:grid;gap:9px;grid-template-columns:minmax(0,1fr) auto;margin:18px 0 10px}
 .queueFilters input{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 13px;width:100%;font-size:14px}
 .queueFilters select{max-width:100%}

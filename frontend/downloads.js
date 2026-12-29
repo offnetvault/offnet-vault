@@ -68,7 +68,7 @@ function deckRows(source=feed){
    const tab=layout.hidden?.includes(id)?'removed':held?'later':c.level==='warning'?'attention':done?'done':issue&&!inJob?'attention':paused?'paused':'queue';
    const stored=original?s.n:source.stored?.[id]||0;
    const remaining=Math.max(0,x.bytes-(inJob&&job.current===id?currentSaved(x,job,stored):stored));
-   return {x,id,c,info,original,issue,done,inJob,tab,remaining,queued,session}
+   return {x,id,c,info,original,issue,done,inJob,tab,stored,remaining,queued,session}
  })
 }
 function downloadFolder(r){
@@ -178,7 +178,7 @@ function deckRow(r,groups,pair=false){
    (!original&&!pair&&popularityLine(c,x.role==='GitHub')?'<small class="dlPopularity">'+esc(popularityLine(c,x.role==='GitHub'))+' · repository</small>':'')+'</div>'+
    '<div class="dlBytes"><b>'+size(done?x.bytes:r.remaining)+(done?'':' left')+'</b><small>'+(done?'On disk':size(saved)+' saved')+'</small></div>'+
    '<div class="dlStatus">'+status+'<small>'+esc(label)+'</small></div>'+
-   '<div class="dlControls">'+controls+(!held&&!done&&!warning&&!inJob?deckButton('Later','later',id,'dlLater','clock'):'')+more+'</div>'+(tab==='attention'&&issue?'<div class="dlReason">'+icon('alert',16)+'<span>'+esc(issueSummary(issue))+'</span>'+btn('openReport','File report','list','soft',issue.seq)+'</div>':'');
+   '<div class="dlControls">'+controls+(tab==='paused'&&canCancel(r)?deckButton('Cancel','cancel',id,'dlLater','close'):!held&&!done&&!warning&&!inJob?deckButton('Later','later',id,'dlLater','clock'):'')+more+'</div>'+(tab==='attention'&&issue?'<div class="dlReason">'+icon('alert',16)+'<span>'+esc(issueSummary(issue))+'</span>'+btn('openReport','File report','list','soft',issue.seq)+'</div>':'');
  const open=deck.open.has(id),box='dlBox-'+esc(id);
  const glance='<div class="dlGlance"><button type="button" class="dlWhy" data-act="dl-checks" data-id="'+esc(id)+'" aria-label="Why? View checks for '+title+' '+esc(m.variant)+'" aria-expanded="'+open+'"'+(open?' aria-controls="'+box+'"':'')+'>'+icon('verify',14)+'Why? View checks'+icon('right',13)+'</button>'+(open?'<div id="'+box+'">'+rowGlance(r)+'</div>':'')+'</div></article>';
  const companion=groups.grouped.get(id);
@@ -280,7 +280,7 @@ function batchScreen(v,rows,option,listing=null){
     (saved?'<small class="positive">'+size(saved)+' saved · '+size(Math.max(0,r.x.bytes-saved))+' left</small>':'')+
     (c?'<small>'+esc(signals[i].listing+' · '+signals[i].seen)+'</small>':'')+'</div>'+proof+'</div>'
  }).join('');
- const warning=state.last?.scan?'<p class="warning">Starting this job replaces your paused scan. Cancel to keep that scan.</p>':'';
+ const warning=state.last?.scan?'<p class="warning">Starting this job replaces your paused scan. Choose Not now to keep that scan.</p>':'';
  const note=v.mode==='restricted'?'Only these files and their approved file hosts can transfer. Restricted mode stays on.':v.onlySelected?'Vault will return to Restricted when this batch stops.':'Online mode will stay on.';
  const places=v.storage?batchLocations(v.storage,rows.length-(v.unsaved?.length||0)):trustRow('Save to',v.root+'\\Additions\\'+(hosts.length===1?rows[0].x.role+'\\':''));
  const parts=r=>r.info.kind==='Vision adapter'?'1 image support file':r.info.kind==='Helper file'?'1 helper file':r.x.files.length>1?'Complete set of '+r.x.files.length+' files':'1 file';
@@ -298,7 +298,7 @@ function batchScreen(v,rows,option,listing=null){
    (v.mode==='online'?deckButton(v.onlySelected?'Keep Online afterward':'Return to Restricted afterward','policy',v.onlySelected?'stay':'return'):'')+
    '<details class="dlTechnical"><summary>Sources, locations and checksums</summary><div class="trustList">'+files.map((f,i)=>fileProof(f,i,false,false)).join('')+'</div></details>'+
    warning+(why?'<p class="warning">'+esc(why)+'</p>':'')+
-   '<div class="actions spaced">'+(!why?btn('approveTransfer','Approve download','down','primary'):'')+(listing?btn('mf-later','Save for later','clock','soft'):'')+btn('close','Cancel')+'</div>'+(listing?'<small>Nothing downloads until you approve. Save for later only keeps this choice in Downloads.</small>':'')+'</div>'
+   '<div class="actions spaced">'+(!why?btn('approveTransfer','Approve download','down','primary'):'')+(listing?btn('mf-later','Save for later','clock','soft'):'')+btn('close','Not now')+'</div>'+(listing?'<small>Nothing downloads until you approve. Save for later only keeps this choice in Downloads.</small>':'')+'</div>'
 }
 let batchRequest=null;
 async function reviewBatch(ids,option=null,once=true){
@@ -364,8 +364,61 @@ async function editDeck(op,id,before=''){
  }catch(error){await loadDownloads();throw error}
  finally{deck.edit=false}
 }
+// An unfinished download can be given up. A file conflict needs a review first.
+function canCancel(r){
+ return !r.done&&!r.inJob&&r.c.status!=='conflict'&&(r.stored>0||r.tab==='paused'||r.original&&!!r.issue)
+}
+// Cancelling deletes what was saved, so the question names the exact amount.
+let cancelRequest=null;
+async function askCancel(r){
+ cancelRequest=null;
+ const {files}=await call('fileEvidence',{ids:[r.id]});
+ const saved=files.filter(f=>f.saved>0),done=files.filter(f=>f.complete);
+ const sum=list=>list.reduce((n,f)=>n+f.saved,0),bytes=sum(saved);
+ cancelRequest={id:r.id,original:r.original,bytes,finished:done.length};
+ if(!bytes&&!done.length)return cancelDownload();
+ show('<div class="inside review"><div class="label">Downloads</div><h2>Cancel this download?</h2>'+
+  '<p><b>'+esc((r.info.title+' '+r.info.variant).trim())+'</b></p>'+
+  '<p>This deletes the '+size(bytes)+' saved so far and takes it off your list. If you want it later, it starts from the beginning.</p>'+
+  (saved.length>1?'<div class="summary">'+saved.map(f=>'<div class="line">'+esc(f.asset.path.split('/').pop())+'<small>'+size(f.saved)+(f.complete?' · finished':'')+'</small></div>').join('')+'</div>':'')+
+  (done.length?'<label class="readerOption"><input type="checkbox" id="cancelFinished"><span>Also delete '+(done.length===1?'the finished file':'the '+done.length+' finished files')+', '+size(sum(done))+'.</span></label>':'')+
+  '<p id="cancelProblem" class="warning canCopy" role="alert" hidden></p>'+
+  '<div class="actions spaced">'+deckButton('Yes, delete it','cancel-now',r.id,'primary','close')+btn('close','No, keep it')+'</div></div>');
+ const tick=$('#cancelFinished'),yes=$('#modal [data-act="dl-cancel-now"]');
+ if(tick){yes.disabled=true;tick.onchange=()=>{yes.disabled=!tick.checked}}
+}
+async function cancelDownload(button){
+ const request=cancelRequest;
+ if(!request)throw Error('Open this download again.');
+ const {id,original,bytes,finished}=request;
+ let result;
+ if(button)button.disabled=true;
+ try{result=await call('cancelDownload',{id,bytes,finished,approved:true})}
+ catch(error){
+   const problem=$('#cancelProblem');
+   if(!button||!problem)throw error;
+   problem.textContent=error.message;problem.hidden=false;button.disabled=false;
+   return
+ }
+ cancelRequest=null;
+ // Nothing here may offer to continue it again.
+ if(picked.delete(id))save('pick',[...picked]);
+ if(storeView.chosen.delete(id))storeView.revision++;
+ const last=load('lastQueue',[]);
+ if(last.includes(id))save('lastQueue',last.filter(k=>k!==id));
+ deck.chosen.delete(id);
+ feed.layout=result.layout;
+ if($('#modal').open)$('#modal').close();
+ await refresh();
+ await loadDownloads();
+ if(page==='down'){
+   if(!deckRows().some(r=>r.tab===deck.tab))deck.tab='queue';
+   nav();downloads()
+ }
+ toast((finished||bytes?'Download cancelled. '+size(bytes)+' deleted.':'Download cancelled. Nothing was saved yet.')+(original?'':' Restore it from Removed if you change your mind.'))
+}
 function deckOptions(r){
- const {id,info:m,tab,inJob,original,issue,c}=r;
+ const {id,info:m,tab,inJob,original,issue,c}=r,cancel=canCancel(r);
  const up=!original&&tab==='queue'&&!state.job.active&&!deckGroup(deckRows()).linked.has(id);
  const held=tab==='later'||tab==='removed';
  const action=(text,op,ico='')=>deckButton(text,op,id,'',ico);
@@ -380,9 +433,11 @@ function deckOptions(r){
   (up?action('Move to top','first','up')+action('Move down','lower','down'):'')+
   (held&&!inJob?action('Restore to queue','restore','recover'):'')+
   (!held&&!r.done&&!inJob?action('Download later','later','clock'):'')+
-  (!original&&!held&&!inJob&&!r.done?action('Remove from queue','hide','close'):'')+
+  (cancel?action('Cancel download','cancel','close'):!original&&!held&&!inJob&&!r.done?action('Remove from queue','hide','close'):'')+
   (r.done?btn('folder','Open folder','folder','soft',id):'')+
-  btn('close','Cancel')+'</div><p>Moving or removing a queue entry keeps its saved files. Originals stay on the archive checklist.</p></div>')
+  btn('close','Close')+'</div><p>'+(inJob&&state.job.active?'To cancel this download, pause it first.':
+   cancel&&r.stored?'Cancel download asks first, then deletes the '+size(r.stored)+' saved so far. The other choices keep it.':
+   'Moving or removing a queue entry keeps its saved files. Originals stay on the archive checklist.')+'</p></div>')
 }
 function deckReorder(rows,id,action,target){
  const {linked}=deckGroup(rows);
@@ -427,6 +482,8 @@ async function downloadAction(key,id,button){
     $('#modal').close();nav();downloads();return;
  case 'details':return r.original?detail(id):reviewAddition(r.x);
  case 'options':return deckOptions(r);
+ case 'cancel':return askCancel(r);
+ case 'cancel-now':return cancelDownload(button);
  case 'checks':
     // Viewing only. A catalog title is read again each time its box opens.
     if(!r)return;

@@ -1,10 +1,20 @@
 //! Local download organization. Entries reference stable catalog or addition IDs.
 //! Never edit manifests, consent records, or partial files from these actions.
-use crate::{catalog::Item, discover, runtime::Shared};
-use anyhow::{Context, Result, ensure};
+//! Only cancel() deletes files, and only what one unfinished download saved.
+use crate::{
+    catalog::{Catalog, Item, plain, stamp},
+    discover,
+    locations::Registry,
+    runtime::Shared,
+};
+use anyhow::{Context, Result, anyhow, ensure};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::collections::{BTreeMap, HashSet};
+use std::{
+    collections::{BTreeMap, HashSet},
+    fs::{self, File},
+    path::Path,
+};
 
 #[derive(Clone, Default, Serialize, Deserialize)]
 pub struct Layout {
@@ -106,6 +116,140 @@ pub fn update(s: &Shared, input: &Value) -> Result<Value> {
         job.deferred.push(id.into());
     }
     Ok(json!(view))
+}
+
+// Opens only while no other program has the file open, so a cancelled download
+// is not left half deleted.
+fn unused(path: &Path) -> Result<File> {
+    plain(path)?;
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    std::os::windows::fs::OpenOptionsExt::share_mode(&mut options, 0);
+    options.open(path).map_err(|e| {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        if matches!(e.raw_os_error(), Some(32 | 33)) {
+            anyhow!("Another program is using {name}. Close that program and try again.")
+        } else {
+            anyhow!(e).context(format!("Could not open {name}"))
+        }
+    })
+}
+
+// Give up one unfinished download: delete what it saved and take it off the
+// list. The owner has just confirmed this exact amount. Complete titles,
+// conflicts and running downloads are refused.
+pub fn cancel(s: &Shared, input: &Value) -> Result<Value> {
+    let _guard = s.gate.lock().unwrap();
+    ensure!(
+        !s.preview && !s.temporary && input["approved"] == true,
+        "Confirm this in the regular app."
+    );
+    Catalog::ensure_root(&s.root)?;
+    let id = input["id"].as_str().context("Missing item")?;
+    let extras = discover::queue(s)?;
+    let item = match extras.iter().find(|x| x.id == id) {
+        Some(item) => item,
+        None => s.catalog.item(id)?,
+    };
+    let listed = |ids: &[String]| ids.iter().any(|k| k == id);
+    ensure!(
+        !s.plan
+            .lock()
+            .unwrap()
+            .as_ref()
+            .is_some_and(|p| listed(&p.ids)),
+        "This title is part of your download schedule. Cancel the schedule first."
+    );
+    let active = {
+        let job = s.job.lock().unwrap();
+        let other = job.verify || job.backup || job.recovery || job.restore_set || job.local_copy;
+        let paused = listed(&job.deferred);
+        ensure!(
+            !job.active || !other && (paused || !listed(&job.ids)),
+            "Pause the running job first, then cancel this download."
+        );
+        ensure!(
+            !job.active || job.current != id,
+            "This download is still pausing. Try again in a moment."
+        );
+        job.active
+    };
+    // A running job of this app already holds the lock.
+    plain(&s.root.join("Kit"))?;
+    let _lock = (!active)
+        .then(|| crate::engine::open(&s.root.join("Kit/.transfer.lock"), true))
+        .transpose()?;
+    let places = Registry::read(s)?;
+    let _folder = places.locks(&[id.to_owned()])?;
+    let root = places.for_item(s, id)?;
+    let marks = s.db.marks()?;
+    let (mut bytes, mut finished, mut saved) = (0, 0, Vec::new());
+    for f in &item.files {
+        let (dest, part) = f.paths(&root)?;
+        let done = dest.try_exists()?;
+        let started = part.try_exists()?;
+        if !done && !started {
+            continue;
+        }
+        let path = if done { dest } else { part };
+        let m = unused(&path)?.metadata()?;
+        ensure!(
+            m.is_file()
+                && done != started
+                && (m.len() == f.size || started && m.len() < f.size)
+                && marks
+                    .get(&f.path)
+                    .is_none_or(|&(time, ok)| ok || time != stamp(&m)),
+            "A file here does not match this download. Nothing was deleted. Review it first."
+        );
+        bytes += m.len();
+        finished += usize::from(done);
+        saved.push((f.path.as_str(), path));
+    }
+    ensure!(
+        finished < item.files.len(),
+        "This download is complete. Nothing was deleted."
+    );
+    ensure!(
+        input["bytes"] == bytes && input["finished"] == finished,
+        "This download changed. Open it again to see what would be deleted."
+    );
+    let mut gone = Vec::new();
+    let result = saved.iter().try_for_each(|(name, path)| -> Result<()> {
+        fs::remove_file(path).with_context(|| format!("Could not delete {}", path.display()))?;
+        gone.push(*name);
+        // Folders of this title go once they are empty. The ones all titles share stay.
+        for folder in path.ancestors().skip(1) {
+            if folder.parent().is_none_or(|up| up == root) || fs::remove_dir(folder).is_err() {
+                break;
+            }
+        }
+        Ok(())
+    });
+    // Also forget their checks. A deleted file is not a missing one.
+    s.db.forget_files(&gone)?;
+    result?;
+    s.db.cancel_download(id, active)?;
+    let mut view = Layout::read(s)?;
+    for list in [&mut view.paused, &mut view.later, &mut view.hidden] {
+        list.retain(|k| k != id);
+    }
+    if item.group == "extras" {
+        view.hidden.push(id.into());
+    }
+    view.revision += 1;
+    s.db.put("download-layout", &serde_json::to_string(&view)?)?;
+    let mut job = s.job.lock().unwrap();
+    if !job.active && listed(&job.ids) {
+        job.message.clear();
+        job.error = false;
+    }
+    s.db.event(&format!(
+        "Download cancelled for {}. {bytes} bytes deleted.",
+        item.name
+    ));
+    Ok(json!({"layout":view,"bytes":bytes}))
 }
 
 // Classify saved reports without probing a host or exposing raw request URLs.

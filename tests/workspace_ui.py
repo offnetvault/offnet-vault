@@ -155,9 +155,18 @@ window.fetch=async (endpoint,params)=>{
       const id=input.ids[0],item=mock.discover.extras.find(x=>x.id===id)||cat.items.find(x=>x.id===id);
       const c=mock.discover.checks[id];
       v={checks:c?{[id]:c}:{},defenderAvailable:true,files:item.files.map((asset,i)=>({
-        asset,item:id,name:item.name,role:item.role,saved:asset.size,complete:[asset.size,1],
+        asset,item:id,name:item.name,role:item.role,saved:asset.size,complete:[asset.size,1],...window.sampleSaved?.[id]?.[i],
         destination:'X:\\OfflineVault\\'+asset.path,partial:'Sample partial',mark:true,security:c?.security?.[i]
       }))}
+    }else if(input.action==='cancelDownload'){
+      const {id}=input,kept=window.sampleSaved?.[id]||[],bytes=kept.reduce((n,f)=>n+f.saved,0),l=mock.discover.layout;
+      if(window.sampleRefusal)return {ok:false,json:async()=>({error:window.sampleRefusal})};
+      if(!input.approved||input.bytes!==bytes||input.finished!==kept.filter(f=>f.complete).length)throw Error('Wrong amounts');
+      window.sampleCancel=input;delete window.sampleSaved[id];
+      if(st.stats[id])Object.assign(st.stats[id],{state:'missing',n:0,done:0});else{mock.discover.stored[id]=0;l.hidden.push(id)}
+      l.paused=(l.paused||[]).filter(k=>k!==id);l.revision=(l.revision||0)+1;
+      if(st.last?.ids?.includes(id)){st.last.ids=st.last.ids.filter(k=>k!==id);if(!st.last.ids.length)Object.assign(st.last,{ids:[id],state:'cancelled'})}
+      v={layout:l,bytes}
     }else if(input.action==='checkHeader'){
       const c=mock.discover.checks[input.id];c.security=[{format:'match',checked:1783000000}];v=c.security[0]
     }else if(input.action==='reviewDefender'){
@@ -690,7 +699,9 @@ with tempfile.TemporaryDirectory(prefix='vault-workspace-',ignore_cleanup_errors
         for width in [1336,820,390,320]:
             browser(width,'const captureQueue=false;'+action)
         if '--queue-preview' in sys.argv:
-            browser(1336,'const captureQueue=true;'+action,p/'local'/'Queue-04619.png')
+            for name,step in [('list','true'),('cancel',"'question'"),('finished',"'finished'")]:
+                for width in (1336,390):
+                    browser(width,f'const captureQueue={step};'+action,p/'local'/f'Queue-{name}-{width}.png')
         sys.exit(0)
     if '--personal' in sys.argv:
         action=(p/'tests/personal-ui.js').read_text(encoding='utf8')

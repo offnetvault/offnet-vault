@@ -4,18 +4,20 @@ const monitor={last:null,open:null,filter:'all',term:'',request:0,test:null,runn
 const fileLabels={
  verified:'Verified',existing:'Already on disk',present:'Size matched',missing:'Missing',
  partial:'Partial',conflict:'Conflict',working:'In progress',queued:'Waiting',paused:'Paused',
- unavailable:'Source unavailable',stopped:'Stopped',interrupted:'Interrupted',absent:'Absent',damaged:'Check failed'
+ unavailable:'Source unavailable',stopped:'Stopped',interrupted:'Interrupted',absent:'Absent',damaged:'Check failed',
+ cancelled:'Cancelled'
 };
 const fileGroups=[
  ['verified','Verified',['verified']],
  ['existing','On disk',['existing','present']],
  ['working','Active',['working']],
  ['waiting','Pending',['queued','partial','paused','missing','interrupted','absent']],
- ['issue','Needs attention',['unavailable','stopped','damaged','conflict']]
+ ['issue','Needs attention',['unavailable','stopped','damaged','conflict']],
+ ['cancelled','Cancelled',['cancelled']]
 ];
 const groupFor=state=>fileGroups.find(g=>g[2].includes(state))?.[0]||'issue';
 function tallyFiles(report){
- const totals={verified:0,existing:0,working:0,waiting:0,issue:0,retries:0};
+ const totals={verified:0,existing:0,working:0,waiting:0,issue:0,cancelled:0,retries:0};
  for(const f of report.files){totals[groupFor(f.state)]++;totals.retries+=f.retries||0}
  return totals
 }
@@ -65,7 +67,7 @@ function reportMatches(r){
 function splitStoppedJob(r){
  const none={ids:[],held:[]};
  if(!r||r.inventory||!['fetch','schedule'].includes(r.kind)||!['error','paused','interrupted'].includes(r.state)||!r.files.length)return none;
- const all=[...new Set(r.files.map(f=>f.id))];
+ const all=[...new Set(r.files.filter(f=>f.state!=='cancelled').map(f=>f.id))];
  if(all.some(id=>!Object.hasOwn(by,id)||!stat(id)))return none;
  const held=new Set(r.files.filter(f=>f.state==='unavailable').map(f=>f.id));
  const unfinished=selection(all);
@@ -87,7 +89,7 @@ async function reviewOthers(seq){
  '<p>These entire items will be left out because a source was unavailable or a file conflicts with the current inventory. They stay on the original checklist.</p>'+
  '<div class="summary">'+held.map(id=>'<div class="line"><b>'+esc(by[id].name)+'</b>'+btn('inspectLocal','File security','verify','soft',id)+'</div>').join('')+'</div>'+
  '<p>The next screen lists everything included. Existing files stay in place. Full partials are checked locally. No transfer starts until you approve it.</p>'+
- '<div class="actions">'+btn('close','Cancel')+btn('continueOthers','Review selection','right','primary')+'</div></div>');
+ '<div class="actions">'+btn('close','Not now')+btn('continueOthers','Review selection','right','primary')+'</div></div>');
  const next=$('[data-act="continueOthers"]');
  next.onclick=()=>confirmQueue(ids)
 }

@@ -57,7 +57,7 @@ function trustView(view,readOnly,hold=false){
  (blocked&&!readOnly?'<p class="warning">'+approvalStop(view)+'</p>':'')+
  '<div class="trustList">'+files.map((f,i)=>fileProof(f,i,files.length===1&&(readOnly||!checks.length),readOnly)).join('')+'</div>'+
  (readOnly?'':'<p>Review expires in 10 minutes. Only approve sources you trust. Archives may contain code.</p>')+
- '<div class="actions spaced">'+btn('close',readOnly?'Close':'Cancel')+(readOnly||blocked||hold?'':btn('approveTransfer',plan?'Approve schedule':'Approve download','down','primary'))+'</div></div>'
+ '<div class="actions spaced">'+btn('close',readOnly?'Close':plan?'Cancel':'Not now')+(readOnly||blocked||hold?'':btn('approveTransfer',plan?'Approve schedule':'Approve download','down','primary'))+'</div></div>'
 }
 async function reviewDownload(ids,plan=null,readOnly=false){
  pendingDownload=null;

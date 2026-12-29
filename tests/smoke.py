@@ -529,8 +529,33 @@ with tempfile.TemporaryDirectory(prefix="offline-vault-smoke-") as folder:
             assert request('/api/status')['stats']['rg']['verified']
             print('Direct GitHub asset pause via offline switch, restart and digest passed')
         post('quit');proc.wait(timeout=6)
+        # A paused download that the owner cancels: only its own leftover goes.
+        given_up=next(x for x in cat['items'] if x['id']=='gem26')
+        f=given_up['files'][0];dest=root/f['path']
+        leftover=dest.with_name(dest.name+'.'+f['digest'][:12]+'.part')
+        leftover.parent.mkdir(parents=True,exist_ok=True)
+        leftover.write_bytes(bytes(70_001))
+        neighbor=leftover.with_name('my own file.txt');neighbor.write_bytes(b'keep')
+        db=sqlite3.connect(tmp/'db'/'vault.sqlite')
+        seq=db.execute("INSERT INTO transfers(created,kind,ids,state) VALUES(unixepoch(),'fetch','[\"gem26\"]','paused')").lastrowid
+        db.execute("INSERT INTO queue_files(seq,pos,item,path,size,state,note,retries) VALUES(?,0,'gem26',?,?,'paused','',0)",[seq,f['path'],f['size']])
+        db.commit();db.close()
         # Persist an isolated folder across service restarts. No drive or live profile is modified.
         start()
+        status=request('/api/status')
+        assert status['last']['state']=='paused' and status['stats']['gem26']['n']==70_001
+        wanted=dict(id='gem26',bytes=70_001,finished=0)
+        blocked(lambda:post('cancelDownload',**wanted),400)
+        blocked(lambda:post('cancelDownload',**dict(wanted,bytes=70_000),approved=True),400)
+        blocked(lambda:post('cancelDownload',**dict(wanted,id='../gem26'),approved=True),400)
+        assert leftover.stat().st_size==70_001
+        assert post('cancelDownload',**wanted,approved=True)['bytes']==70_001
+        def cancelled():
+            status=request('/api/status')
+            assert not leftover.exists() and neighbor.read_bytes()==b'keep'
+            assert status['last']['state']=='cancelled' and status['stats']['gem26']['state']=='missing' and not status['job']['active']
+            assert request('/api/queue/'+str(seq))['files'][0]['state']=='cancelled'
+        cancelled()
         storage=post('locations')
         assert len(storage['places'])==1 and not storage['readOnly']
         local=tmp/'scratch-storage'
@@ -547,6 +572,8 @@ with tempfile.TemporaryDirectory(prefix="offline-vault-smoke-") as folder:
         post('saveLocation',**change,approved=True,token=approval['token'])
         post('quit');proc.wait(timeout=6)
         start()
+        cancelled()
+        print('A cancelled download deleted only its own leftover and stayed gone after a restart',flush=True)
         storage=post('locations')
         assert storage['defaults']=={'GitHub':place['key']} and storage['places'][1]['connected']
         assert pathlib.Path(plan_action()['files'][0]['destination']).is_relative_to(local)

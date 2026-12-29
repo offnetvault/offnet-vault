@@ -138,7 +138,7 @@ async fn get_checked(
                         && url.host_str() == Some("api.github.com")
                         && (url.path() == "/repos/LostRuins/koboldcpp"
                             || url.path().starts_with("/repos/LostRuins/koboldcpp/")))
-                    || url.path() == "/api/models/fixture/dual"
+                    || url.path().starts_with("/api/models/fixture/")
             );
             let mut local = Url::parse(&format!("http://127.0.0.1:{port}{}", url.path()))?;
             local.set_query(url.query());

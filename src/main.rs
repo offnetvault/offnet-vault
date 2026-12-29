@@ -286,6 +286,9 @@ async fn command(s: Shared, input: Value) -> Result<Value> {
             return tokio::task::spawn_blocking(move || trust::command(&s, &input)).await?;
         }
         "queueEdit" => return downloads::update(&s, &input),
+        "cancelDownload" => {
+            return tokio::task::spawn_blocking(move || downloads::cancel(&s, &input)).await?;
+        }
         "cancelSchedule" => s.cancel_plan()?,
         "resumeScan" => {
             s.resume_scan(input["seq"].as_i64().context("Missing scan number")?, ids)?

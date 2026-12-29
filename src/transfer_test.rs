@@ -1638,6 +1638,457 @@ async fn pinned_metadata_only() -> Result<()> {
     Ok(())
 }
 
+// What the window sends after the owner confirmed the amount it shows.
+fn cancel(app: &Shared, id: &str, bytes: u64, finished: u64) -> Result<serde_json::Value> {
+    crate::downloads::cancel(
+        app,
+        &serde_json::json!({"id":id,"bytes":bytes,"finished":finished,"approved":true}),
+    )
+}
+fn refused(result: Result<serde_json::Value>, reason: &str) {
+    let error = format!("{:#}", result.unwrap_err());
+    assert!(error.contains(reason), "{error}");
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+async fn a_paused_download_can_be_cancelled_and_started_again() -> Result<()> {
+    use crate::catalog::PIECE;
+    use std::sync::atomic::Ordering::SeqCst;
+    let bytes = Arc::new(vec![33; (4 * PIECE + 25) as usize]);
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().to_owned();
+    Catalog::initialize(&root)?;
+    let calls = Arc::new(Mutex::new(Vec::new()));
+    let (seen, data) = (calls.clone(), bytes.clone());
+    let server = Router::new().route(
+        "/fixture/outage",
+        get(move |h: HeaderMap| {
+            let (a, b) = h[header::RANGE]
+                .to_str()
+                .unwrap()
+                .strip_prefix("bytes=")
+                .unwrap()
+                .split_once('-')
+                .unwrap();
+            let (a, b): (usize, usize) = (a.parse().unwrap(), b.parse().unwrap());
+            seen.lock().unwrap().push(a);
+            let range = format!("bytes {a}-{b}/{}", data.len());
+            let body = Body::from(data[a..=b].to_vec());
+            async move {
+                Response::builder()
+                    .status(206)
+                    .header(header::CONTENT_RANGE, range)
+                    .body(body)
+                    .unwrap()
+            }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let port = listener.local_addr()?.port();
+    let server = tokio::spawn(async move { axum::serve(listener, server).await.unwrap() });
+    let catalog = crash_catalog(&bytes)?;
+    let (whole, part) = catalog.item("rg")?.files[0].paths(&root)?;
+    let db = Store::open(&dir.path().join("profile.sqlite"), &catalog)?;
+    let app = fixture(root.clone(), catalog, db, port)?;
+    app.settings("restricted", 6_000_000)?;
+    app.start(vec!["rg".into()], false)?;
+    timeout(Duration::from_secs(12), async {
+        while app.job.lock().unwrap().checked < PIECE {
+            sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await?;
+    // A running download is left alone, whatever the request says.
+    let n = part.metadata()?.len();
+    refused(cancel(&app, "rg", n, 0), "Pause the running job first");
+    app.hold()?;
+    idle(&app).await?;
+    let n = part.metadata()?.len();
+    assert!((PIECE..bytes.len() as u64).contains(&n));
+    assert_eq!(app.status()?["stats"]["rg"]["n"], n);
+    assert_eq!(app.db.last()?["state"], "paused");
+    // Nothing goes without a yes to exactly this amount.
+    refused(cancel(&app, "rg", n - 1, 0), "changed");
+    refused(cancel(&app, "rg", n, 1), "changed");
+    refused(
+        crate::downloads::cancel(&app, &serde_json::json!({"id":"rg","bytes":n,"finished":0})),
+        "Confirm",
+    );
+    *app.plan.lock().unwrap() = Some(crate::planner::Plan {
+        ids: vec!["rg".into()],
+        ..Default::default()
+    });
+    refused(cancel(&app, "rg", n, 0), "schedule");
+    *app.plan.lock().unwrap() = None;
+    let reader = fs::File::open(&part)?;
+    #[cfg(windows)]
+    refused(cancel(&app, "rg", n, 0), "Another program is using");
+    drop(reader);
+    assert_eq!(fs::read(&part)?, bytes[..n as usize]);
+    assert_eq!(app.db.last()?["state"], "paused");
+
+    assert_eq!(cancel(&app, "rg", n, 0)?["bytes"], n);
+    assert!(!part.exists() && !whole.exists());
+    let after = app.status()?;
+    assert_eq!(after["stats"]["rg"]["state"], "missing");
+    assert_eq!(after["last"]["state"], "cancelled");
+    assert_eq!(after["job"]["message"], "");
+    let seq = after["last"]["seq"].as_i64().unwrap();
+    assert_eq!(app.db.report(seq)?["files"][0]["state"], "cancelled");
+    assert_eq!(crate::downloads::issues(&app)?, serde_json::json!({}));
+    // A restart brings nothing back.
+    app.recover_interrupted()?;
+    assert!(!app.job.lock().unwrap().active);
+
+    // Asked for again, it starts from the beginning.
+    calls.lock().unwrap().clear();
+    app.cap.store(0, SeqCst);
+    app.start(vec!["rg".into()], false)?;
+    idle(&app).await?;
+    assert_eq!(app.db.last()?["state"], "complete");
+    assert_eq!(calls.lock().unwrap()[0], 0);
+    assert_eq!(fs::read(&whole)?, *bytes);
+    refused(cancel(&app, "rg", bytes.len() as u64, 1), "complete");
+    assert_eq!(fs::read(&whole)?, *bytes);
+    server.abort();
+    Ok(())
+}
+
+#[test]
+fn cancelling_deletes_only_what_one_unfinished_download_saved() -> Result<()> {
+    use crate::catalog::stamp;
+    use serde_json::json;
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().join("library");
+    fs::create_dir(&root)?;
+    Catalog::initialize(&root)?;
+    let mut catalog = Catalog::open()?;
+    let asset = |path: &str, size: u64| Asset {
+        path: path.into(),
+        url: "https://github.com/fixture/none".into(),
+        size,
+        method: "sha256".into(),
+        digest: "7".repeat(64),
+    };
+    // Two titles in one folder, and one that never started.
+    for (id, files) in [
+        (
+            "rg",
+            vec![
+                asset("Tools/set/a.bin", 10),
+                asset("Tools/set/deep/b.bin", 20),
+            ],
+        ),
+        ("books", vec![asset("Tools/other/c.bin", 30)]),
+        ("wiki", vec![asset("Tools/set/d.bin", 40)]),
+    ] {
+        let item = catalog.items.iter_mut().find(|i| i.id == id).unwrap();
+        item.bytes = files.iter().map(|f| f.size).sum();
+        item.files = files;
+    }
+    let paths = |id: &str, n: usize| catalog.item(id).unwrap().files[n].paths(&root);
+    let (a, a_part) = paths("rg", 0)?;
+    let (b, b_part) = paths("rg", 1)?;
+    let (c, c_part) = paths("books", 0)?;
+    let (d, _) = paths("wiki", 0)?;
+    let db = Store::open(&dir.path().join("profile.sqlite"), &catalog)?;
+    let app = fixture(root.clone(), catalog, db, 1)?;
+    let job = |ids: &[&str], state: &str, files: &[(&str, usize, &str)]| -> Result<i64> {
+        let ids: Vec<String> = ids.iter().map(|id| id.to_string()).collect();
+        let seq = app.db.begin("fetch", &ids, false)?;
+        let rows: Vec<_> = files
+            .iter()
+            .map(|&(id, n, state)| (id, &app.catalog.item(id).unwrap().files[n], state))
+            .collect();
+        app.db.plan_files(seq, &rows, false)?;
+        if state != "running" {
+            app.db.end(seq, state)?;
+        }
+        Ok(seq)
+    };
+    let save = |rows: &[(&std::path::PathBuf, u64)]| -> Result<()> {
+        for (path, size) in rows {
+            fs::create_dir_all(path.parent().unwrap())?;
+            fs::write(path, vec![5; *size as usize])?;
+        }
+        Ok(())
+    };
+    let last = || -> Result<(serde_json::Value, serde_json::Value)> {
+        let last = app.db.last()?;
+        Ok((last["state"].clone(), last["ids"].clone()))
+    };
+
+    // One file is finished and checked, the next is half done.
+    save(&[(&a, 10), (&b_part, 7)])?;
+    app.db
+        .mark("Tools/set/a.bin", stamp(&a.metadata()?), true)?;
+    let seq = job(
+        &["rg", "books"],
+        "paused",
+        &[
+            ("rg", 0, "verified"),
+            ("rg", 1, "paused"),
+            ("books", 0, "queued"),
+        ],
+    )?;
+    // The finished file needs its own yes.
+    refused(cancel(&app, "rg", 17, 0), "changed");
+    refused(cancel(&app, "rg", 7, 0), "changed");
+    // Files that do not fit this download are never deleted.
+    save(&[(&a_part, 3)])?;
+    refused(cancel(&app, "rg", 17, 1), "does not match");
+    fs::remove_file(&a_part)?;
+    fs::write(&a, b"other")?;
+    refused(cancel(&app, "rg", 12, 1), "does not match");
+    save(&[(&a, 10), (&b_part, 21)])?;
+    refused(cancel(&app, "rg", 31, 1), "does not match");
+    save(&[(&b_part, 7)])?;
+    let time = stamp(&b_part.metadata()?);
+    app.db.mark("Tools/set/deep/b.bin", time, false)?;
+    refused(cancel(&app, "rg", 17, 1), "does not match");
+    app.db.forget_files(&["Tools/set/deep/b.bin"])?;
+    // A folder in place of a file, an unknown title and other jobs are refused.
+    fs::remove_file(&b_part)?;
+    fs::create_dir(&b_part)?;
+    assert!(cancel(&app, "rg", 10, 1).is_err());
+    fs::remove_dir(&b_part)?;
+    save(&[(&b_part, 7)])?;
+    assert!(cancel(&app, "restore:1", 0, 0).is_err());
+    let running = |ids: &[&str], current: &str, deferred: &[&str], verify: bool| {
+        let list = |ids: &[&str]| ids.iter().map(|id| id.to_string()).collect();
+        *app.job.lock().unwrap() = crate::runtime::Job {
+            active: !ids.is_empty(),
+            ids: list(ids),
+            current: current.into(),
+            deferred: list(deferred),
+            verify,
+            ..Default::default()
+        };
+    };
+    running(&["rg", "books"], "rg", &["rg"], false);
+    refused(cancel(&app, "rg", 17, 1), "still pausing");
+    for (current, deferred, verify) in [
+        ("rg", &[][..], false),
+        ("books", &[], false),
+        ("books", &["rg"], true),
+    ] {
+        running(&["rg", "books"], current, deferred, verify);
+        refused(cancel(&app, "rg", 17, 1), "Pause the running job first");
+    }
+    running(&[], "", &[], false);
+    let blocked = crate::engine::open(&root.join("Kit/.transfer.lock"), true)?;
+    #[cfg(windows)]
+    refused(cancel(&app, "rg", 17, 1), "Could not lock");
+    drop(blocked);
+    assert!(a.is_file() && b_part.is_file());
+    assert_eq!(last()?, (json!("paused"), json!(["rg", "books"])));
+
+    // The other title and the person's own file in that folder stay.
+    let own = root.join("Tools/set/my notes.txt");
+    save(&[(&d, 40), (&own, 1)])?;
+    app.db.put(
+        "download-layout",
+        r#"{"order":[],"later":["rg","wiki"],"hidden":[],"revision":4}"#,
+    )?;
+    let layout = cancel(&app, "rg", 17, 1)?["layout"].clone();
+    assert_eq!(layout["later"], json!(["wiki"]));
+    assert_eq!(layout["hidden"], json!([]));
+    assert_eq!(layout["revision"], 5);
+    assert!(!a.exists() && !b_part.exists() && !b.exists());
+    assert!(!root.join("Tools/set/deep").exists());
+    assert!(d.is_file() && own.is_file());
+    let (stats, sum, _) = crate::catalog::inspect(&app.catalog, &root, &app.db.marks()?);
+    assert_eq!(stats["rg"]["state"], "missing");
+    // Deleted on purpose, so Health does not report a lost file.
+    assert_eq!(sum.library.missing, 0);
+    // The rest of that job still waits, and the report keeps a record.
+    assert_eq!(last()?, (json!("paused"), json!(["books"])));
+    let files = app.db.report(seq)?["files"].clone();
+    assert_eq!(files[0]["state"], "verified");
+    assert_eq!(files[1]["state"], "cancelled");
+    // One that never started has nothing to delete.
+    assert_eq!(cancel(&app, "books", 0, 0)?["bytes"], 0);
+    assert_eq!(last()?, (json!("cancelled"), json!(["books"])));
+
+    // A failed title goes, and what is left of that job is complete.
+    save(&[(&c_part, 30)])?;
+    job(
+        &["wiki", "books"],
+        "error",
+        &[("wiki", 0, "existing"), ("books", 0, "unavailable")],
+    )?;
+    assert_eq!(crate::downloads::issues(&app)?["books"]["reason"], "other");
+    cancel(&app, "books", 30, 0)?;
+    assert_eq!(crate::downloads::issues(&app)?, json!({}));
+    assert_eq!(last()?, (json!("complete"), json!(["wiki"])));
+    // Folders go only when they are empty, and never the shared ones.
+    assert!(!c.parent().unwrap().exists() && root.join("Tools").is_dir());
+    refused(cancel(&app, "wiki", 40, 1), "complete");
+
+    // After a crash, a cancelled title is not started again.
+    save(&[(&b_part, 7)])?;
+    job(
+        &["rg", "books"],
+        "running",
+        &[("rg", 1, "working"), ("books", 0, "queued")],
+    )?;
+    cancel(&app, "rg", 7, 0)?;
+    assert_eq!(last()?, (json!("interrupted"), json!(["books"])));
+    app.recover_interrupted()?;
+    assert!(!app.job.lock().unwrap().active);
+
+    // While other titles still download, only a paused one can go.
+    save(&[(&b_part, 7)])?;
+    let seq = job(
+        &["rg", "books"],
+        "running",
+        &[("rg", 1, "paused"), ("books", 0, "working")],
+    )?;
+    running(&["rg", "books"], "books", &["rg"], false);
+    let lock = crate::engine::open(&root.join("Kit/.transfer.lock"), true)?;
+    cancel(&app, "rg", 7, 0)?;
+    drop(lock);
+    assert!(!b_part.exists());
+    assert_eq!(app.db.report(seq)?["files"][0]["state"], "cancelled");
+    assert_eq!(last()?, (json!("running"), json!(["rg", "books"])));
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 3)]
+async fn a_cancelled_addition_can_be_restored() -> Result<()> {
+    use crate::{discover, downloads, trust};
+    use serde_json::json;
+    let dir = tempfile::tempdir()?;
+    let root = dir.path().join("library");
+    fs::create_dir(&root)?;
+    Catalog::initialize(&root)?;
+    let catalog = Catalog::open()?;
+    let db = Store::open(&dir.path().join("profile.sqlite"), &catalog)?;
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await?;
+    let app = fixture(root.clone(), catalog, db, listener.local_addr()?.port())?;
+    let slow = Router::new()
+        .route(
+            "/api/models/fixture/slow",
+            get(|| async {
+                let lfs = json!({"sha256":hex::encode(Sha256::digest(b"slow"))});
+                let files = json!([{"rfilename":"slow.gguf","size":4,"lfs":lfs}]);
+                axum::Json(json!({"id":"fixture/slow","sha":"b".repeat(40),"siblings":files}))
+            }),
+        )
+        .route(
+            "/fixture/slow/resolve/{rev}/slow.gguf",
+            get(|| async {
+                sleep(Duration::from_millis(900)).await;
+                "slow"
+            }),
+        );
+    let server = provider_routes(slow);
+    let server = tokio::spawn(async move { axum::serve(listener, server).await.unwrap() });
+    // Models live in a second folder, as on another drive.
+    let drives = tempfile::tempdir()?;
+    let drive = drives.path().join("models");
+    let place = |input: serde_json::Value| crate::locations::edit(&app, input);
+    let key = place(json!({"op":"register","path":drive}))?["places"][1]["key"].clone();
+    place(json!({"op":"default","role":"Models","key":key}))?;
+    app.settings("online", 0)?;
+    let listing = discover::command(
+        &app,
+        &json!({"action":"release","source":"models","repo":"fixture/dual","approved":true}),
+    )
+    .await?;
+    let id = listing["options"][0]["id"].as_str().unwrap();
+    let add = json!({"action":"addRelease","review":listing["token"],"key":id});
+    discover::command(&app, &add).await?;
+    let item = discover::queue(&app)?.remove(0);
+    assert_eq!(crate::locations::root(&app, id)?, drive);
+    let (one, _) = item.files[0].paths(&drive)?;
+    let (_, two) = item.files[1].paths(&drive)?;
+    fs::create_dir_all(one.parent().unwrap())?;
+    fs::write(&one, b"p1")?;
+    fs::write(&two, b"p")?;
+    app.db.put(
+        "download-layout",
+        &json!({"order":[],"later":[],"paused":[id],"hidden":[],"revision":1}).to_string(),
+    )?;
+    assert_eq!(discover::cached(&app)?["stored"][id], 3);
+    refused(cancel(&app, id, 3, 0), "changed");
+    let layout = cancel(&app, id, 3, 1)?["layout"].clone();
+    assert_eq!(layout["hidden"], json!([id]));
+    assert_eq!(layout["paused"], json!([]));
+    assert!(!one.parent().unwrap().exists() && drive.join("Additions").is_dir());
+    // It waits under Removed, and nothing starts it from there.
+    let review = || trust::command(&app, &json!({"action":"reviewDownload","ids":[id]}));
+    let fetch = || -> Result<serde_json::Value> {
+        let token = review()?["token"].clone();
+        trust::command(
+            &app,
+            &json!({"action":"fetch","ids":[id],"token":token,"approved":true}),
+        )
+    };
+    refused(fetch(), "set aside");
+    downloads::update(&app, &json!({"op":"restore","id":id,"revision":2}))?;
+    assert_eq!(discover::cached(&app)?["status"][id], "queued");
+    fetch()?;
+    idle(&app).await?;
+    assert_eq!(discover::cached(&app)?["status"][id], "verified");
+    refused(cancel(&app, id, 4, 2), "complete");
+    assert_eq!(fs::read(&one)?, b"p1");
+
+    // While another title keeps downloading, a paused one can go for good.
+    fs::remove_file(item.files[1].paths(&drive)?.0)?;
+    fs::write(&two, b"p")?;
+    app.settings("online", 0)?;
+    let other = discover::command(
+        &app,
+        &json!({"action":"release","source":"models","repo":"fixture/slow","approved":true}),
+    )
+    .await?;
+    let slow = other["options"][0]["id"].as_str().unwrap();
+    let add = json!({"action":"addRelease","review":other["token"],"key":slow});
+    discover::command(&app, &add).await?;
+    let both = json!({"action":"reviewDownload","ids":[slow,id],"onlySelected":true});
+    let mut both = both.as_object().unwrap().clone();
+    let token = trust::command(&app, &json!(both))?["token"].clone();
+    both.insert("action".into(), json!("fetch"));
+    both.insert("approved".into(), json!(true));
+    both.insert("token".into(), token);
+    trust::command(&app, &json!(both))?;
+    timeout(Duration::from_secs(5), async {
+        while app.job.lock().unwrap().current != slow {
+            sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await?;
+    refused(cancel(&app, id, 3, 1), "Pause the running job first");
+    let seq = app.job.lock().unwrap().seq;
+    let revision = downloads::Layout::read(&app)?.revision;
+    downloads::update(
+        &app,
+        &json!({"op":"pause","id":id,"seq":seq,"revision":revision}),
+    )?;
+    assert_eq!(cancel(&app, id, 3, 1)?["bytes"], 3);
+    assert!(app.job.lock().unwrap().active);
+    idle(&app).await?;
+    assert!(!one.exists() && !two.exists());
+    // The job went past it afterwards and still does not call it paused.
+    let files = app.db.report(seq)?["files"].clone();
+    let of = |id: &str| -> Vec<_> {
+        let rows = files.as_array().unwrap().iter();
+        rows.filter(|f| f["id"] == id).cloned().collect()
+    };
+    assert_eq!(of(slow)[0]["state"], "verified");
+    assert_eq!(of(id).last().unwrap()["state"], "cancelled");
+    assert!(of(id).iter().all(|f| f["state"] != "paused"));
+    // Nothing is left to wait for.
+    assert_eq!(app.db.last()?["state"], "complete");
+    let message = app.job.lock().unwrap().message.clone();
+    assert!(message.starts_with("1 new files"), "{message}");
+    let layout = downloads::Layout::read(&app)?;
+    assert!(layout.paused.is_empty() && layout.hidden == [id]);
+    server.abort();
+    Ok(())
+}
+
 #[test]
 fn paused_selection_survives_reopen_and_other_jobs() -> Result<()> {
     let dir = tempfile::tempdir()?;

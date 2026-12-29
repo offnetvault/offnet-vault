@@ -299,6 +299,25 @@ impl Store {
         )?;
         Ok(())
     }
+    // For files the owner deleted on purpose.
+    pub fn forget_files(&self, paths: &[&str]) -> Result<()> {
+        let mut db = self.0.lock().unwrap();
+        let tx = db.transaction()?;
+        for path in paths {
+            for table in [
+                "marks",
+                "verify_progress",
+                "scan_cursor",
+                "check_cache",
+                "verify_expected",
+                "receipt",
+            ] {
+                tx.execute(&format!("DELETE FROM {table} WHERE path=?"), [path])?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
     pub fn marks(&self) -> Result<Marks> {
         let db = self.0.lock().unwrap();
         let mut q = db.prepare("SELECT path,stamp,ok FROM marks")?;
@@ -509,6 +528,47 @@ impl Store {
         tx.commit()?;
         Ok(())
     }
+    // The file report keeps a record, but nothing offers to resume this item or
+    // starts it again after a crash. A job that still runs keeps its selection.
+    pub fn cancel_download(&self, id: &str, running: bool) -> Result<()> {
+        let mut db = self.0.lock().unwrap();
+        let tx = db.transaction()?;
+        tx.execute(
+            "UPDATE queue_files SET state='cancelled',note='Download cancelled.'
+            WHERE item=?1 AND state NOT IN ('verified','existing') AND seq=
+            (SELECT max(seq) FROM queue_files JOIN transfers USING(seq)
+            WHERE item=?1 AND kind IN ('fetch','schedule'))",
+            [id],
+        )?;
+        let last: Option<(i64, String)> = tx
+            .query_row(
+                "SELECT seq,ids FROM transfers WHERE seq=(SELECT max(seq) FROM transfers)
+                AND kind IN ('fetch','schedule') AND state!='complete' AND NOT ?1",
+                [running],
+                |r| Ok((r.get(0)?, r.get(1)?)),
+            )
+            .optional()?;
+        if let Some((seq, raw)) = last {
+            let mut ids: Vec<String> = serde_json::from_str(&raw)?;
+            let before = ids.len();
+            ids.retain(|k| k != id);
+            if ids.is_empty() {
+                tx.execute("UPDATE transfers SET state='cancelled' WHERE seq=?", [seq])?;
+            } else if ids.len() < before {
+                // The others may all be finished already.
+                tx.execute(
+                    "UPDATE transfers SET ids=?2,state=CASE
+                    WHEN EXISTS(SELECT 1 FROM queue_files WHERE seq=?1)
+                    AND NOT EXISTS(SELECT 1 FROM queue_files WHERE seq=?1
+                    AND state NOT IN ('verified','existing','cancelled')) THEN 'complete'
+                    WHEN state='running' THEN 'interrupted' ELSE state END WHERE seq=?1",
+                    params![seq, serde_json::to_string(&ids)?],
+                )?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
     pub fn plan_files(
         &self,
         seq: i64,
@@ -548,7 +608,9 @@ impl Store {
         }
         let note = note.chars().take(350).collect::<String>();
         let n = self.0.lock().unwrap().execute(
-            "UPDATE queue_files SET state=?,note=? WHERE seq=? AND path=?",
+            // A file cancelled meanwhile stays that way in this report.
+            "UPDATE queue_files SET state=CASE state WHEN 'cancelled' THEN state ELSE ?1 END,
+            note=CASE state WHEN 'cancelled' THEN note ELSE ?2 END WHERE seq=?3 AND path=?4",
             params![state, note, seq, path],
         )?;
         ensure!(n == 1, "File missing from job report");

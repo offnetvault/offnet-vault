@@ -481,7 +481,17 @@ impl Vault {
                     "Worker stopped unexpectedly. Files preserved."
                 ))
             });
-            let held = s.job.lock().unwrap().deferred.len();
+            // Cancelled ones are gone. Only paused and later ones still wait.
+            let layout = crate::downloads::Layout::read(&s).unwrap_or_default();
+            let waiting = |id: &&String| !layout.hidden.contains(id);
+            let held = s
+                .job
+                .lock()
+                .unwrap()
+                .deferred
+                .iter()
+                .filter(waiting)
+                .count();
             let (status, msg) = match result {
                 Ok(n) if held>0 => ("paused", format!("{n} files verified. {held} set aside. See Paused or Later in Downloads.")),
                 Ok(n) => (
