@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.29','Cancel a download','A paused download now has a Cancel button. It asks first, then deletes what was saved so far and takes the download off your list. Setup can copy your settings from an older version, so your favorites, queue and added items come along.'],
  ['0.46.28','A clearer Setup','Setup now has buttons that say what they do, and you can open Vault as soon as it finishes. Opening the same Setup file again offers to open Vault first. Removing it always asks once more, and your library, downloads and settings stay.'],
  ['0.46.27','A simpler Download & Store','Five tabs instead of eight. Open a name such as Qwen to see each version, its size and whether it should fit this PC. Books and software are in groups too, and every tab has a search box. The speed graph moves smoothly, and words no longer turn blue when you click.'],
  ['0.46.26','Smoother and clearer','The speed line moves smoothly, and memory estimates are green, amber or red. Project updates starts with items you saved or follow. File checks in App updates explain when they have to wait for a download.'],
@@ -191,7 +192,7 @@ function mountReleases(host){
    '<details class="relExplain relPc"><summary>Install or update on Windows</summary>'+
    '<b>On a new PC</b><p>Use the Setup file or extract the whole ZIP into a new writable folder. Open Offline Vault.exe. Keep App beside it. The desktop needs Microsoft Edge WebView2.</p>'+
    '<b>Before changing versions</b><p>Finish or pause work. Check for schedules and recovery, then close Vault and preview. Back up the whole program folder, including App\\State and App\\PreviewState. Keep a separate backup of your library.</p>'+
-   '<b>Keep your library</b><p>Setup only makes a fresh copy. It won’t move your settings or replace an older installation. For upgrades and removal, follow START HERE.txt. Keep your previous copy until you have checked the new one.</p></details></section>'+
+   '<b>Keep your library</b><p>Your library stays where it is. Setup can copy your settings from an older version, and it leaves that version alone. With the ZIP, or to remove Vault, follow START HERE.txt. Keep your previous copy until you have checked the new one.</p></details></section>'+
    '<div class="relSide"><section class="relBox"><div class="relHeading">'+icon('list',23)+'<h2>What’s new</h2></div>'+
    (installed?'<b>'+esc(installed[1])+'</b><p>'+esc(installed[2])+'</p>':'<p>No notes bundled for this version.</p>')+
    '<details class="relExplain"><summary>Previous releases</summary>'+releaseHistory.filter(r=>releaseOrder(r[0],catalog.version)<0).map(([v,title,notes])=>

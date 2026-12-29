@@ -29,17 +29,23 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 4. Switch from Offline to Online, then approve the download.
 5. Switch back to Offline when it finishes. The item stays in **My library**.
 
+**Changed your mind?** Pause the download, then choose **Cancel** in **Downloads**. It asks first, then deletes what was saved so far.
+
 **What the colors mean.** Red means a rule stops the download. Amber is advice and the choice is yours. Grey means there is no result yet.
 
 ## Move to a newer version
 
-Your library is its own folder and stays where it is.
+Your library is its own folder and stays where it is. Finish or pause downloads and close Offline Vault first.
 
-1. Finish or pause downloads and close Offline Vault.
-2. Extract the new version beside the old one. Do not open it yet.
-3. Copy the **App\State** folder from the old version into the **App** folder of the new one. If there is an **App\PreviewState** folder, copy that too. This brings your settings, favorites, queue and the items you added.
-4. Open the new version. Check that your library and favorites are there.
-5. Keep the old folder until you are happy. Use only one version at a time.
+**With the Setup file,** open the new one and choose **Install and copy my settings**. This brings your settings, favorites, queue and the items you added. If there are several older versions, pick the one you want to carry on with. The older version stays as it is.
+
+**With the ZIP:**
+
+1. Extract the new version beside the old one. Do not open it yet.
+2. Copy the **App\State** folder from the old version into the **App** folder of the new one. If there is an **App\PreviewState** folder, copy that too.
+3. Open the new version.
+
+Check that your library and favorites are there. Keep the old version until you are happy, and use only one at a time.
 
 If you used Setup, each version has its own folder. To see them, type `%LOCALAPPDATA%` in the address bar of File Explorer.
 

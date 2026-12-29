@@ -1,8 +1,16 @@
 # What changed
 
-## 0.46.28
+## 0.46.29
 
 The first version made for sharing.
+
+- A paused download has a Cancel button. It shows how much is saved, asks first, then deletes that and takes the download off the list. Before, the Cancel in the menu of a download only closed the menu.
+- Download windows that only close now say Not now or Close instead of Cancel.
+- Setup can copy your settings, favorites, queue and added items from an older version on the same PC. It asks first, and the older version stays as it is.
+
+## 0.46.28
+
+Not published.
 
 - Setup uses buttons that say what they do, such as Install, Open now and Remove. The long list of files is under Show details.
 - When Setup finishes, you can open Offline Vault right away.

@@ -24,7 +24,7 @@ Get the newest version from the [Releases page](../../releases/latest). You need
 | File | Choose it if |
 | --- | --- |
 | `...-Windows-x64.zip` | You want one folder you can put anywhere. **Best for a first try.** |
-| `...-Setup.exe` | You want a Start menu shortcut for your Windows account. |
+| `...-Setup.exe` | You want a Start menu shortcut for your Windows account. It can also bring your settings from an older version. |
 | `.sha256` files | You want to check that a download arrived intact. |
 
 **Windows may warn you.** The app is not signed yet, so Windows shows an unknown publisher and may stop it. Download it only from this page. If you are unsure, wait for a signed version. Please do not turn off Windows protection.

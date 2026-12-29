@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.28   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.29   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -272,7 +272,7 @@ Download a new AI model
    chat on their own.
 4. Check the source, size and folder on the next screen. Open the checks if
    you want details. Choose Approve download to start, or Save for later to
-   keep the choice in Downloads. Cancel keeps nothing.
+   keep the choice in Downloads. Not now keeps nothing.
 
 After an approved download ends, Vault returns to Restricted mode unless
 you chose Keep Online afterward. Vault never runs the model by itself.
@@ -312,7 +312,7 @@ Download a saved addition
    model process images. Turn off Include vision files for text only.
    Split models keep all required parts. Check the total before approval.
 3. Check the publisher, size, free space and destination. Expand Sources,
-   locations and checksums to see every file. Cancel keeps the saved queue.
+   locations and checksums to see every file. Not now keeps the saved queue.
 4. Only Approve download starts this batch. Files are stored in Additions
    on the archive drive. No downloaded content starts or installs itself.
 
@@ -327,10 +327,18 @@ returns it to review. Pause item saves that addition in Paused while
 other approved items continue. Pause all holds the active batch.
 Open Downloads > Paused to resume one addition or review all paused
 items in their saved order. A search narrows Resume shown to matches.
-Review the destination and remaining bytes, then approve. Cancelling
-the review keeps the pause. Original selections use Original archive.
+Review the destination and remaining bytes, then approve. Not now
+keeps the pause. Original selections use Original archive.
 Drag to reorder waiting additions, or use the dots menu.
 Remove from queue is reversible under Removed. It never deletes data.
+
+Cancel download gives up an unfinished download. Pause it first. Then
+choose Cancel under Paused, or Cancel download in the dots menu. Vault
+shows how much is saved and asks before it deletes that. Finished files
+of the same item need their own tick. An item you added moves to Removed,
+where Restore starts it from the beginning. Complete items, files that
+failed a check and all other files stay on the drive.
+
 Select all covers visible queued additions, with matching vision files
 if enabled. Previously ticked items remain selected across searches.
 The final review lists everything. Clear resets your selection.
@@ -1186,6 +1194,20 @@ before starting. Keep the matching launcher and App folder together.
 If a check fails, stop and restore the matching program files. Leave the
 library and both settings folders in place. The checks cannot verify the
 publisher or a modified launcher.
+
+Updating a copy from Setup
+1. Finish or pause work. Check schedules and pending recovery. Close both
+   the regular and preview sessions.
+2. Open the new Setup file. If an older version with settings is on this
+   PC, choose Install and copy my settings. With several older versions,
+   pick one. Setup shows when each was last used and where its library is.
+   Install without my settings starts fresh.
+3. Setup copies the settings files in App\State and App\PreviewState. It
+   changes neither the older version nor your library. It asks you to
+   close the older version first if that is still open.
+4. Open the new version. Confirm the location, bookmarks, network mode and
+   queue before any transfer. From then on each version has its own
+   settings, so use only one of them.
 
 Updating a standalone copy on the same PC
 1. Finish or pause work. Check schedules and pending recovery. Stay

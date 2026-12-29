@@ -2,7 +2,7 @@
 
 Offline Vault has no accounts, ads, analytics or usage reports. The project does not receive any information about you or your library.
 
-**What stays on your PC.** Your library is in the folder you choose. Settings, favorites, reading positions, history and the download queue are in the program's `App\State` folder. Neither is encrypted.
+**What stays on your PC.** Your library is in the folder you choose. Settings, favorites, reading positions, history and the download queue are in the program's `App\State` folder. Neither is encrypted. If you ask Setup to copy your settings from an older version, that copy stays on your PC too.
 
 **This PC's memory.** The AI models list, Local AI and Computers read how much memory and graphics memory this PC has, to say whether a model should fit. The reading stays in the open window. It is saved only if you save a computer profile, and it is never sent.
 
