@@ -54,7 +54,7 @@ use axum::{
     Json, Router,
     body::Body,
     extract::{Path, Query, Request, State},
-    http::{StatusCode, header},
+    http::{HeaderMap, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Redirect, Response},
     routing::{get, post},
@@ -188,16 +188,33 @@ async fn search(State(s): State<Shared>, Query(q): Query<Search>) -> Reply {
         .unwrap_or_else(|e| Err(e.into())),
     )
 }
-async fn serve_article(s: Shared, id: String, path: String) -> Response {
+async fn serve_article(s: Shared, id: String, path: String, headers: HeaderMap) -> Response {
+    let page = headers
+        .get("sec-fetch-dest")
+        .is_some_and(|d| d == "iframe" || d == "frame" || d == "document");
     let res = tokio::task::spawn_blocking(move || -> Result<Response> {
-        let doc = reader::article(&s.root, s.catalog.item(&id)?, &path)?;
-        if !doc.redirect.is_empty() {
+        let link = |path: &str| -> Result<String> {
             let mut uri = url::Url::parse(&format!("{}/book/{id}/", s.origin))?;
             uri.path_segments_mut()
                 .unwrap()
                 .pop_if_empty()
-                .extend(doc.redirect.split('/'));
-            return Ok(Redirect::temporary(uri.as_str()).into_response());
+                .extend(path.split('/'));
+            Ok(uri.into())
+        };
+        let doc = reader::article(&s.root, s.catalog.item(&id)?, &path)?;
+        if !doc.redirect.is_empty() {
+            return Ok(Redirect::temporary(&link(&doc.redirect)?).into_response());
+        }
+        // A drawing opened as a page can hold web page tags and contact a
+        // website. Shown as a picture it cannot.
+        if page && doc.mime.ends_with("xml") {
+            let picture = link(&path)?.replace('&', "&amp;");
+            return Ok(content(
+                format!(
+                    r#"<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%"><image width="100%" height="100%" href="{picture}"/></svg>"#
+                ),
+                "image/svg+xml",
+            ));
         }
         Ok(content(doc.data, &doc.mime))
     })
@@ -725,16 +742,18 @@ fn router(s: Shared) -> Router {
         )
         .route(
             "/book/{id}/",
-            get(|State(s): State<Shared>, Path(id): Path<String>| {
-                serve_article(s, id, String::new())
-            }),
+            get(
+                |State(s): State<Shared>, Path(id): Path<String>, headers: HeaderMap| {
+                    serve_article(s, id, String::new(), headers)
+                },
+            ),
         )
         .route(
             "/book/{id}/{*path}",
             get(
-                |State(s): State<Shared>, Path((id, path)): Path<(String, String)>| {
-                    serve_article(s, id, path)
-                },
+                |State(s): State<Shared>,
+                 Path((id, path)): Path<(String, String)>,
+                 headers: HeaderMap| { serve_article(s, id, path, headers) },
             ),
         )
         .layer(middleware::from_fn_with_state((s.origin.clone(),s.token.clone()), guard))

@@ -8,6 +8,8 @@ Offline Vault has no accounts, ads, analytics or usage reports. The project does
 
 **When it uses the internet.** Only when you turn on Online or Restricted mode and approve an action, such as a search or a download. The site you connect to, such as Hugging Face, GitHub or Kiwix, sees your IP address and the file you ask for, as with any browser. Their own privacy rules apply.
 
+**Your own browser.** `Open Vault.cmd` opens Vault in your normal browser instead of its own window. Pages in your books cannot contact websites on their own there either. The browser itself may still go online, for example for updates or sync. Its own privacy rules apply.
+
 **Windows Defender.** If you ask for a Defender scan, Windows may contact Microsoft or send a sample, depending on your Windows settings.
 
 **Feedback.** Reports are text files you review and save yourself. The app does not send them. Anything you post in a GitHub issue is public.

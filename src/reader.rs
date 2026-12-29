@@ -129,6 +129,84 @@ pub fn article(root: &Path, x: &Item, path: &str) -> Result<Document> {
     prepare(read(root, &x.files[0], path, 0)?, &x.id)
 }
 
+// An ordinary browser contacts a website for some tags before the rules in
+// `policy` apply. Style sheet tags are written anew with only what they need.
+// Every other link tag becomes a tag without any effect. Browsers use the
+// first address of a frame, so an empty one in front keeps it empty.
+fn keep_offline(page: &str) -> String {
+    static LINK: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?i)<link[\t\n\x0C\r /]").unwrap());
+    static FRAME: LazyLock<Regex> =
+        LazyLock::new(|| Regex::new(r"(?i)<(iframe|frame)([\t\n\x0C\r /])").unwrap());
+    let mut clean = String::with_capacity(page.len());
+    let (mut copied, mut read) = (0, 0);
+    for tag in LINK.find_iter(page) {
+        if tag.start() < copied {
+            continue;
+        }
+        clean.push_str(&page[copied..tag.start()]);
+        copied = tag.end();
+        // Text is read only once, so a link inside another never counts.
+        let mut sheet = None;
+        if tag.start() >= read {
+            let (found, length) = style_sheet(&page[copied..]);
+            sheet = found;
+            read = copied + length;
+        }
+        if let Some(sheet) = sheet {
+            clean.push_str(&sheet);
+            copied = read;
+        } else {
+            clean.push_str("<basefont ");
+        }
+    }
+    clean.push_str(&page[copied..]);
+    FRAME.replace_all(&clean, "<$1 src srcdoc$2").into_owned()
+}
+
+// Reads the inside of a link tag the way a browser does. Returns a new tag if
+// it is a style sheet, and the length of the old one. Nothing copied from the
+// page may start a tag: what looks like a value can turn out to be page text.
+fn style_sheet(text: &str) -> (Option<String>, usize) {
+    const KEPT: [&str; 6] = ["rel", "href", "media", "type", "title", "disabled"];
+    static PART: LazyLock<Regex> = LazyLock::new(|| {
+        Regex::new(concat!(
+            r"^[\t\n\x0C\r /]*(?:>|([^\t\n\x0C\r />][^\t\n\x0C\r />=]*)",
+            r"(?:[\t\n\x0C\r ]*=[\t\n\x0C\r ]*",
+            r#"("[^"]*"|'[^']*'|[^"'\t\n\x0C\r >][^\t\n\x0C\r >]*|))?)"#
+        ))
+        .unwrap()
+    });
+    let mut found = [None; KEPT.len()];
+    let mut read = 0;
+    while let Some(part) = PART.captures(&text[read..]) {
+        read += part[0].len();
+        if let Some(name) = part.get(1) {
+            let same = |kept: &&str| name.as_str().eq_ignore_ascii_case(kept);
+            if let Some(i) = KEPT.iter().position(same) {
+                found[i].get_or_insert(part.get(2).map_or("", |value| value.as_str()));
+            }
+            continue;
+        }
+        let rel = found[0].unwrap_or("").to_ascii_lowercase();
+        let rel = rel.trim_matches(['"', '\'']);
+        let has = |word| rel.split_ascii_whitespace().any(|w| w == word);
+        if !has("stylesheet") || has("alternate") {
+            break;
+        }
+        let mut sheet = String::from("<link rel=stylesheet");
+        for (name, value) in KEPT.iter().zip(found).skip(1) {
+            match value {
+                Some("") => sheet += &format!(" {name}"),
+                Some(value) => sheet += &format!(" {name}={}", value.replace('<', "&lt;")),
+                None => {}
+            }
+        }
+        return (Some(sheet + ">"), read);
+    }
+    (None, read)
+}
+
 fn prepare(mut doc: Document, id: &str) -> Result<Document> {
     ensure!(valid_id(id));
     if !doc.redirect.is_empty() {
@@ -170,7 +248,7 @@ fn prepare(mut doc: Document, id: &str) -> Result<Document> {
         let h = DROP.replace_all(&h, "");
         let h = OUT.replace_all(&h, "$1#");
         let h = ROOT.replace_all(&h, format!("$1/book/{id}/$2"));
-        doc.data = h.as_bytes().to_vec();
+        doc.data = keep_offline(&h).into_bytes();
     }
     doc.mime = if mt.starts_with("text/") {
         format!("{mt}; charset=utf-8")
@@ -309,6 +387,101 @@ mod tests {
             page.data,
             br#"<a href="/book/devdocs-6/A/Page">Next</a><img src="/book/devdocs-6/I/icon.png">"#
         );
+        Ok(())
+    }
+
+    #[test]
+    fn tags_that_browsers_follow_alone() -> Result<()> {
+        for (before, after) in [
+            // Style sheets of the book keep working.
+            (
+                r#"<link rel="stylesheet" href="a.css" media="print">"#,
+                r#"<link rel=stylesheet href="a.css" media="print">"#,
+            ),
+            (
+                "<LINK\nhref=a.css?v=2 rel='Preload StyleSheet' crossorigin/>",
+                "<link rel=stylesheet href=a.css?v=2>",
+            ),
+            (
+                r#"<link disabled rel="stylesheet"href="a.css" title='Say "hi" > all' media= ><p>"#,
+                r#"<link rel=stylesheet href="a.css" media title='Say "hi" > all' disabled><p>"#,
+            ),
+            // A second look that is off by default stays off.
+            (
+                r#"<link rel="alternate stylesheet" href="b.css">"#,
+                r#"<basefont rel="alternate stylesheet" href="b.css">"#,
+            ),
+            // Every other link goes, however it is written.
+            (
+                "<link rel=prerender href=SITE>",
+                "<basefont rel=prerender href=SITE>",
+            ),
+            (
+                r#"<link/REL="preconnect"/href="SITE">"#,
+                r#"<basefont REL="preconnect"/href="SITE">"#,
+            ),
+            (
+                r#"<link title="a>b" rel=prerender href=SITE>"#,
+                r#"<basefont title="a>b" rel=prerender href=SITE>"#,
+            ),
+            (
+                "<li<base>nk rel=prerender href=SITE>",
+                "<basefont rel=prerender href=SITE>",
+            ),
+            (
+                "<link rel=preconnect href=SITE",
+                "<basefont rel=preconnect href=SITE",
+            ),
+            // Some browsers use the last value of a name and some the first.
+            (
+                "<link rel=stylesheet rel=preconnect href=SITE>",
+                "<link rel=stylesheet href=SITE>",
+            ),
+            (
+                r#"<link rel=stylesheet title=">" rel=preconnect href=SITE>"#,
+                r#"<link rel=stylesheet href=SITE title=">">"#,
+            ),
+            (
+                r#"<link rel=stylesheet title="><link rel=preconnect href=SITE>"#,
+                "<link rel=stylesheet title><basefont rel=preconnect href=SITE>",
+            ),
+            // The title ends early here, so the value is really page text.
+            (
+                r#"<title><link rel=stylesheet title="</title><link rel=preconnect href=SITE>"></title>"#,
+                r#"<title><link rel=stylesheet title="&lt;/title>&lt;link rel=preconnect href=SITE>"></title>"#,
+            ),
+            (
+                r#"<title><link title="</title><link rel=preconnect href=SITE>"></title>"#,
+                r#"<title><basefont title="</title><basefont rel=preconnect href=SITE>"></title>"#,
+            ),
+            // Frames stay empty.
+            (
+                "<iframe src=SITE></iframe>",
+                "<iframe src srcdoc src=SITE></iframe>",
+            ),
+            ("<FRAME/src=SITE>", "<FRAME src srcdoc/src=SITE>"),
+            // Other tags and text stay as they are.
+            (
+                r#"<frameset cols=1><p title="<iframe>, <link>">&lt;link rel=icon><linked>"#,
+                r#"<frameset cols=1><p title="<iframe>, <link>">&lt;link rel=icon><linked>"#,
+            ),
+        ] {
+            let page = prepare(
+                Document {
+                    mime: "text/html".into(),
+                    data: before.replace("SITE", "http://192.0.2.1/").into(),
+                    ..Default::default()
+                },
+                "devdocs-6",
+            )?;
+            assert_eq!(
+                String::from_utf8(page.data)?,
+                after.replace("SITE", "http://192.0.2.1/")
+            );
+        }
+        // A page full of them does not slow the reader down.
+        let many = "<link \"".repeat(200_000);
+        assert_eq!(keep_offline(&many), "<basefont \"".repeat(200_000));
         Ok(())
     }
 }
