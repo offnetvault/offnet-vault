@@ -1,7 +1,8 @@
 //! Fresh setup only. No browser environment, runtime installer, registry
 //! changes or network lookup. Maintenance does not need a fresh copy's space.
 use super::{
-    dialog::{self, Choice, Look, Page},
+    dialog::{Choice, Look, Page},
+    settings::{Other, Settings, offered},
     *,
 };
 use webview2_com::{
@@ -91,26 +92,6 @@ fn available(dir: &Path) -> Option<u64> {
     Some(bytes)
 }
 
-// Another copy from Setup keeps its own settings. Mention it, so nobody
-// wonders where they went. Only its name is read, and only a plain one.
-fn other_version(base: &Path) -> Option<String> {
-    let number = |name: &str| {
-        let parts: Vec<u32> = name
-            .strip_prefix("Offline Vault ")?
-            .split('.')
-            .map(|n| n.parse().ok())
-            .collect::<Option<_>>()?;
-        (parts.len() == 3).then_some(parts)
-    };
-    fs::read_dir(base)
-        .ok()?
-        .filter_map(|e| e.ok()?.file_name().into_string().ok())
-        .filter(|name| name != NAME && base.join(name).join("App/State").is_dir())
-        .filter_map(|name| Some((number(&name)?, name)))
-        .max()
-        .map(|(_, name)| name)
-}
-
 #[derive(Clone)]
 struct Space {
     need: u64,
@@ -154,7 +135,7 @@ struct Report {
     program: Space,
     menu: Option<Space>,
     runtime: Runtime,
-    other: Option<String>,
+    others: Vec<Other>,
 }
 
 impl Report {
@@ -173,12 +154,16 @@ impl Report {
         let menu = plan.shortcut.parent().context("Missing Start menu")?;
         checked_parent(base)?;
         checked_parent(menu)?;
+        let others = settings::find(base);
+        let settings = offered(&others).iter().map(|o| o.bytes).max();
         // The staged folder is renamed in place. Count the kit once, the
-        // 32-byte record and the upper limit used for the shortcut.
+        // 32-byte record, settings that may come along and the upper limit
+        // used for the shortcut.
         let program = FILES
             .iter()
             .map(|(_, data, _)| data.len() as u64)
             .sum::<u64>()
+            + settings.unwrap_or(0)
             + 32;
         let separate = base.components().next() != menu.components().next();
         Ok(Self {
@@ -191,7 +176,7 @@ impl Report {
                 free: available(menu),
             }),
             runtime: Runtime::local(),
-            other: other_version(base),
+            others,
         })
     }
 
@@ -219,11 +204,56 @@ impl Report {
                 "\n\n{problem} You can still install Offline Vault and use it in your browser."
             ));
         }
-        if let Some(name) = &self.other {
-            text.push_str(&format!(
-                "\n\n{name} stays on this PC too. The new version starts fresh. Your settings, queue and added items do not move over by themselves."
+        let sources = offered(&self.others);
+        match (sources, &self.others[..]) {
+            ([], []) => {}
+            ([], [newer, ..]) => text.push_str(&format!(
+                "\n\n{} is also on this PC and is newer. It stays as it is, and this version starts fresh.",
+                newer.name
+            )),
+            ([only], _) => text.push_str(&format!(
+                "\n\n{} is also on this PC, with your settings. It stays as it is.",
+                only.name
+            )),
+            _ => text.push_str(
+                "\n\nMore than one older version on this PC has settings. Pick the one you want to carry on with. They all stay as they are.",
+            ),
+        }
+        let mut buttons = Vec::new();
+        let mut places = String::new();
+        for (i, source) in sources.iter().enumerate() {
+            buttons.push((
+                Choice::Copy(i),
+                if sources.len() == 1 {
+                    "Install and &copy my settings\nYour library opens as before, with your favorites, queue and added items.".into()
+                } else {
+                    format!(
+                        "Install and copy my settings from {}\n{}",
+                        source.name,
+                        source.hint()
+                    )
+                },
+            ));
+            let state = plan
+                .target
+                .with_file_name(&source.name)
+                .join("App")
+                .join("State");
+            places.push_str(&format!(
+                "\n\nSettings of {}\n{}",
+                source.name,
+                state.display()
             ));
         }
+        buttons.push((
+            Choice::Go,
+            if sources.is_empty() {
+                "&Install"
+            } else {
+                "&Install without my settings\nThe new version starts fresh."
+            }
+            .into(),
+        ));
         let maintenance = if self.menu.is_some() {
             "The shortcut goes on a different drive, so this Setup will not be able to remove the program for you later."
         } else {
@@ -234,19 +264,19 @@ impl Report {
             title: format!("Install {NAME}?"),
             text,
             details: format!(
-                "Program folder\n{}\n\nStart menu shortcut\n{}\n\nVisual C++ x64 runtime files found.\n{}\n\nSetup needs no administrator rights, does not change the registry and does not go online. It does not bring over settings from another copy. Leave extra space for your library.\n\nTo use your browser instead of the app window, run Open Vault.cmd in the program folder.\n\n{maintenance}",
+                "Program folder\n{}\n\nStart menu shortcut\n{}{places}\n\nVisual C++ x64 runtime files found.\n{}\n\nSetup needs no administrator rights, does not change the registry and does not go online. Leave extra space for your library.\n\nTo use your browser instead of the app window, run Open Vault.cmd in the program folder.\n\n{maintenance}",
                 plan.target.display(),
                 plan.shortcut.display(),
                 self.runtime.details()
             ),
             note: UNSIGNED,
-            buttons: vec![(Choice::Go, "&Install")],
-            start: if warning { Choice::Stop } else { Choice::Go },
+            start: if warning { Choice::Stop } else { buttons[0].0 },
+            buttons,
             asks: true,
         })
     }
 
-    fn completion(&self, plan: &Plan, link: bool) -> Page {
+    fn completion(&self, plan: &Plan, link: bool, copied: Option<&str>) -> Page {
         let folder = plan.target.display();
         let problem = self.runtime.problem();
         let mut text = match (problem, link) {
@@ -261,13 +291,22 @@ impl Report {
                 "The Start menu shortcut could not be made. Open Offline Vault.exe in this folder:\n{folder}"
             ),
         };
-        text.push_str(&match &self.other {
-            Some(name) => format!(
-                "\n\nYour settings, queue and added items are still in {name}. START HERE.txt in the program folder shows how to bring them along. Do that before you open the new version."
+        text.push_str("\n\n");
+        text.push_str(&match (copied, &self.others[..]) {
+            (Some(name), _) => {
+                format!("Your settings were copied from {name}. That version was not changed.")
+            }
+            (None, []) => {
+                "First time? Choose Create a Vault and pick a new folder for your library.".into()
+            }
+            (None, [other]) => format!(
+                "This version starts fresh. Your settings are still in {}.",
+                other.name
             ),
-            None => "\n\nFirst time? Choose Create a Vault and pick a new folder for your library.".into(),
+            _ => "This version starts fresh. Your settings are still in the other versions.".into(),
         });
         let ready = problem.is_none();
+        let newer = self.others.first().is_some_and(|o| o.newer);
         Page {
             look: Look::Vault,
             title: format!("{NAME} is installed"),
@@ -277,11 +316,11 @@ impl Report {
             ),
             note: "",
             buttons: if ready {
-                vec![(Choice::Open, "&Open now")]
+                vec![(Choice::Open, "&Open now".into())]
             } else {
                 Vec::new()
             },
-            start: if ready && self.other.is_none() {
+            start: if ready && !newer {
                 Choice::Open
             } else {
                 Choice::Stop
@@ -294,33 +333,55 @@ impl Report {
 fn review(
     plan: &Plan,
     mut inspect: impl FnMut() -> Result<Report>,
-    approve: impl FnOnce(&Page) -> Result<bool>,
+    mut ask: impl FnMut(&Page) -> Result<Choice>,
 ) -> Result<Option<Page>> {
     let first = inspect()?;
-    if !approve(&first.page(plan)?)? {
-        return Ok(None);
+    let mut settings = None;
+    match ask(&first.page(plan)?)? {
+        Choice::Go => {}
+        Choice::Copy(i) => {
+            let name = &offered(&first.others)
+                .get(i)
+                .context("Unknown version")?
+                .name;
+            let base = plan.target.parent().context("Missing local folder")?;
+            settings = Some(loop {
+                match Settings::hold(base, name) {
+                    Err(e) if removal::in_use(&e) => {
+                        let page = removal::close_first(name, "copy your settings", &e);
+                        if ask(&page)? != Choice::Go {
+                            return Ok(None);
+                        }
+                    }
+                    held => break held.with_context(|| settings::trouble(name))?,
+                }
+            });
+        }
+        _ => return Ok(None),
     }
     // No writes before approval. Recheck the fixed locations and the
     // available space just before staging, including separate menu drives.
     let latest = inspect()?;
     latest.space(plan)?;
+    let names = |r: &Report| r.others.iter().map(|o| o.name.clone()).collect::<Vec<_>>();
     ensure!(
         first.runtime == latest.runtime
+            && names(&first) == names(&latest)
             && first.program.free.is_some() == latest.program.free.is_some()
             && first.menu.as_ref().map(|s| s.free.is_some())
                 == latest.menu.as_ref().map(|s| s.free.is_some()),
         "The Windows checks changed during review. Reopen Setup to see the current result. No program files were copied."
     );
-    let link = plan.install()?;
-    Ok(Some(latest.completion(plan, link)))
+    let link = plan.install(settings.as_ref())?;
+    let copied = settings.as_ref().map(|s| s.name.as_str());
+    Ok(Some(latest.completion(plan, link, copied)))
 }
 
-pub(super) fn install(plan: &Plan) -> Result<Option<Page>> {
-    review(
-        plan,
-        || Report::measure(plan),
-        |page| Ok(dialog::show(page)? == Choice::Go),
-    )
+pub(super) fn install(
+    plan: &Plan,
+    ask: impl FnMut(&Page) -> Result<Choice>,
+) -> Result<Option<Page>> {
+    review(plan, || Report::measure(plan), ask)
 }
 
 // The caller created an empty disposable program folder and menu. The
@@ -351,7 +412,7 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
             },
             |_| {
                 asked = true;
-                Ok(true)
+                Ok(Choice::Go)
             },
         );
         let message = result.err().context("Missing file accepted")?.to_string();
@@ -382,11 +443,11 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
     page.check(&[Choice::Go], Choice::Go)?;
     ensure!(page.details.contains("130.0.1234.56 found") && !page.text.contains("WebView2"));
     // Nobody should need this Setup file again just to open the program.
-    let page = ready.completion(plan, true);
+    let page = ready.completion(plan, true, None);
     page.check(&[Choice::Open], Choice::Open)?;
     ensure!(page.text.contains("from the Start menu") && page.text.contains("Create a Vault"));
     ensure!(!page.asks && page.details.contains("Open Vault.cmd"));
-    let page = ready.completion(plan, false);
+    let page = ready.completion(plan, false, None);
     page.check(&[Choice::Open], Choice::Open)?;
     ensure!(page.text.contains(&plan.target.display().to_string()));
     // Free space is rounded down and the need is rounded up.
@@ -407,22 +468,59 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
             "{line}"
         );
     }
-    // The newest other copy with settings gets a mention, by plain name only.
+    // Settings in an older version come along when the person wants that, and
+    // the space they need is counted. A newer version is only mentioned.
     let base = plan.target.parent().context("Missing local folder")?;
-    ensure!(local.other.is_none());
-    for name in ["0.46.9", "0.46.10", "0.47", "9.9.9 copy", "1.2.x"] {
-        fs::create_dir_all(base.join(format!("Offline Vault {name}/App/State")))?;
-    }
-    fs::create_dir_all(base.join("Offline Vault 0.99.0/App"))?;
+    ensure!(local.others.is_empty());
+    let state = base.join("Offline Vault 0.46.10/App/State");
+    fs::create_dir_all(&state)?;
+    File::create_new(state.join("vault.sqlite"))?.set_len(3 * MIB)?;
+    let measured = Report::measure(plan)?;
+    ensure!(measured.program.need == local.program.need + 3 * MIB);
     let mut second = ready.clone();
-    second.other = other_version(base);
-    ensure!(second.other.as_deref() == Some("Offline Vault 0.46.10"));
+    second.others = measured.others;
     let page = second.page(plan)?;
+    page.check(&[Choice::Copy(0), Choice::Go], Choice::Copy(0))?;
+    ensure!(
+        page.text
+            .contains("Offline Vault 0.46.10 is also on this PC")
+    );
+    ensure!(
+        page.details
+            .contains(&state.display().to_string().replace('/', "\\"))
+    );
+    let page = second.completion(plan, true, Some("Offline Vault 0.46.10"));
+    page.check(&[Choice::Open], Choice::Open)?;
+    ensure!(page.text.contains("copied from Offline Vault 0.46.10."));
+    let page = second.completion(plan, true, None);
+    page.check(&[Choice::Open], Choice::Open)?;
+    ensure!(page.text.contains("still in Offline Vault 0.46.10.") && !page.text.contains("First"));
+    // With two of them each has its own button, and the newest comes first.
+    let mut third = second.clone();
+    let mut another = second.others[0].clone();
+    another.name = "Offline Vault 0.46.9".into();
+    third.others.push(another);
+    let page = third.page(plan)?;
+    page.check(
+        &[Choice::Copy(0), Choice::Copy(1), Choice::Go],
+        Choice::Copy(0),
+    )?;
+    ensure!(page.text.contains("More than one older version") && page.details.contains("0.46.9"));
+    ensure!(page.buttons[1].1.contains("from Offline Vault 0.46.9\n"));
+    ensure!(
+        third
+            .completion(plan, true, None)
+            .text
+            .contains("the other versions")
+    );
+    let mut newer = third.clone();
+    newer.others[0].newer = true;
+    let page = newer.page(plan)?;
     page.check(&[Choice::Go], Choice::Go)?;
-    ensure!(page.text.contains("Offline Vault 0.46.10 stays on this PC"));
-    let page = second.completion(plan, true);
-    page.check(&[Choice::Open], Choice::Stop)?;
-    ensure!(page.text.contains("START HERE.txt") && !page.text.contains("First time"));
+    ensure!(page.text.contains("is newer") && !page.details.contains("Settings of"));
+    newer
+        .completion(plan, true, None)
+        .check(&[Choice::Open], Choice::Stop)?;
     for version in ["", "unexpected\ntext", "0.0.0.0", "135.1", "135.2.3.4 beta"] {
         ensure!(Runtime::from_probe(Ok(version.into())) == Runtime::Unknown);
     }
@@ -442,7 +540,7 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
     ensure!(other.page(plan)?.details.contains("different drive"));
     for case in [&missing, &unsure] {
         for link in [true, false] {
-            let page = case.completion(plan, link);
+            let page = case.completion(plan, link, None);
             page.check(&[], Choice::Stop)?;
             ensure!(page.text.contains("Run Open Vault.cmd") && page.text.contains("WebView2"));
         }
@@ -466,7 +564,7 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
                     && page.details.contains("Open Vault.cmd")
                     && page.details.contains(&plan.target.display().to_string())
                     && page.details.contains(&plan.shortcut.display().to_string());
-                Ok(false)
+                Ok(Choice::Stop)
             },
         )?;
         ensure!(seen && result.is_none());
@@ -482,7 +580,7 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
             || Ok(case.clone()),
             |_| {
                 asked = true;
-                Ok(false)
+                Ok(Choice::Stop)
             },
         );
         ensure!(!asked && result.is_err_and(|e| e.to_string().contains("Not enough space")));
@@ -494,12 +592,14 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
         (&ready, &lost),
         (&ready, &missing),
         (&other, &full_menu),
+        (&second, &ready),
+        (&third, &second),
     ] {
         let mut answers = [before.clone(), after.clone()].into_iter();
         let result = review(
             plan,
             || answers.next().context("Unexpected extra probe"),
-            |_| Ok(true),
+            |_| Ok(Choice::Go),
         );
         ensure!(result.is_err_and(|e| e.to_string().contains("No program files were copied")));
     }
@@ -509,7 +609,10 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
     let result = review(
         plan,
         || Ok(missing.clone()),
-        |page| Ok(page.text.contains("this PC does not have")),
+        |page| {
+            ensure!(page.text.contains("this PC does not have"));
+            Ok(Choice::Go)
+        },
     )?
     .context("Missing runtime blocked browser installation")?;
     ensure!(

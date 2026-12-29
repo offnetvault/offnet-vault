@@ -1,5 +1,6 @@
 //! Per-user Windows setup. No arbitrary destination, silent install,
-// registry edits, network requests or replacement of data. The installed
+// registry edits, network requests or replacement of data. Settings are
+// copied from an older version only when the person asks for it. The installed
 // program starts only when the person presses the button that opens it.
 #![windows_subsystem = "windows"]
 
@@ -36,6 +37,8 @@ mod prerequisites;
 mod readiness;
 #[path = "setup/removal.rs"]
 mod removal;
+#[path = "setup/settings.rs"]
+mod settings;
 
 const NAME: &str = concat!("Offline Vault ", env!("CARGO_PKG_VERSION"));
 const LAUNCHER: &str = "Offline Vault.exe";
@@ -158,7 +161,7 @@ impl Plan {
         Ok(plan)
     }
 
-    fn install(&self) -> Result<bool> {
+    fn install(&self, settings: Option<&settings::Settings>) -> Result<bool> {
         let base = self.target.parent().context("Missing local folder")?;
         let menu = self.shortcut.parent().context("Missing Start menu")?;
         ensure!(
@@ -184,6 +187,9 @@ impl Plan {
             file.sync_all()?;
         }
         verify(staging.path())?;
+        if let Some(settings) = settings {
+            settings.copy(staging.path())?;
+        }
         let links = tempfile::Builder::new()
             .prefix("vault-link-")
             .tempdir_in(menu)?;
@@ -199,23 +205,34 @@ impl Plan {
     }
 }
 
+// Others may still read this file, but nobody can change, move or delete it.
+fn pinned(path: &Path) -> Result<File> {
+    let file = fs::OpenOptions::new()
+        .read(true)
+        .share_mode(1)
+        .custom_flags(0x00200000) // FILE_FLAG_OPEN_REPARSE_POINT
+        .open(path)
+        .with_context(|| format!("Could not open {}", path.display()))?;
+    let info = file.metadata()?;
+    ensure!(
+        info.is_file() && info.file_attributes() & 0x400 == 0,
+        "Unexpected link at {}.",
+        path.display()
+    );
+    Ok(file)
+}
+
 // Check the installed launcher again and keep it unchanged while Windows
 // starts it. It checks its own service and reader files the same way.
 fn launcher(plan: &Plan) -> Result<(Command, Vec<File>)> {
     let folder = removal::pin_dir(&plan.target)?;
     let path = plan.target.join(LAUNCHER);
-    let mut file = fs::OpenOptions::new()
-        .read(true)
-        .share_mode(1) // others may only read
-        .custom_flags(0x00200000) // FILE_FLAG_OPEN_REPARSE_POINT
-        .open(&path)
-        .with_context(|| format!("Could not open {}.", path.display()))?;
+    let mut file = pinned(&path)?;
     let mut sha = Sha256::new();
     std::io::copy(&mut file, &mut sha)?;
     let expected = FILES.iter().find(|(name, _, _)| *name == LAUNCHER);
     ensure!(
-        file.metadata()?.file_attributes() & 0x400 == 0
-            && expected.is_some_and(|(_, _, hash)| format!("{:X}", sha.finalize()) == *hash),
+        expected.is_some_and(|(_, _, hash)| format!("{:X}", sha.finalize()) == *hash),
         "{LAUNCHER} has changed since it was installed, so Setup did not open it."
     );
     let mut command = Command::new(path);
@@ -249,7 +266,7 @@ fn self_test() -> Result<()> {
     let plan = Plan::new(&base, &menu)?;
     ensure!(!plan.target.exists() && !plan.shortcut.exists());
     fs::write(&plan.shortcut, b"keep")?;
-    ensure!(plan.install().is_err() && !plan.target.exists());
+    ensure!(plan.install(None).is_err() && !plan.target.exists());
     ensure!(fs::read(&plan.shortcut)? == b"keep");
     fs::rename(&plan.shortcut, menu.join("keep.txt"))?;
     readiness::self_test(&plan)?;
@@ -275,7 +292,7 @@ fn self_test() -> Result<()> {
     let state = plan.target.join("App/State");
     fs::create_dir(&state)?;
     fs::write(state.join("keep.txt"), b"sample")?;
-    ensure!(plan.install().is_err());
+    ensure!(plan.install(None).is_err());
     ensure!(fs::read(state.join("keep.txt"))? == b"sample");
     let other = tmp.path().join("other");
     fs::create_dir(&other)?;
@@ -286,6 +303,7 @@ fn self_test() -> Result<()> {
     fs::write(&dst, b"unchanged")?;
     ensure!(publish(&src, &dst).is_err() && fs::read(&dst)? == b"unchanged");
     verify(&plan.target)?;
+    settings::self_test(tmp.path())?;
     removal::self_test(&plan)?;
     println!(
         "Offline Vault Setup self-test passed. All {} files, shortcut and existing data checked.",
@@ -325,7 +343,7 @@ fn run(test: bool) -> Result<()> {
         "An older Start menu shortcut has the same name:\n{}\n\nSetup never replaces files. Delete that shortcut, then open Setup again.",
         plan.shortcut.display()
     );
-    match readiness::install(&plan) {
+    match readiness::install(&plan, dialog::show) {
         Ok(Some(done)) => finish(&plan, &done),
         Ok(None) => Ok(()),
         // Another Setup window finished first.

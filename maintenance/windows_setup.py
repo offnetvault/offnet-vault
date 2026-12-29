@@ -102,6 +102,7 @@ def main():
         require(result.returncode == 0 and b'Setup self-test passed' in result.stdout
                 and b'Visual C++ checks passed' in result.stdout
                 and b'Setup readiness passed' in result.stdout
+                and b'Settings check passed' in result.stdout
                 and b'Reversible removal passed' in result.stdout,
                 'Setup test failed '+result.stderr.decode(errors='replace')[:350])
         require(build.read_bytes() == data, 'Build changed during self-test')

@@ -8,6 +8,7 @@ import ast
 import hashlib
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -15,6 +16,7 @@ import tomllib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import hidden_desktop
+import update
 
 project = Path(__file__).resolve().parents[1]
 version = tomllib.loads((project/'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
@@ -22,6 +24,8 @@ name = f'Offline Vault {version}'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--kit', action='store_true', help='test the Setup file in dist')
 parser.add_argument('--setup', type=Path, help='test this Setup file')
+parser.add_argument('--older', type=Path, nargs='+', metavar='SETUP',
+                    help='install these earlier Setup files first, then move the settings of the first one')
 parser.add_argument('--pictures', type=Path, help='save a picture of every window here')
 args = parser.parse_args()
 setup = (args.setup or project/'dist'/f'Offline-Vault-{version}-Windows-x64-Setup.exe').resolve()
@@ -62,8 +66,8 @@ class Person:
                 for p in self.program.rglob('*') if p.is_file()} if self.program.exists() else {}
         return kept, self.shortcut.is_file()
 
-    def open_setup(self):
-        self.setup = self.desktop.start(setup, env=self.env)
+    def open_setup(self, file=setup):
+        self.setup = self.desktop.start(file, env=self.env)
         self.window = None
 
     def looks(self):
@@ -91,10 +95,12 @@ class Person:
         expect(self.setup.wait() == 0)
         expect(not self.desktop.windows(), 'A window stayed open')
 
-    def app(self):
+    def app(self, picture=None):
+        """The app window, once its own service has opened the settings."""
         window = self.desktop.window(kind='OfflineVault.Desktop', seconds=60)
-        path = self.program/'Offline Vault.exe'
-        expect(path.is_file())
+        if args.pictures and picture:
+            time.sleep(3)
+            window.picture(args.pictures/f'{self.label}-{picture}.png')
         return window, hidden_desktop.Process(window.pid)
 
 
@@ -102,10 +108,20 @@ FIRST = dict(buttons=('Install', 'Cancel'), enter='Install')
 AGAIN = dict(buttons=('Open Offline Vault', 'Remove it from this PC', 'Cancel'), enter='Open Offline Vault')
 REMOVE = dict(buttons=('Remove', 'Cancel'), enter='Cancel')
 OPEN_NOW = dict(buttons=('Open now', 'Close'), enter='Open now')
+COPY, WITHOUT = 'Install and copy my settings', 'Install without my settings'
+SETTINGS = dict(buttons=(COPY, WITHOUT, 'Cancel'), enter=COPY)
+BUSY = dict(buttons=('Try again', 'Cancel'), enter='Try again')
 
 
 def sees(person, page):
     person.sees(*page['buttons'], enter=page['enter'])
+
+
+def until(ready, problem, seconds=30):
+    end = time.monotonic()+seconds
+    while not ready():
+        expect(time.monotonic() < end, problem)
+        time.sleep(.1)
 
 
 def install(person):
@@ -166,6 +182,14 @@ def same_file_three_times(desktop, folder):
     print('Same file three times, Cancel, the X, removing and putting back passed.')
 
 
+def try_again(person):
+    def ready():  # the browser part may need a moment
+        person.press('Try again')
+        person.looks()
+        return 'Try again' not in person.window.buttons
+    until(ready, 'Setup still finds the app open')
+
+
 def open_and_close(desktop, folder):
     """Open now starts the app. While it is open, Setup can show it but not remove it."""
     person = Person(desktop, folder, 'open')
@@ -175,10 +199,7 @@ def open_and_close(desktop, folder):
     window, app = person.app()
     try:
         state = person.program/'App/State'
-        until = time.monotonic()+30
-        while not (state/'instance.lock').exists() and time.monotonic() < until:
-            time.sleep(.1)
-        expect((state/'instance.lock').exists(), 'The app did not start')
+        until((state/'instance.lock').exists, 'The app did not start')
         person.open_setup()
         sees(person, AGAIN)
         person.press('Open Offline Vault')
@@ -188,20 +209,15 @@ def open_and_close(desktop, folder):
         person.open_setup()
         sees(person, AGAIN)
         person.press('Remove it from this PC')
-        person.sees('Try again', 'Cancel', enter='Try again')
+        sees(person, BUSY)
         person.press('Try again')
-        person.sees('Try again', 'Cancel', enter='Try again')
+        sees(person, BUSY)
         expect(person.shortcut.is_file() and app.running())
         window.close()
         expect(app.wait() == 0)
     finally:
         app.stop()
-    until = time.monotonic()+20
-    while time.monotonic() < until:  # the browser part may need a moment
-        person.press('Try again')
-        person.looks()
-        if 'Remove' in person.window.buttons:
-            break
+    try_again(person)
     person.sees('Remove', 'Cancel', enter='Cancel', next_window=False)
     # Setup holds the lock during its question, so the app can't start meanwhile.
     try:
@@ -230,20 +246,32 @@ def unusual(desktop, folder):
     person.press('Close')
     expect(person.setup.wait() == 1 and person.shortcut.read_bytes() == b'mine')
     person.shortcut.unlink()
-    # Another version with settings stays. The new one does not open by itself.
-    older = person.local/'Offline Vault 0.46.1/App/State'
-    older.mkdir(parents=True)
-    (older/'vault.sqlite').write_bytes(b'settings')
+    # A newer version is mentioned, and its settings are not offered.
+    newer, older = (person.local/f'Offline Vault {n}/App/State/vault.sqlite' for n in ('9999.0.0', '0.46.1'))
+    for settings in (newer, older):
+        settings.parent.mkdir(parents=True)
+        settings.write_bytes(b'settings')
     person.open_setup()
     sees(person, FIRST)
-    # A second start shows the window that is already waiting.
-    second = desktop.start(setup, env=person.env)
-    expect(second.wait() == 0 and len(desktop.windows()) == 1)
     person.press('Install')
     person.sees('Open now', 'Close', enter='Close')
     person.press('Close')
     person.setup_ends()
-    expect((older/'vault.sqlite').read_bytes() == b'settings')
+    expect(person.program.is_dir() and not (person.program/'App/State').exists())
+    person.program.rename(person.local/'aside')
+    person.shortcut.unlink()
+    newer.unlink()
+    # An older version stays as it is when the person starts fresh.
+    person.open_setup()
+    sees(person, SETTINGS)
+    # A second start shows the window that is already waiting.
+    second = desktop.start(setup, env=person.env)
+    expect(second.wait() == 0 and len(desktop.windows()) == 1)
+    person.press(WITHOUT)
+    sees(person, OPEN_NOW)
+    person.press('Close')
+    person.setup_ends()
+    expect(older.read_bytes() == b'settings' and not (person.program/'App/State').exists())
     before = person.files()
     # Power loss halfway through a removal.
     (person.program/'START HERE.txt').rename(person.backup/'START HERE.txt.saved')
@@ -271,11 +299,94 @@ def unusual(desktop, folder):
     launcher.write_bytes(original)
     aside.rename(person.shortcut)
     expect(person.files() == before)
-    print('Leftover shortcut, another version, two starts, repair and a changed program passed.')
+    print('Leftover shortcut, other versions, two starts, repair and a changed program passed.')
+
+
+def settings_come_along(desktop, folder):
+    """The library, favorites, queue and added model of an older version show up in the new one."""
+    person = Person(desktop, folder, 'settings')
+    versions, libraries = {}, [folder/'My library', folder/'Tried once & left']
+    if args.older:
+        for file, library in zip(args.older, libraries, strict=False):
+            before = set(person.local.glob('Offline Vault *'))
+            person.open_setup(file.resolve())
+            person.looks()  # earlier Setup files used other words, so go by position
+            person.window.press(person.window.buttons[0])
+            person.looks()
+            person.window.press(person.window.buttons[-1])
+            person.setup_ends()
+            program, = set(person.local.glob('Offline Vault *'))-before
+            versions[program] = program.name.removeprefix('Offline Vault ')
+            expect(versions[program] != version, 'Choose earlier Setup files')
+            update.create(program, versions[program], library)
+    else:
+        # The same program under two earlier names, so this needs no other files.
+        install(person)
+        person.press('Close')
+        person.setup_ends()
+        for number, library in zip(('0.46.1', '0.46.2'), libraries):
+            program = person.local/f'Offline Vault {number}'
+            shutil.copytree(person.program, program)
+            versions[program] = version
+            update.create(program, version, library)
+        shutil.rmtree(person.program)
+        person.shortcut.unlink()
+    # The person used the first one. A second one was only tried, so Setup asks which.
+    older, *others = versions
+    old, library = versions[older], libraries[0]
+    names = sorted((p.name for p in versions), key=lambda n: [int(x) for x in n.split()[-1].split('.')], reverse=True)
+    labels = [f'{COPY} from {n}' for n in names] if others else [COPY]
+    page = dict(buttons=(*labels, WITHOUT, 'Cancel'), enter=labels[0])
+    choice = f'{COPY} from {older.name}' if others else COPY
+    menu = sorted(person.menu.iterdir())
+    # The older version is still open. Setup asks to close it, and Cancel changes nothing.
+    database, = (older/'App/State/Vaults').glob('*/vault.sqlite')
+    saved = database.read_bytes()
+    desktop.start(older/'Offline Vault.exe', env=person.env)
+    window, app = person.app()
+    until(lambda: database.read_bytes() != saved, 'The older version did not open its library')
+    person.open_setup()
+    sees(person, page)
+    person.press(choice)
+    sees(person, BUSY)
+    person.press('Cancel')
+    person.setup_ends()
+    expect(app.running() and not person.program.exists() and sorted(person.menu.iterdir()) == menu)
+    person.open_setup()
+    sees(person, page)
+    person.press(choice)
+    sees(person, BUSY)
+    window.close()
+    expect(app.wait() == 0)
+    before, kept = [update.snapshot(p) for p in versions], update.snapshot(library)
+    try_again(person)
+    person.sees(*OPEN_NOW['buttons'], enter=OPEN_NOW['enter'], next_window=False)
+    # Exactly the same settings, without the lock of the older version.
+    copied = update.snapshot(person.program/'App/State')
+    lock = Path('instance.lock')
+    expect(copied == {k: v for k, v in update.snapshot(older/'App/State').items() if k != lock} and len(copied) == 2)
+    # Open now goes straight to the library. The welcome page would leave the settings alone.
+    settings = person.program/database.relative_to(older)
+    saved = settings.read_bytes()
+    person.press('Open now')
+    person.setup_ends()
+    window, app = person.app('app')
+    until(lambda: settings.read_bytes() != saved, 'The new version did not open the library')
+    window.close()
+    expect(app.wait() == 0)
+    update.reopen(person.program, version, library)
+    expect([update.snapshot(p) for p in versions] == before and update.snapshot(library) == kept)
+    # Opened again, the same file only offers what it always does.
+    person.open_setup()
+    sees(person, AGAIN)
+    person.press('Cancel')
+    person.setup_ends()
+    update.reopen(older, old, library)
+    print(f'Settings came along from {old if args.older else "the older version the person picked"}. It was not changed.')
 
 
 if args.pictures:
     args.pictures.mkdir(parents=True, exist_ok=True)
 began = time.monotonic()
-hidden_desktop.run(same_file_three_times, open_and_close, unusual)
+hidden_desktop.run(same_file_three_times, open_and_close, unusual, settings_come_along)
 print(f'Setup clicks passed for {version} in {time.monotonic()-began:.0f} s.')

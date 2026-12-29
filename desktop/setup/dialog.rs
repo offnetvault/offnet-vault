@@ -20,6 +20,7 @@ const FIRST: i32 = 100; // clear of every standard Windows button number
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum Choice {
     Go,
+    Copy(usize), // the settings of this older version in the list
     Open,
     Remove,
     Stop,
@@ -39,7 +40,7 @@ pub(super) struct Page {
     pub(super) details: String,
     pub(super) note: &'static str,
     // A label with a second line becomes a large button with a hint.
-    pub(super) buttons: Vec<(Choice, &'static str)>,
+    pub(super) buttons: Vec<(Choice, String)>,
     // The button Enter presses. Stop is Cancel, or Close when nothing is asked.
     pub(super) start: Choice,
     pub(super) asks: bool,
@@ -67,11 +68,7 @@ pub(super) fn show(page: &Page) -> Result<Choice> {
     let text = HSTRING::from(&page.text);
     let details = HSTRING::from(&page.details);
     let note = HSTRING::from(page.note);
-    let labels: Vec<_> = page
-        .buttons
-        .iter()
-        .map(|(_, s)| HSTRING::from(*s))
-        .collect();
+    let labels: Vec<_> = page.buttons.iter().map(|(_, s)| HSTRING::from(s)).collect();
     let buttons: Vec<_> = labels
         .iter()
         .enumerate()
@@ -150,7 +147,7 @@ impl Page {
                 .eq(buttons.iter().copied())
                 && self.start == start
                 && (start == Choice::Stop || buttons.contains(&start))
-                && self.title.contains(NAME)
+                && self.title.contains("Offline Vault ")
                 && !self.text.is_empty(),
             "Unexpected window: {}",
             self.title

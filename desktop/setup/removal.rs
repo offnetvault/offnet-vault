@@ -147,7 +147,7 @@ fn installed(plan: &Plan) -> Result<bool> {
 }
 
 // Windows error 32 or 33. Another program has one of the files open.
-fn in_use(error: &anyhow::Error) -> bool {
+pub(super) fn in_use(error: &anyhow::Error) -> bool {
     error
         .chain()
         .filter_map(|cause| cause.downcast_ref::<std::io::Error>())
@@ -336,7 +336,7 @@ impl Review {
             text: text.into(),
             details,
             note: "",
-            buttons: vec![(Choice::Go, button)],
+            buttons: vec![(Choice::Go, button.into())],
             // Enter never removes the program.
             start: if self.action == Action::Remove {
                 Choice::Stop
@@ -401,10 +401,10 @@ fn already(plan: &Plan) -> Result<Page> {
         details: format!("Program folder\n{}", plan.target.display()),
         note: "",
         buttons: vec![
-            (Choice::Open, "&Open Offline Vault"),
+            (Choice::Open, "&Open Offline Vault".into()),
             (
                 Choice::Remove,
-                "&Remove it from this PC\nYour library, downloads and settings stay. Setup asks once more first.",
+                "&Remove it from this PC\nYour library, downloads and settings stay. Setup asks once more first.".into(),
             ),
         ],
         start: Choice::Open,
@@ -412,14 +412,16 @@ fn already(plan: &Plan) -> Result<Page> {
     })
 }
 
-fn close_first(error: &anyhow::Error) -> Page {
+pub(super) fn close_first(name: &str, work: &str, error: &anyhow::Error) -> Page {
     Page {
         look: Look::Warning,
-        title: format!("Close {NAME} first"),
-        text: "Setup can’t move the program files while they are in use. Close the Offline Vault window, and its command window if you use it in your browser. Then choose Try again.".into(),
+        title: format!("Close {name} first"),
+        text: format!(
+            "Setup can’t {work} while they are in use. Close the Offline Vault window, and its command window if you use it in your browser. Then choose Try again."
+        ),
         details: format!("{error:#}"),
         note: "",
-        buttons: vec![(Choice::Go, "&Try again")],
+        buttons: vec![(Choice::Go, "&Try again".into())],
         start: Choice::Go,
         asks: true,
     }
@@ -452,7 +454,7 @@ fn moved(plan: &Plan, action: Action) -> Page {
         buttons: if removed {
             Vec::new()
         } else {
-            vec![(Choice::Open, "&Open now")]
+            vec![(Choice::Open, "&Open now".into())]
         },
         start: if removed { Choice::Stop } else { Choice::Open },
         asks: false,
@@ -470,7 +472,8 @@ pub(super) fn run(plan: &Plan) -> Result<()> {
     let action = loop {
         match review(plan, |page| Ok(dialog::show(page)? == Choice::Go)) {
             Err(e) if in_use(&e) => {
-                if dialog::show(&close_first(&e))? != Choice::Go {
+                let page = close_first(NAME, "move the program files", &e);
+                if dialog::show(&page)? != Choice::Go {
                     return Ok(());
                 }
             }
@@ -541,7 +544,7 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
         ensure!(installed(plan)?);
         let error = Review::open(plan).err().context("Moved a file in use")?;
         ensure!(in_use(&error));
-        close_first(&error).check(&[Choice::Go], Choice::Go)
+        close_first(NAME, "move the program files", &error).check(&[Choice::Go], Choice::Go)
     };
     for profile in [&state, &preview] {
         let locked = File::create_new(profile.join("instance.lock"))?;
