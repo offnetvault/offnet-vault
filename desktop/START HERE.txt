@@ -1,4 +1,4 @@
-OFFLINE VAULT 0.46.29  /  START HERE
+OFFLINE VAULT 0.46.30  /  START HERE
 
 Offline Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you
@@ -8,6 +8,8 @@ WHAT YOU NEED
 - Windows 10 or 11, 64-bit.
 - Microsoft Edge WebView2 and the Visual C++ x64 runtime. Most PCs
   already have both. If one is missing, Vault tells you which.
+  Get the Visual C++ runtime from Microsoft and choose the X64 file:
+  https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
 - Space for what you save. Books and models can be many gigabytes.
 
 THE FIRST TIME
@@ -16,7 +18,8 @@ THE FIRST TIME
    Setup: open Offline Vault from the Start menu. You do not need the
    Setup file for that.
 2. Choose Create a Vault and pick a new folder for your library. Keep
-   it outside the program folder.
+   it outside the program folder. Already have a Vault? Pick its folder
+   and Vault offers to open it. Nothing in it has to be deleted.
 3. Your library starts empty. Open Download & Store or Help me choose.
 4. Pick something small first. Read where it comes from and its size.
 5. To download, switch from Offline to Online, then approve the files.
@@ -26,9 +29,10 @@ asks first, then deletes what was saved so far.
 
 WINDOWS MAY SHOW A WARNING
 This build is unsigned, so Windows cannot name its publisher. Get it only
-from the project's own release page and compare the SHA-256 value there.
-If anything does not match, or you are unsure, do not run it. Never turn
-off Windows protection for this app.
+from the project's own GitHub page and compare the SHA-256 value there. If
+a friend gave you this copy, ask for the link to that page. If anything
+does not match, or you are unsure, do not run it. Never turn off Windows
+protection for this app.
 
 MOVING TO A NEWER VERSION
 Your library is a separate folder and stays where it is.
@@ -40,6 +44,8 @@ Your library is a separate folder and stays where it is.
    the old version into the App folder of the new one.
    Either way this brings your settings, favorites, queue and the items
    you added.
+   Opened the new version first? Close it, rename its App\State folder
+   and copy the old App\State there. Items you added are listed again.
 3. Open the new version and check your library. Keep the old copy until
    you are happy, and use only one version at a time.
 Setup keeps each version in its own folder. To see those folders, type

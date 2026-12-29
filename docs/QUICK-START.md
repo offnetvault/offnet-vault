@@ -5,15 +5,15 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 ## What you need
 
 - Windows 10 or 11, 64-bit.
-- Microsoft Edge WebView2 and the Visual C++ x64 runtime. Most PCs already have both. The app tells you if one is missing.
+- Microsoft Edge WebView2 and the Visual C++ x64 runtime. Most PCs already have both. The app tells you if one is missing. Get the Visual C++ runtime from [Microsoft's page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) and choose the X64 file.
 - Free space for what you want to save.
 
 ## Start
 
-1. Download the ZIP from the [Releases page](../../../releases/latest).
+1. Download the ZIP from the [Releases page](../../../releases).
 2. Right-click it, choose **Extract All** and pick a folder such as Documents.
 3. Open **Offline Vault.exe**. Keep the **App** folder next to it.
-4. Choose **Create a Vault**. Pick a new folder for your library, outside the program folder.
+4. Choose **Create a Vault**. Pick a new folder for your library, outside the program folder. Already have a Vault? Pick its folder and the app offers to open it. Nothing in it has to be deleted.
 
 **Using the Setup file instead?** Open it, choose **Install**, then **Open now**. From then on, open Offline Vault from the Start menu.
 
@@ -46,6 +46,8 @@ Your library is its own folder and stays where it is. Finish or pause downloads 
 3. Open the new version.
 
 Check that your library and favorites are there. Keep the old version until you are happy, and use only one at a time.
+
+**Opened the new version first?** Then the models and other items you added yourself are not listed yet. Their files are still in your library. Close the new version, rename its **App\State** folder and copy the old **App\State** there.
 
 If you used Setup, each version has its own folder. To see them, type `%LOCALAPPDATA%` in the address bar of File Explorer.
 

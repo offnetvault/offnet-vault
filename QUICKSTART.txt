@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.29   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.30   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -14,8 +14,11 @@ files. A title can include more than one file. Security & health counts a
 previously verified file as missing if it can no longer be found. Check the
 drive before restoring anything. Expand Full catalog for all 325 entries.
 
-Open a Vault expects the folder containing Kit. A new installation has
-its own local settings. Keep the original App\State and Vault together
+Open a Vault expects the folder containing Kit. If you choose such a folder
+under Create a Vault, Vault offers to open it. Nothing has to be deleted.
+A new installation has its own local settings. Models and other items you
+added yourself are listed again once you copy your old settings. Their
+files stay where they are. Keep the original App\State and Vault together
 when upgrading. Export portable settings and backup file lists separately.
 Restore a backup starts with an empty destination on another drive. Review
 the backup drive, saved list and selected files before approving a copy.
@@ -79,8 +82,10 @@ sharing private data. This does not protect files from programs that can
 already read them.
 
 The desktop and browser editions need the Microsoft Visual C++ x64
-runtime. If Vault reports a missing or unreadable runtime file, keep
-the message for the PC administrator. Do not replace individual DLLs.
+runtime. If Vault reports a missing or unreadable runtime file, open this
+page, choose the X64 file and install it. Then open Vault again.
+https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist
+On a work or school PC, ask the administrator. Do not copy single DLLs.
 
 For a new standalone installation, Setup checks disk space and looks
 for WebView2 locally. Allow extra space for settings and downloads.
@@ -134,7 +139,11 @@ but keeps any files you already saved. Keep security concerns private.
 Each attempt needs your approval. If saving cannot start, the reviewed
 text stays on screen. Check the box again to retry or copy the text to
 a local file. Look for the saved file before closing the draft.
-This build sends nothing and has no contact or donation link.
+Vault sends nothing by itself. To send feedback, a bug or an idea, paste
+the text into a new issue on the GitHub page where you got Offline Vault.
+That needs a free GitHub account, and everyone can read it. For a security
+concern, open Security there, then Report a vulnerability. There is no
+donation page yet.
 
 App updates
 
@@ -142,15 +151,15 @@ Use App updates to see the installed version and recent changes. Choose
 Check installed files to compare the service and six reader libraries.
 This check does not inspect your saved library or verify the publisher.
 Choose Check signatures for a separate offline Windows check of the
-launcher and service. No expected publisher is configured. This private
-build is unsigned. There is no online revocation check or malware scan.
+launcher and service. This version is not signed yet, so no publisher is
+shown. There is no online revocation check or malware scan.
 
 To compare a local package, hold Ctrl and select both the original ZIP
 and its .zip.sha256 file. Choose Check files. Check the source separately.
-A matching checksum cannot prove who made the ZIP. This build is
-unsigned. It has no public release feed or trusted signing key. No update
-is downloaded or installed. Model and repository checks are separate
-under Project updates.
+A matching checksum cannot prove who made the ZIP. Newer versions are on
+the GitHub page where you got Offline Vault. Vault does not look for them
+and never downloads or installs one by itself. Model and repository checks
+are separate under Project updates.
 
 Suggestions
 

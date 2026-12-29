@@ -19,7 +19,7 @@ Find, save and use AI models, books and tools without the internet. Offline Vaul
 
 ## Download
 
-Get the newest version from the [Releases page](../../releases/latest). You need Windows 10 or 11, 64-bit.
+Get the newest version from the [Releases page](../../releases). You need Windows 10 or 11, 64-bit. If the app says that the Visual C++ runtime is missing, get the X64 file from [Microsoft's page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist).
 
 | File | Choose it if |
 | --- | --- |

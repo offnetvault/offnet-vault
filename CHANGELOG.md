@@ -1,8 +1,19 @@
 # What changed
 
-## 0.46.29
+## 0.46.30
 
 The first version made for sharing.
+
+- Create a Vault offers to open the folder if it already is a Vault. Nothing has to be deleted. If the folder holds other files, the app asks you to keep them and choose a different name.
+- When you open a Vault without your old settings, the app says that items you added are listed again once you copy those settings.
+- If the app cannot start, or its local service stops, it says why. Before, the window closed without a message. This also helps when someone opens the app inside the ZIP without extracting it.
+- If the Microsoft Visual C++ runtime is missing, the message and the guides say where to get it.
+- Feedback & issues says where to send a report, and App updates says where newer versions are.
+- The link to the guide for the old Python launchers is gone.
+
+## 0.46.29
+
+Not published.
 
 - A paused download has a Cancel button. It shows how much is saved, asks first, then deletes that and takes the download off the list. Before, the Cancel in the menu of a download only closed the menu.
 - Download windows that only close now say Not now or Close instead of Cancel.
