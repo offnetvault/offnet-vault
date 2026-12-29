@@ -1,6 +1,6 @@
 // Only local manifest and disk metadata are read until an explicit approval.
 let pendingDownload=null,pendingListing=null,localEvidence=null;
-const trustRow=(key,value)=>'<div class="trustRow"><small>'+esc(key)+'</small><span>'+esc(value)+'</span></div>';
+const trustRow=(key,value,tone='')=>'<div class="trustRow"><small>'+esc(key)+'</small><span'+(tone?' class="'+tone+'"':'')+'>'+esc(value)+'</span></div>';
 const fileRisk=path=>/\.gguf$/i.test(path)?'Model data · load only in a trusted runtime':/\.(exe|msi|msix|sh|cmd|bat|js|dll|ps1|py|appimage|com|scr|vbs|jar|apk|deb|rpm|run|whl|msp)$/i.test(path)?'Program or script':/\.(zip|7z|gz|xz|tgz|tar|rar|iso|bz2|zst)$/i.test(path)?'Archive · may contain programs':'Other file · contents untrusted';
 function fileSecurityBox(f,index){
  const r=f.security||{}, bad=r.hold||f.nameRisk||f.evidence?.stage==='blocked';
@@ -90,18 +90,19 @@ async function approveTransfer(b){
  else navigate('down');
  await refresh()
 }
-function metadataNotice(){
- return '<p>Size unknown. Vault accepts up to 6 MB per response. Only metadata is saved. No program runs.</p>'+trustRow('Save to',catalog.settingsFile||'Local vault.sqlite database')
+function metadataNotice(rows=''){
+ return '<p>Size unknown, up to 6 MB per response. Only these details are saved, in Vault’s settings file. No program runs.</p>'+
+  '<details class="techDetails"><summary>Technical details</summary>'+rows+trustRow('Save to',catalog.settingsFile||'Local vault.sqlite database')+'</details>'
 }
 function listingPrompt(source,term,release,tag=''){
  if(tag&&(!release||source!=='github'||!ghValidTag(tag)))throw Error('Check the release tag.');
  const github=source==='github';
  const endpoint=github?'https://api.github.com/'+(release?'repos/'+term:'search/repositories'):'https://huggingface.co/api/models'+(release?'/'+term+'?blobs=true':'');
  pendingListing={source,term,release,tag};
- show('<div class="inside review trustView"><div class="label">Online metadata</div><h2>'+(release?'Inspect this release?':'Refresh listings?')+'</h2>'+
- trustRow('Provider',endpoint)+(release&&github?trustRow('Version',tag?'Exact tag · '+tag:'Latest stable')+trustRow('Release',endpoint+'/releases/'+(tag?'tags/'+encodeURIComponent(tag):'latest'))+trustRow('Advisories',endpoint+'/security-advisories?state=published&per_page=20'):'')+trustRow(release?'Repository':'Search',term||'Popular listings')+
+ show('<div class="inside review trustView"><div class="label">Online metadata</div><h2>'+(!release?'Refresh listings?':github?'Look up this release?':'Look up this model’s files?')+'</h2>'+
+ trustRow('Website',github?'GitHub · api.github.com':'Hugging Face · huggingface.co')+(release&&github?trustRow('Version',tag?'Exact tag · '+tag:'Latest stable'):'')+trustRow(release?'Repository':'Search',term||'Popular listings')+
  '<p>'+(release?github?'GitHub will see your IP, the repository'+(tag?' and the requested tag. Check only this release, the project and public advisories. No fallback to latest.':'. Check the latest stable release, the project and public advisories.')+' No code, guides or assets will be downloaded.':'Read the public model record and file list.':'Send this search to the provider to update your saved results.')+'</p>'+
- metadataNotice()+'<div class="actions">'+btn('close','Cancel')+btn('approveListing','Check online','search','primary')+'</div></div>')
+ metadataNotice(trustRow('Address',endpoint)+(release&&github?trustRow('Release',endpoint+'/releases/'+(tag?'tags/'+encodeURIComponent(tag):'latest'))+trustRow('Advisories',endpoint+'/security-advisories?state=published&per_page=20'):''))+'<div class="actions">'+btn('close','Cancel')+btn('approveListing','Check online','search','primary')+'</div></div>')
 }
 async function approveListing(b){
  const request=pendingListing;pendingListing=null;

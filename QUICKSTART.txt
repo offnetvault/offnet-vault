@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.25   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.26   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -936,11 +936,11 @@ Try Find a model, GitHub and Project updates
    Check online. The first check saves a baseline. Later checks mark entries
    absent from that baseline or the most recent results. GitHub offers a
    Rising projects list with optional topic filters.
-4. Project updates compares known sources. Choose Review checks to see which
+4. Project updates compares known sources. Choose Check for updates to see which
    repository names would go to each service. Check now starts the lookup.
    Stop checks takes effect between requests. A new revision might only
    change documentation. New model families may use another repository.
-5. Use Review and Inspect files to see an exact release. Check the account,
+5. Use Details and Look up files to see an exact release. Check the account,
    license, published SHA-256 and any warnings. Signature files are listed
    without verification. A matching hash alone cannot show a file is safe.
    Missing advisory information means the app could not check advisories.
@@ -1096,7 +1096,7 @@ numbers only. External servers remain under your control.
 
 Checking GitHub and Hugging Face sources
 
-Use Inspect files in Online mode. The first eligible inspection records
+Use Look up files in Online mode. The first eligible inspection records
 the provider identifier when available and a fingerprint of the files.
 A later inspection compares the identifier and the file list for the
 same version. A conflict blocks new additions from that inspection.

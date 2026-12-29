@@ -228,7 +228,7 @@ function memorySummary(id){
  if(!model)return '';
  const profiles=computerList();
  return '<details class="decisionHelp"><summary>Compare memory estimates</summary><p>'+size(model.bytes)+' of saved model data'+(model.vision?' including the vision file':'')+'. Actual use also depends on the runtime and context length.</p>'+
-    profiles.map(pc=>trustRow(pc.name+' · '+(pc.gb-pc.reserve)+' GB budget',memoryBand(model.bytes,pc)[0])).join('')+
+    profiles.map(pc=>trustRow(pc.name+' · '+(pc.gb-pc.reserve)+' GB budget',...memoryBand(model.bytes,pc))).join('')+
     btn('goto','Compare all models','drive','soft','machines')+'</details>'
 }
 

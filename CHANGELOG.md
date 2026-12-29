@@ -1,8 +1,19 @@
 # What changed
 
-## 0.46.25
+## 0.46.26
 
 The first version made for sharing.
+
+- The speed line in Downloads moves smoothly.
+- Memory estimates are green when a model fits, amber when it is tight and red when it is too big.
+- App updates explains that its file checks wait for a running download, and unlocks them when it finishes.
+- Project updates starts with items you saved or follow. Long version codes and addresses are under Technical details.
+- When a model page has nothing to add, Vault says why and links to the copy listed in Download & Store.
+- The page title and the Download & Store tabs stay on one line in smaller windows. Button text no longer gets highlighted.
+
+## 0.46.25
+
+Not published.
 
 - Clearer names. "Collections" meant three different things. The menu heading is now Browse, groups you make are under My groups, and Download & Store has Ready-made sets.
 - Your existing groups keep their names and items.

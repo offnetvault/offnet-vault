@@ -415,14 +415,14 @@ window.addEventListener('load',async()=>{
   await pasteProject('https://github.com/DemoProject/Example/releases/tag/v2?utm_source=ignored');
   ok($('#ghTag').value==='v2'&&!$('#ghTagForm').hidden&&!$('#modal [data-act=gh-latest]'),'paste picks exact only');
   click('#ghStable');
-  click('#modal [data-act=gh-latest]');fit('metadata approval');
+  click('#modal [data-act=gh-latest]');$('#modal .techDetails').open=true;fit('metadata approval');
   ok($('#modal').innerText.includes('releases/latest')&&!$('#modal').innerText.includes('ignored')&&$('#modal [data-act=approveListing]')&&!pendingListing.project.tag,'latest requires approval');
   click('#modal .exit');
   await pasteProject('DemoProject/Example');
   click('#ghSpecific');
   const typeTag=t=>{$('#ghTag').value=t;$('#ghTag').dispatchEvent(new Event('input'))};
   typeTag('../test');ok(!$('#modal [data-act=gh-tag]')&&!$('#modal [data-act=gh-latest]'),'invalid tag blocked');
-  typeTag('release/v2+cpu');click('#modal [data-act=gh-tag]');fit('tag metadata review');
+  typeTag('release/v2+cpu');click('#modal [data-act=gh-tag]');$('#modal .techDetails').open=true;fit('tag metadata review');
   ok($('#modal').innerText.includes('releases/tags/release%2Fv2%2Bcpu')&&!$('#modal').innerText.includes('releases/latest')&&pendingListing.project.tag==='release/v2+cpu','only requested tag');
   ok(sampleCalls.slice(previousGH).every(v=>v==='githubLocal'),'paste offline only');
   click('#modal [data-act=approveListing]');await wait();fit('saved exact review');
@@ -997,6 +997,12 @@ window.addEventListener('load',async()=>{
    ok($('#relInstalled').innerText.includes('6 of 7')&&sampleCalls.join()==='appFiles','installed local only');
    click('#relInstalled summary');fit('details');
    click('.relPc summary');fit('pc');ok($('.relPc').innerText.includes('START HERE'),'setup instructions');
+   state.job={...state.job,active:true,ids:['q4b'],phase:'Downloading'};transfer();
+   ok($('[data-act="release-installed"]').disabled&&$('[data-act="release-signatures"]').disabled&&$('#relBusy').innerText.includes('when your download finishes'),'checks wait for a download');
+   state.job={...state.job,verify:true};transfer();ok($('#relBusy').innerText.includes('current task'),'checks wait for a task');
+   fit('busy');
+   state.job=st.job;transfer();
+   ok(!$('[data-act="release-installed"]').disabled&&!$('[data-act="release-signatures"]').disabled&&$('#relBusy').hidden,'checks unlock');
    click('[data-act="release-signatures"]');await wait();
    ok(sampleCalls.join()==='appFiles,appSignatures'&&$$('.relSigner').length===2,'signature request');
    click('#relSignatures summary');fit('signatures');
@@ -1004,6 +1010,21 @@ window.addEventListener('load',async()=>{
    ok(text.includes('No signature found')&&text.includes('Publisher unconfirmed')&&!$('#relSignatures img')&&text.includes('<img src=x>'),'publisher result');
    click('.relFoot button');await wait();
    ok(page==='updates'&&!$('#relInput'),'separate project updates');
+   const mine=localSources().filter(mySource).length,every=localSources().length;
+   ok(every>mine&&$$('#monitorRows .srcRow').length===mine&&$('#repoScope').value==='mine','own sources first '+mine+' of '+every);
+   click('[data-act="showSources"]');ok($$('#monitorRows .srcRow').length===every&&$('#repoScope').value==='all','all sources');
+   ok($('#monitorRows').innerText.includes('Not checked yet')&&!$('#panel').innerText.includes('Unchecked')&&!/[0-9a-f]{10}/.test($('#monitorRows').innerText),'plain rows');fit('sources');
+   click('[data-act="showSources"]');ok($$('#monitorRows .srcRow').length===mine,'own sources again');
+   const flux=localSources().find(x=>x.local.includes('flux')&&x.kind==='models');
+   st.mode=state.mode='online';openSource(flux.key);click('#modal [data-act="inspectSource"]');
+   const shown=$('#modal').innerText,hidden=$('#modal .techDetails');
+   ok(shown.includes('huggingface.co')&&shown.includes(flux.repo)&&shown.includes('6 MB')&&!hidden.open&&!shown.includes('blobs=true')&&hidden.textContent.includes('blobs=true')&&hidden.textContent.includes('Save to'),'request notice');
+   $('#modal').close();st.mode=state.mode='offline';
+   const empty={kind:'models',repo:flux.repo,tag:'a'.repeat(40),info:{text:'text-to-image'},options:[],excluded:[],continuity:{version:1,stage:'empty',issues:[],fileCount:0,pinned:0}};
+   $('#modal').innerHTML='<div class="inside review">'+evidence(empty)+releaseFiles(empty)+'</div>';$('#modal').showModal();
+   ok($('#modal').innerText.includes('only add GGUF files')&&!$('#modal').innerText.includes('a'.repeat(40)),'explained empty list');
+   click('#modal [data-act="store-find"][data-id="flux"]');await wait();
+   ok(page==='store'&&!$('#modal').open&&$('#query').value===by.flux.name&&$('#storeResults [data-id="flux"]'),'listed copy');
    click('#helpBtn');click('#modal [data-id="releases"]');await wait();
    ok(page==='releases'&&!$('#relInput').files.length&&$('#relNotice').hidden,'help and reset');
    document.body.classList.add('light');
@@ -1012,7 +1033,7 @@ window.addEventListener('load',async()=>{
       click('[data-act="release-check"]');fit(mode);
       ok($('#relMode').innerText.includes(mode==='restricted'?'Restricted':'no online release feed'),'mode '+mode)
    }
-   ok(sampleCalls.join()==='appFiles,appSignatures'&&!pendingDownload&&!state.job.active,'unexpected '+sampleCalls);
+   ok(sampleCalls.filter(a=>a!=='storeInfo').join()==='appFiles,appSignatures'&&!pendingDownload&&!state.job.active,'unexpected '+sampleCalls);
    document.title='Library checks passed'
  }catch(e){document.title='Failed '+e.message+' '+String(e.stack).split('\n')[1]?.slice(-65)}
 });"""
@@ -1022,6 +1043,8 @@ window.addEventListener('load',async()=>{
             if width in [1380,390]:
                 browser(width,setup+"}catch(e){document.title=e.message}});",p/'local'/f'Releases-{width}.png')
             browser(width,setup+assertions)
+        for width in [1024,390]:
+            browser(width,setup+"st.mode=state.mode='online';await refresh();click('.relFoot button');await wait();scrollTo(0,0)}catch(e){document.title=e.message}});",p/'local'/f'Updates-{width}.png')
     if '--guide' in sys.argv:
         normal=content
         content=normal.replace('window.fetch=async',r"""
@@ -1406,6 +1429,11 @@ window.addEventListener('load',async()=>{
    $('#storeRemember').checked=true;click('[data-act="store-route"][data-id="store"]');await wait();
    ok(catalog.ui.startPage==='store','start page');
    ok(page==='store'&&$('#storePlan'),'store');
+   if(innerWidth>900){
+     const tops=$$('.storeTabs button').map(b=>Math.round(b.getBoundingClientRect().top));
+     ok(new Set(tops).size===1,'tabs on one line '+tops);
+     ok($('#heading').getBoundingClientRect().height<45&&$('#heading').scrollWidth<=$('#heading').clientWidth+1,'title on one line');
+   }
    fits('catalog');
    click('[data-act="store-add"][data-id="q38"]');
    ok(storeView.chosen.size===1&&!picked.has('q38')&&!pendingDownload,'draft');
@@ -1414,6 +1442,9 @@ window.addEventListener('load',async()=>{
         assertions=r'''
    click('[data-act="store-info"][data-id="q38"]');click('[data-act="store-computer"]');await wait();
    ok($('#storeHardware').textContent.includes('Over capacity')&&$('#storeHardware').textContent.includes('Within budget'),'memory estimate');
+   const tint=q=>getComputedStyle($('#storeHardware '+q)).color.match(/\d+/g).map(Number);
+   ok(tint('.positive')[1]>tint('.positive')[0]&&tint('.over')[0]>tint('.over')[1],'fit colors '+tint('.positive')+' '+tint('.over'));
+   ok(getComputedStyle($('#modal button')).userSelect==='none','button text');
    fits('hardware');click('#modal .exit');
    click('[data-act="store-review"]');await wait();
    ok(pendingDownload?.fields.storeOnly&&$('.trustFile').textContent.includes(by.q38.files[0].url)&&$('[data-act="approveTransfer"]'),'source approval');
@@ -1443,6 +1474,21 @@ window.addEventListener('load',async()=>{
    ok(storeSelection().join(',')==='q4b'&&$('#storePlan').textContent.includes('Already saved'),'resume eligible only');
    state.job={...state.job,active:true,ids:['q4b'],phase:'Downloading',current:'q4b',checked:5e8,limit:by.q4b.bytes};
    drawActivity();ok($('#transfer [data-act="pause"]'),'direct pause');
+   // Headless pages may not draw frames, so give the line its own timer.
+   const nextFrame=window.requestAnimationFrame,stopFrame=window.cancelAnimationFrame;
+   window.requestAnimationFrame=f=>setTimeout(f,16);window.cancelAnimationFrame=clearTimeout;
+   const idle=st.job;st.job=state.job;page='down';state.job.speed=5e6;rates=[1e6,1e6];rateTime=Date.now();rateStep=1300;rateKey=state.job.file+state.job.phase;
+   drawActivity();
+   const line=()=>$('#speedLine').getAttribute('points');
+   rates.push(9e6);rateTime=Date.now();drawSpeedLine();const start=line();
+   ok(start.split(' ').length===3,'speed samples');
+   for(let i=0;i<5;i++)await wait();
+   const middle=line();
+   for(let i=0;i<20;i++)await wait();
+   const last=line();
+   ok(start!==middle&&middle!==last,'speed line glides '+[start,middle,last].join(' / '));
+   window.requestAnimationFrame=nextFrame;window.cancelAnimationFrame=stopFrame;
+   page='store';st.job=idle;
    state.job=st.job;drawActivity();
    storeOffline(Error('Drive unavailable'));
    ok($('[data-act="store-retry"]')&&!$('#storePlan')&&!pendingDownload,'disconnect');

@@ -5,7 +5,8 @@ body.light{color-scheme:light;--bg:#f4f5f7;--side:#fff;--panel:white;--soft:#f1f
 button,input,select{font:inherit;color:inherit}
 button,select{border:1px solid var(--line);display:inline-flex;justify-content:center;align-items:center;gap:9px;cursor:pointer;background:var(--soft);border-radius:10px;min-height:40px;padding:0 15px;font-size:14px;font-weight:550;transition:background .16s,color .16s,border-color .16s}
 button:hover,select:hover{background:var(--hover)}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:default}
+button,summary{-webkit-user-select:none;user-select:none}
 button.primary{background:#ff904f;color:#201409;border-color:transparent;font-weight:660}
 button.primary:hover{background:#ffa76f}
 button.icon{padding:0;width:39px;height:39px;min-height:0;flex:none}

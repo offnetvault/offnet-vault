@@ -8,7 +8,7 @@ const sections={
  media:{name:'Creative studio',icon:'ai'},models:{name:'Find a model',icon:'ai'},github:{name:'GitHub',icon:'software'},updates:{name:'Project updates',icon:'clock'},releases:{name:'App updates',icon:'down'},
  health:{name:'Archive health',icon:'verify'},readiness:{name:'Offline readiness',icon:'ok'},storage:{name:'Storage',icon:'drive'},machines:{name:'Computers',icon:'software'},history:{name:'Activity',icon:'list'}
 };
-let rates=[],rateKey='',rateTime=0;
+let rates=[],rateKey='',rateTime=0,rateStep=1300,rateFrame=0;
 let archiveReport, feed, activePanel=0, persistence=Promise.resolve();
 const modes=['offline','restricted','online'];
 const labelMode=m=>m==='offline'?'Offline':m==='restricted'?'Restricted':'Online';
@@ -64,10 +64,11 @@ function drawActivity(){
  if(page==='down'&&active){
     const key=j.verify?'verify':j.active?j.file+j.phase:old.id;
     if(rateKey!==key){rateKey=key;rates=[];rateTime=0}
-    if(Date.now()-rateTime>1500){rates.push(j.active?j.speed:stat(old.id).speed||0);rates=rates.slice(-45);rateTime=Date.now()}
-    const peak=Math.max(...rates,1), points=rates.map((v,i)=>[600-(rates.length-i-1)*13,46-43*v/peak].join(',')).join(' ');
+    const now=Date.now();
+    if(now-rateTime>1100){rateStep=rateTime?Math.min(3000,now-rateTime):1300;rates.push(j.active?j.speed:stat(old.id).speed||0);rates=rates.slice(-46);rateTime=now}
+    const peak=Math.max(...rates,1);
     const remaining=j.active?j.ids.filter(k=>by[k]&&!ready(k)):[],extra=activeBytesLeft(j);
-    html+='<div class="section chart"><div class="row"><b>'+(j.local_copy?'Copy':j.recovery?'Recovery':j.backup?'Backup':j.verify||j.phase==='Verifying'?'Verification':'Transfer')+' speed</b><small>Peak '+size(peak>1?peak:0)+'/s</small></div><svg viewBox="0 0 600 50" width="100%" height="50" preserveAspectRatio="none" role="img" aria-label="Recent speed"><polyline points="'+points+'" fill="none" stroke="#ff884d" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+(extra?'<small>Estimated batch remaining · '+size(extra)+'</small>'+forecastLine(extra):remaining.length>1&&!j.verify?'<small>'+remaining.length+' items left · '+size(remain(remaining))+'</small>'+forecastLine(remain(remaining),state.planner.scheduled?state.planner.plan:null):'')+'</div>'
+    html+='<div class="section chart"><div class="row"><b>'+(j.local_copy?'Copy':j.recovery?'Recovery':j.backup?'Backup':j.verify||j.phase==='Verifying'?'Verification':'Transfer')+' speed</b><small>Peak '+size(peak>1?peak:0)+'/s</small></div><svg viewBox="0 0 600 50" width="100%" height="50" preserveAspectRatio="none" role="img" aria-label="Recent speed"><polyline id="speedLine" fill="none" stroke="#ff884d" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+(extra?'<small>Estimated batch remaining · '+size(extra)+'</small>'+forecastLine(extra):remaining.length>1&&!j.verify?'<small>'+remaining.length+' items left · '+size(remain(remaining))+'</small>'+forecastLine(remain(remaining),state.planner.scheduled?state.planner.plan:null):'')+'</div>'
  }
  if(page==='down'&&j.active){
    const hint=speedAdvice(j,state.cap);
@@ -87,7 +88,28 @@ function drawActivity(){
  }
  const transferBox=$('#transfer');
  if(transferBox.vaultMarkup!==html){transferBox.innerHTML=html;transferBox.vaultMarkup=html}
+ drawSpeedLine();
  updateOriginalTotals(p,state.size)
+}
+// The newest sample slides in over the time between two samples, so the line
+// moves steadily. `part` runs from 0 (previous sample) to 1 (newest sample).
+function speedPoints(list,part){
+ const end=list.length-1;
+ if(end<1)return '';
+ const before=Math.max(...list.slice(0,-1),1),peak=before+(Math.max(...list,1)-before)*part;
+ return list.map((v,i)=>{
+    const value=i===end?list[end-1]+(v-list[end-1])*part:v;
+    return [(i===end?600:600-(end-i-1+part)*13).toFixed(1),Math.max(3,46-43*value/peak).toFixed(1)].join(',')
+ }).join(' ')
+}
+function drawSpeedLine(){
+ cancelAnimationFrame(rateFrame);
+ const line=$('#speedLine');
+ if(!line||!rates.length)return;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const part=still?1:Math.min(1,(Date.now()-rateTime)/rateStep);
+ line.setAttribute('points',speedPoints(rates,part));
+ if(part<1)rateFrame=requestAnimationFrame(drawSpeedLine)
 }
 function stopExplanation(message){
  if(/timed out|deadline has elapsed/i.test(message))return 'Connection timed out. Review saved progress in Downloads.';

@@ -185,7 +185,7 @@ function navigate(k,clear=true,scope=null){
  if(['home','ai','dashboard','health','fav','software','machines','localAI'].includes(k))refreshShelf();
  window.scrollTo(0,0)
 }
-function transfer(){drawActivity();dashboardPulse()}
+function transfer(){drawActivity();dashboardPulse();releaseLock()}
 function selection(ids){return [...new Set(ids)].filter(k=>by[k]&&!ready(k)&&!deskHeld(k))}
 const remain=ids=>ids.reduce((s,k)=>s+by[k].bytes-stat(k).n,0);
 function downloads(){
@@ -362,7 +362,7 @@ document.addEventListener('click',async e=>{
    case 'firstInQueue':case 'schedule':case 'armPlan':case 'scheduleInfo':case 'dropPlan':case 'jobLog':case 'pastJob':case 'mergeJob':case 'exportPrefs':case 'importPrefs':case 'mergePrefs':await plannerAction(a,id,b);break;
    case 'backupSet':case 'pickVisible':case 'pickNone':case 'backupRefresh':case 'restoreSelection':case 'backupExport':case 'backupReview':case 'beginBackup':await backupAction(a,id,b);break;
    case 'matchModels':await openModelCheck();break;
-   case 'publisherView':case 'compareOne':case 'generations':case 'reviewPublishers':case 'checkPublishers':case 'publisherListings':case 'sourceTab':case 'setProvider':case 'openSource':case 'hideSource':case 'resetHidden':case 'followSource':case 'reviewChecks':case 'runChecks':case 'stopChecks':case 'inspectSource':case 'reviewQueue':case 'compareRelease':case 'confirmQueueRelease':await discoveryAction(a,id,b);break;
+   case 'publisherView':case 'compareOne':case 'generations':case 'reviewPublishers':case 'checkPublishers':case 'publisherListings':case 'sourceTab':case 'setProvider':case 'openSource':case 'hideSource':case 'resetHidden':case 'followSource':case 'reviewChecks':case 'showSources':case 'runChecks':case 'stopChecks':case 'inspectSource':case 'reviewQueue':case 'compareRelease':case 'confirmQueueRelease':await discoveryAction(a,id,b);break;
    case 'readerCheck':case 'readerReport':case 'readerSample':await readerAction(a);break;
    case 'jumpIndex':case 'changeSearch':case 'reviewEmbed':case 'openMeaning':case 'indexReview':case 'confirmIndex':case 'pauseIndex':case 'clearReview':case 'reloadIndex':await semanticAction(a,id,b);break;
    case 'showPair':case 'leavePair':case 'chooseBooks':case 'haltSearch':case 'toggleSource':case 'viewSource':case 'reviewAsk':case 'askOnce':case 'saveNotes':await studyAction(a,id);break;

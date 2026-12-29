@@ -202,9 +202,9 @@ async function mountStore(seq){
   for(const id of storeView.chosen)if(ready(id))storeView.chosen.delete(id);
   host.innerHTML='<div class="storePage"><div class="storeHead"><div><h2>What would you like to save?</h2>'+
    '<p>Save files for later, even if this PC can’t run them. Select a title for details.</p></div>'+btn('store-start','Start here','tune','soft')+'</div>'+
-   storeLast()+'<div class="storeGrid"><div class="storeCatalog"><div class="storeTabs" role="group" aria-label="Browse catalog">'+
+   storeLast()+'<div class="storeTabs" role="group" aria-label="Browse catalog">'+
    storeTabs.map(([key,label])=>'<button class="soft" data-act="store-tab" data-id="'+key+'" aria-pressed="'+(storeView.tab===key)+'">'+(key==='picks'?icon('ai',15):'')+esc(label)+'</button>').join('')+
-   '</div><div class="storeHint"><span id="storeMatches"></span><span id="storeHelp"></span></div><div id="storeResults"></div></div>'+
+   '</div><div class="storeGrid"><div class="storeCatalog"><div class="storeHint"><span id="storeMatches"></span><span id="storeHelp"></span></div><div id="storeResults"></div></div>'+
    '<div id="storePlan" tabindex="-1"></div></div><button type="button" data-act="store-jump" class="primary" hidden id="storeCounter"></button></div>';
   drawStoreItems();updateStoreSpace()
  }catch(e){
@@ -234,7 +234,7 @@ function storeHardware(x){
  const profiles=detectedProfiles(storeView.pc);
  return '<p>Running this model requires a compatible GGUF app. Storing it requires only drive space.</p>'+
   (!storeView.pc?btn('store-computer','Estimate on this PC','drive','soft',x.id)+'<small>Reads memory information locally.</small>':
-   (profiles.map(pc=>trustRow(pc.name,memoryBand(bytes,pc)[0]+' · '+size((pc.gb-pc.reserve)*1e9)+' budget')).join('')||
+   (profiles.map(pc=>{const [label,tone]=memoryBand(bytes,pc);return trustRow(pc.name,label+' · '+size((pc.gb-pc.reserve)*1e9)+' budget',tone)}).join('')||
    '<p>Memory information is unavailable. This won’t prevent saving.</p>')+
    '<p>Estimate for '+size(bytes)+' of model weights. A compatible app may use system RAM and the CPU if graphics memory is limited. Context length and extra files can increase usage.</p>')
 }
@@ -328,6 +328,13 @@ async function storeAction(key,id,button){
  if(key==='guide'){
     if($('#modal').open)$('#modal').close();
     storeView.tab='guide';navigate('store');return
+ }
+ if(key==='find'){
+    if(!by[id])return;
+    if($('#modal').open)$('#modal').close();
+    storeView.tab='all';storeView.limit=12;navigate('store');
+    $('#query').value=by[id].name;
+    return
  }
  if(key==='picks'){
     const term=id==='search'?finderTerm():'';

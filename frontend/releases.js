@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.26','Smoother and clearer','The speed line moves smoothly, and memory estimates are green, amber or red. Project updates starts with items you saved or follow. File checks in App updates explain when they have to wait for a download.'],
  ['0.46.25','Clearer names','“Collections” is gone from the menus. Groups you make are under My groups, and Download & Store has Ready-made sets. Your groups keep their names and items.'],
  ['0.46.24','Clearer file checks','File check details are readable again on the approval screen. Small helper files are kept apart from full models, with a note before you approve one.'],
  ['0.46.23','Find a model in three steps','In AI Hub, open Find a model. Search by name, choose a version explained in plain words, then check the source, size and folder on one screen before you approve. Nothing downloads without that approval.'],
@@ -195,7 +196,7 @@ function mountReleases(host){
      '<b>'+esc(v+' · '+title)+'</b><p>'+esc(notes)+'</p>').join('')+'</details></section>'+
    '<section class="relBox"><div class="relHeading">'+icon('verify',23)+'<h2>Installed files</h2></div>'+
    '<p>Compare the service with its local checksum and the six reader libraries with built-in checksums.</p>'+
-   btn('release-installed','Check installed files','verify','soft')+'<div id="relInstalled" role="status"></div>'+
+   '<p id="relBusy" class="relBusy" role="status" hidden></p>'+btn('release-installed','Check installed files','verify','soft')+'<div id="relInstalled" role="status"></div>'+
    '<div class="relWin"><b>Windows publisher</b><p>Ask Windows to check the launcher and service signatures on this PC. No files are sent.</p>'+
    btn('release-signatures','Check signatures','verify','soft')+'<div id="relSignatures" role="status"></div></div></section></div></div>'+
    '<div class="relFoot"><span>Looking for model or GitHub releases?</span>'+btn('page','Project updates','right','soft','updates')+'</div></div>';
@@ -207,7 +208,22 @@ function mountReleases(host){
     $('[data-act="release-verify"]').disabled=files.length!==2;
     $('[data-act="release-clear"]').disabled=!files.length
  };
- input.onchange()
+ input.onchange();releaseLock()
+}
+// These checks read the drive, so they wait for a running job. Say so before
+// the click and unlock the buttons on the next refresh after the job ends.
+let releaseRunning='';
+function releaseLock(){
+ const note=$('#relBusy');
+ if(page!=='releases'||!note)return;
+ const j=state.job,other=j.verify||j.backup||j.recovery||j.local_copy||j.restore_set;
+ for(const key of ['installed','signatures']){
+    const b=$('[data-act="release-'+key+'"]');
+    if(b)b.disabled=!!j.active||releaseRunning===key
+ }
+ const text=j.active?'You can run these checks when '+(other?'the current task':'your download')+' finishes.':'';
+ if(note.textContent!==text)note.textContent=text;
+ note.hidden=!text
 }
 async function releaseAction(key,button){
  if(page!=='releases'||!button.isConnected)return;
@@ -243,17 +259,17 @@ async function releaseAction(key,button){
  }
  if(key==='signatures'){
     const target=$('#relSignatures');
-    button.disabled=true;target.textContent='Checking Windows signatures offline…';
+    releaseRunning=key;button.disabled=true;target.textContent='Checking Windows signatures offline…';
     try{
        const report=await call('appSignatures');
        if(button.isConnected)target.innerHTML=windowsSignatureRows(report,catalog.version)
     }catch(e){target.textContent=e.message}
-    finally{button.disabled=false}
+    finally{releaseRunning='';button.disabled=false;releaseLock()}
     return
  }
  if(key==='installed'){
     const target=$('#relInstalled');
-    button.disabled=true;target.textContent='Checking the service and reader files…';
+    releaseRunning=key;button.disabled=true;target.textContent='Checking the service and reader files…';
     try{
        const report=await call('appFiles');
        if(!button.isConnected)return;
@@ -264,6 +280,6 @@ async function releaseAction(key,button){
          '<details class="relExplain"><summary>File details</summary>'+report.files.map((x,i)=>
           '<div class="relComponent"><b>'+esc(i===0?'Vault service':x.name)+'</b><span>'+esc(x.status)+'</span>'+(x.digest?'<code>'+esc(x.digest)+'</code>':'')+'</div>').join('')+'</details></div>'
     }catch(e){target.innerHTML='<p class="relWarn">'+esc(e.message)+'</p>'}
-    finally{button.disabled=false}
+    finally{releaseRunning='';button.disabled=false;releaseLock()}
  }
 }

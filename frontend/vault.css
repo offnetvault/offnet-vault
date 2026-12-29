@@ -663,3 +663,7 @@ details.restoreEntry{padding:0;margin:0;border-top:0}
 .portableRow details{margin:8px 0 0 27px;font-size:13px}
 .portableRow summary{cursor:pointer;color:var(--sub)}
 .portableRow .summary{overflow:auto;max-height:170px}
+.trustRow span:is(.positive,.warning,.over){font-weight:600}
+.techDetails{margin:12px 0;font-size:13px}
+.techDetails summary{cursor:pointer;color:var(--sub)}
+.relBusy{color:var(--accent);font-size:13px}

@@ -104,6 +104,12 @@ assert.equal(reportMatches(reportSample).length,1);
 assert.match(reportStrip(reportSample),/Needs attention · 2/);
 state.job.active=true;assert.doesNotMatch(reportActions(reportSample),/retryReport/);state.job.active=false;
 assert.match(speedAdvice({active:true,phase:'Verifying'},0),/final checksum/);
+// A new speed sample starts where the line already is, then moves one step.
+assert.equal(speedPoints([],1),'');assert.equal(speedPoints([5],1),'');
+const settled=speedPoints([2,4],1),arriving=speedPoints([2,4,8],0);
+assert.equal(settled,'587.0,24.5 600.0,3.0');
+assert.equal(arriving,settled+' 600.0,3.0');
+assert.equal(speedPoints([2,4,8],1),'574.0,35.3 587.0,24.5 600.0,3.0');
 const checkSample={profile:{checks:3},one:1e8,parallel:2e8,full:3e8,read:{file:'<sample>',rate:4e8}};
 assert.match(testResults(checkSample),/2.00×/);
 assert.doesNotMatch(testResults(checkSample),/<sample>/);

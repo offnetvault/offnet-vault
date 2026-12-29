@@ -259,3 +259,4 @@ button.dlWhy:hover{text-decoration:underline;text-underline-offset:3px}
 .dlGlance .securityGlance{margin:6px 0 4px}
 @container(max-width:695px){.dlGlance{grid-column:1/-1}}
 button.dlWhy[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
+@media(min-width:721px){header h1{flex:none;max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}

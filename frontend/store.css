@@ -104,3 +104,5 @@
  .storeGroupHead>svg{display:none}
  .storeItem .cover{width:70px;aspect-ratio:.87}
 }
+.storeTabs{margin-bottom:14px}
+@media(min-width:721px) and (max-width:1120px){.storeTabs{gap:4px}.storeTabs button{padding-inline:7px;font-size:12.5px;gap:5px}}
