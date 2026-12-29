@@ -1,4 +1,4 @@
-OFFLINE VAULT 0.46.31  /  START HERE
+OFFLINE VAULT 0.46.32  /  START HERE
 
 Offline Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you
@@ -27,6 +27,12 @@ THE FIRST TIME
 Changed your mind? Pause the download, then choose Cancel in Downloads. It
 asks first, then deletes what was saved so far.
 
+SEE WHAT IS NEWER
+Open Newer versions, switch to Online and choose Check for newer versions.
+Green means there is a newer version of something you saved. A thumbs up
+means yours is up to date. Get new version shows the source, size and
+folder before you approve. The copy you have stays where it is.
+
 WINDOWS MAY SHOW A WARNING
 This build is unsigned, so Windows cannot name its publisher. Get it only
 from the project's own GitHub page and compare the SHA-256 value there. If
@@ -34,7 +40,7 @@ a friend gave you this copy, ask for the link to that page. If anything
 does not match, or you are unsure, do not run it. Never turn off Windows
 protection for this app.
 
-MOVING TO A NEWER VERSION
+MOVING TO A NEWER VERSION OF VAULT
 Your library is a separate folder and stays where it is.
 1. Finish or pause downloads, then close Vault.
 2. Setup: open the new Setup file and choose Install and copy my settings.

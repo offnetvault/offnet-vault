@@ -1,8 +1,18 @@
 # What changed
 
-## 0.46.31
+## 0.46.32
 
 The first version made for sharing.
+
+- Project updates is now called Newer versions, and the answer comes first. Green means there is a newer version of something you saved. A thumbs up means it is up to date.
+- Get new version opens the newer files in Download & Store. You see the source, size and folder together, then approve. The copy you have stays where it is.
+- Vault now compares your exact files. Before, it only compared the version label on the website, so an edited page could look like a different release although your files were current.
+- If a website doesn't answer, the page says why. When GitHub asks for a pause, Vault stops asking.
+- The page says how to start a check when Vault is not in Online mode.
+
+## 0.46.31
+
+Not published.
 
 - Pages in a saved book can no longer contact a website on their own when Vault runs in an ordinary browser (Open Vault.cmd). Before, a page made for that purpose could do it, even in Offline mode. The normal Vault window already blocked this.
 - A drawing opened from a book is shown as a plain picture.

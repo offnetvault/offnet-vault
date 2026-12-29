@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.32','See what is newer','Project updates is now called Newer versions. After a check, green means there is a newer version, and a thumbs up means yours is up to date. Get new version opens it in Download & Store. You review the source, size and folder first, and your old copy stays.'],
  ['0.46.31','Books stay offline in any browser','If you open Vault in an ordinary browser, a page in a saved book can no longer contact a website on its own. The normal Vault window already blocked this. Your books and settings stay as they are.'],
  ['0.46.30','Open a Vault you already have','Create a Vault now offers to open the folder if it already is a Vault, so nothing has to be deleted. If Vault cannot start, it says why, and where to get a missing Microsoft part. Feedback and App updates say where to go.'],
  ['0.46.29','Cancel a download','A paused download now has a Cancel button. It asks first, then deletes what was saved so far and takes the download off your list. Setup can copy your settings from an older version, so your favorites, queue and added items come along.'],
@@ -204,7 +205,7 @@ function mountReleases(host){
    '<p id="relBusy" class="relBusy" role="status" hidden></p>'+btn('release-installed','Check installed files','verify','soft')+'<div id="relInstalled" role="status"></div>'+
    '<div class="relWin"><b>Windows publisher</b><p>Ask Windows to check the launcher and service signatures on this PC. No files are sent.</p>'+
    btn('release-signatures','Check signatures','verify','soft')+'<div id="relSignatures" role="status"></div></div></section></div></div>'+
-   '<div class="relFoot"><span>Looking for model or GitHub releases?</span>'+btn('page','Project updates','right','soft','updates')+'</div></div>';
+   '<div class="relFoot"><span>Looking for newer versions of your models and programs?</span>'+btn('page','Newer versions','right','soft','updates')+'</div></div>';
  const input=$('#relInput');
  input.onchange=()=>{
     const files=Array.from(input.files);

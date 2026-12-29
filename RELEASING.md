@@ -4,7 +4,7 @@ Follow these steps each time. Everything up to step 5 stays on your PC. Allow ab
 
 ## 1. Choose the number
 
-Small fixes: raise the last number, for example 0.46.31 to 0.46.32. Never reuse a number.
+Small fixes: raise the last number, for example 0.46.32 to 0.46.33. Never reuse a number.
 
 Change it in these places:
 
@@ -34,7 +34,7 @@ The last line must say that everything passed. If not, stop and fix it first.
 
 ```powershell
 git add -A
-git commit -m "Release 0.46.31"
+git commit -m "Release 0.46.32"
 .\release.ps1
 ```
 
@@ -61,7 +61,7 @@ This is the public step.
 
 1. Open GitHub Desktop and choose **Push origin**.
 2. On the project page, choose **Releases**, then **Draft a new release**.
-3. Choose **Select tag**, type `v0.46.31` and choose **Create new tag**. Use the same text as the title.
+3. Choose **Select tag**, type `v0.46.32` and choose **Create new tag**. Use the same text as the title.
 4. Paste the new section from `CHANGELOG.md`.
 5. Drag in all five files for this version from `dist`. The reader source ZIP must be there every time, because its license asks for it.
 6. Tick **Set as a pre-release** if you want only a few friends to try it first.

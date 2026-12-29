@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.31   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.32   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -158,8 +158,24 @@ To compare a local package, hold Ctrl and select both the original ZIP
 and its .zip.sha256 file. Choose Check files. Check the source separately.
 A matching checksum cannot prove who made the ZIP. Newer versions are on
 the GitHub page where you got Offline Vault. Vault does not look for them
-and never downloads or installs one by itself. Model and repository checks
-are separate under Project updates.
+and never downloads or installs one by itself. Your saved models and
+programs have their own page, called Newer versions.
+
+Newer versions
+
+Open Newer versions to see if your saved models and programs have a newer
+version. In Online mode, choose Check for newer versions. Look at the
+project names, then choose Check now. A check downloads no files.
+Green means there is a newer version. A thumbs up means yours is up to
+date. Vault compares the exact files, so an edited web page alone does not
+count. If a website does not answer, the page says so.
+
+Choose Get new version to open it in Download & Store. Review the source,
+size and folder together, then approve. The copy you have stays where it
+is. Test versions and files without a checksum are named, not offered.
+From Hugging Face, Vault can only add GGUF files. Books and the Python
+installer cannot be checked here. GitHub answers only so many requests an
+hour. If it stops, check the rest later.
 
 Suggestions
 
@@ -603,14 +619,14 @@ desktop app.
 Look for newer model generations
 
 1. Open AI Hub > Find a model and choose New generations. You can also
-   open it from Project updates. The original catalog and saved results work offline.
+   open it from Newer versions. The original catalog and saved results work offline.
 2. Filter by family. Compare from selects the highest generation on disk
    by default, or a catalog entry when none are present. Choose another
    model to see higher version numbers. Expand the options for details.
 3. In the regular app, Online mode enables Review publisher checks. Check
    the account names before choosing Check selected. Each search saves up
    to 30 recent listings. Third-party accounts are optional. No files are
-   downloaded. Single repository revisions are still tracked in Project updates.
+   downloaded. Newer files of a model you already have are in Newer versions.
 4. Higher numbers alone cannot establish quality or authenticity. Review
    the source and files before deciding whether to add a separate release.
    Unknown model names and older listings may be absent from the results.
@@ -954,23 +970,23 @@ GitHub projects in 0.38.0
     Reopen the same selection to see a previous result offline. A failed
     check can invalidate the exact tag review. Recheck before relying on it.
 
-Try Find a model, GitHub and Project updates
+Try Find a model, GitHub and Newer versions
 
 1. Compare three models. Change the computer at the top and compare each
    weight size with the available memory. Allow space for runtime overhead,
    context and any separate vision adapter. These are estimates.
 2. In GitHub, open Library projects. Review a source and choose Follow.
-   In Project updates, choose Following. You can filter by name while offline.
+   In Newer versions, choose Following. You can filter by name while offline.
    Preview preferences stay separate from the regular app.
 3. For new releases, use the regular app in Online mode. In Find a model,
    choose Publisher releases. Enter a publisher such as Qwen, then choose
    Check online. The first check saves a baseline. Later checks mark entries
    absent from that baseline or the most recent results. GitHub offers a
    Rising projects list with optional topic filters.
-4. Project updates compares known sources. Choose Check for updates to see which
-   repository names would go to each service. Check now starts the lookup.
-   Stop checks takes effect between requests. A new revision might only
-   change documentation. New model families may use another repository.
+4. Newer versions compares your saved files with the ones offered now. Choose
+   Check for newer versions to see which project names would go to each
+   website. Check now starts the lookup. Stop takes effect between requests.
+   New model families may use another repository.
 5. Use Details and Look up files to see an exact release. Check the account,
    license, published SHA-256 and any warnings. Signature files are listed
    without verification. A matching hash alone cannot show a file is safe.
