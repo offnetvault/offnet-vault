@@ -1,0 +1,179 @@
+/* The Obsidian Amber look: a clean side menu, a landscape behind My library and
+   brushed titanium behind every other page. */
+:root{--rim:#ffffff1f}
+body{--rim:#ffffff1f;--glass:color-mix(in srgb,var(--panel) 80%,transparent)}
+body.light{--rim:#0000001f;--glass:color-mix(in srgb,var(--panel) 80%,transparent)}
+@media(min-width:1181px){body{--w:246px}}
+@media(min-width:1660px){body{--w:259px}}
+body::before{content:"";position:fixed;z-index:-1;inset:0 0 0 var(--w);pointer-events:none;background:linear-gradient(#05060766,#05060740),url(/pictures/background-titanium.webp) 50% 0/cover no-repeat}
+body.light::before{background-image:url(/pictures/background-titanium-light.webp)}
+body.scene::before{background:none}
+
+/* Start screen, until the library is there */
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:url(/mark.svg) 50% 46%/96px no-repeat,url(/pictures/background-titanium.webp) center/cover no-repeat,#050607;transition:opacity .3s,visibility .3s;animation:startEnd 0s 12s forwards}
+@keyframes startEnd{to{opacity:0;visibility:hidden}}
+body.ready::after{opacity:0;visibility:hidden}
+
+/* Side menu */
+aside{border-right-color:var(--rim);padding-inline:0 0;padding-bottom:0}
+.brand{padding:0 26px}
+#side{--brand-h:92px}
+#nav{padding:0 14px}
+#nav hr{margin:clamp(8px,1.7vh,17px) 8px;border-bottom-color:var(--rim)}
+.nav{width:100%;justify-content:flex-start;flex:none;border:0;background:none;color:var(--sub)}
+#nav .nav{position:relative;min-height:clamp(37px,4.95vh,47px);gap:17px;padding:0 10px 0 14px;margin:0;border-radius:8px;font-size:15px;font-weight:460;color:color-mix(in srgb,var(--text) 88%,var(--side));white-space:nowrap}
+#nav .nav svg{width:22px;height:22px;stroke-width:1.5}
+#nav [data-id="home"]{position:sticky;top:var(--brand-h);z-index:1;background:var(--side)}
+#nav .nav:hover{background:color-mix(in srgb,var(--text) 6%,var(--side))}
+#nav .nav.active{color:var(--text);font-weight:680}
+#nav .nav.active::before{content:"";position:absolute;left:0;top:50%;height:min(27px,68%);width:3px;border-radius:3px;background:#f3b26d;transform:translateY(-50%)}
+body.light #nav .nav.active::before{background:var(--accent)}
+.nav small{margin-left:auto;font-size:12px}
+.nav small:not(.navNew){color:inherit}
+#nav .nav.active[data-id="home"] svg path{fill:currentColor;fill-opacity:.22}
+#capacity{position:sticky;bottom:0;flex:none;margin:22px 0 0;padding:0 14px 12px;background:var(--side)}
+#capacity button{display:grid;grid-template-columns:auto auto 1fr;gap:0 14px;align-items:center;width:100%;border:0;border-top:1px solid var(--rim);border-radius:0;background:none;padding:18px 10px 8px;font-size:14px;text-align:left}
+#capacity svg{stroke-width:1.5}
+#capacity span{text-align:right;font-weight:450;white-space:nowrap}
+#capacity .bar{grid-column:1/-1;height:4px;margin:13px 0 0}
+#capacity button:hover b{color:var(--accent)}
+#capacity :focus-visible{outline-offset:-3px}
+
+/* Header: quiet icons, and nothing between the picture and the title */
+header .icon{border-color:transparent;background:none;color:var(--text)}
+#supportBtn,#mode,#helpBtn,#notifications{width:40px;height:42px;color:var(--text);background:none;border-color:transparent}
+#supportBtn:hover,#mode:hover,#helpBtn:hover,#notifications:hover,header .icon:hover{color:var(--accent);background:color-mix(in srgb,var(--text) 9%,transparent);border-color:transparent}
+header{gap:8px}
+#heading{margin-right:12px}
+#search,#policy{background:var(--glass);border-color:color-mix(in srgb,var(--text) 30%,transparent)}
+#search{margin-right:6px}
+
+/* Tabs */
+#libraryRow{display:flex;align-items:flex-end;justify-content:space-between;gap:0 24px;margin:0 0 20px;border-bottom:1px solid var(--rim)}
+#libraryRow:not(:has(>:not([hidden]))){display:none}
+#workspace{display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;margin:0;min-width:0;flex:1 1 auto}
+#workspace>.notice{flex:1 0 100%;margin:14px 0}
+:is(.hubBar,.storeTabs){display:flex;flex-wrap:wrap;align-items:center;gap:0 clamp(17px,2.1vw,34px)}
+:is(.hubBar,.storeTabs) button{min-height:46px;padding:0 1px;gap:8px;border:0;border-radius:0;background:none;color:color-mix(in srgb,var(--text) 84%,var(--bg));font-size:15px;font-weight:480;white-space:nowrap}
+:is(.hubBar,.storeTabs) button:hover{background:none;color:var(--accent)}
+:is(.hubBar,.storeTabs) button[aria-pressed=true]{color:var(--text);font-weight:680;box-shadow:inset 0 -3px #f3b26d}
+body.light :is(.hubBar,.storeTabs) button[aria-pressed=true]{box-shadow:inset 0 -3px var(--accent)}
+:is(.hubBar,.storeTabs) button:focus-visible{outline-offset:-2px}
+#workspace .pickLink{margin-left:auto;min-height:46px;padding:0;border:0;background:none;color:var(--accent);font-size:15px;font-weight:480}
+#workspace .pickLink:hover{color:var(--gold)}
+
+.sourceTabs{gap:0 clamp(17px,2.1vw,34px);border-bottom:1px solid var(--rim)}
+.sourceTabs button{min-height:44px;padding:0 1px;border:0;border-radius:0;background:none;font-size:15px;font-weight:480}
+.sourceTabs button:is(:hover,.primary:hover){background:none;color:var(--accent)}
+.sourceTabs button.primary{background:none;color:var(--text);font-weight:680;box-shadow:inset 0 -3px var(--accent)}
+
+/* Tools above a list */
+#toolbar .tools{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-left:auto}
+.tools select,.switch{height:38px;min-height:0;font-size:14px;font-weight:480;border-radius:8px;background:var(--glass)}
+.tools select{padding:0 10px;min-width:0;max-width:200px}
+.sortBy{display:flex;align-items:center;gap:4px;font-size:15px;white-space:nowrap}
+#toolbar .sortBy select{border-color:transparent;background:none;padding:0 4px}
+#toolbar .sortBy select option,.tools select option{background:var(--panel)}
+#libraryRow #toolbar{flex:none;margin:0;min-height:46px}
+#libraryRow #toolbar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.viewMenu{position:relative;border:0;border-left:1px solid var(--rim);padding:0 0 0 12px;font-size:14px}
+.viewMenu summary{display:grid;place-items:center;width:38px;height:38px;border-radius:8px;list-style:none;color:var(--text)}
+.viewMenu summary::-webkit-details-marker{display:none}
+.viewMenu summary svg{stroke-width:1.6}
+.viewMenu summary:hover,.viewMenu[open] summary{color:var(--accent);background:color-mix(in srgb,var(--text) 8%,transparent)}
+.viewPanel{position:absolute;z-index:3;right:0;top:calc(100% + 8px);width:min(272px,calc(100vw - 32px));display:grid;gap:2px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);box-shadow:0 18px 50px #000a}
+.viewLine{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 4px 0 8px}
+#toolbar .viewLine select{max-width:172px;background:var(--soft)}
+.viewPanel hr{margin:8px 4px;border-bottom-color:var(--line)}
+.viewPanel>button{justify-content:flex-start;gap:12px;min-height:38px;padding:0 8px;border:0;background:none;font-weight:480}
+.viewPanel>button:hover{background:var(--hover)}
+
+/* My library */
+body.scene main::before{content:"";position:absolute;z-index:-1;top:0;left:var(--w);right:0;height:clamp(390px,26.5vw,640px);pointer-events:none;
+ background:linear-gradient(0deg,var(--bg) 0,color-mix(in srgb,var(--bg) 62%,transparent) 15%,transparent 42%),linear-gradient(90deg,#050607e8,#05060794 30%,transparent 58%),url(/pictures/library-header.webp) 100% 42%/cover no-repeat}
+body.scene #heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+body.scene :is(#search,#policy){color:#f8ead8;background:#0b0b0bad;border-color:#ffffff4d}
+body.scene #search :is(input,input::placeholder){color:#f8ead8}
+body.scene #search :is(kbd,button){color:#f8ead8;background:#ffffff14;border-color:#ffffff2e}
+body.scene #policy.online{color:#62d6a5}
+body.scene #policy.restricted{color:#f3b26d}
+body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications){color:#f8ead8}
+body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{color:#f3b26d;background:#ffffff1c}
+#hero.savedHero{display:block;overflow:visible;min-height:0;border-radius:0;background:none;color:#f8ead8;padding:clamp(6px,1.3vw,30px) 0 clamp(26px,2.9vw,64px)}
+.sceneTitle{margin:0;font-size:clamp(38px,3.95vw,74px);font-weight:700;line-height:1.12;letter-spacing:-.035em;color:#fbf0de}
+.sceneFacts{display:flex;flex-wrap:wrap;gap:4px 0;margin:14px 0 24px;font-size:clamp(15px,1.06vw,20px);color:#f0e2cf}
+.sceneFacts i{font-style:normal;margin:0 20px;color:#cdbfae}
+#hero:not(.savedHero){margin-bottom:14px}
+#hero.savedHero .feature{padding:0;width:auto}
+#hero.savedHero h2.sceneTitle{margin:0;font-size:clamp(34px,3.95vw,74px);font-weight:700;letter-spacing:-.035em}
+#hero.savedHero .feature .sceneFacts{display:block;max-width:31em;line-height:1.5}
+#hero.savedHero .actions{margin:0;gap:12px}
+#hero.savedHero .actions button{color:#f8ead8;background:#0b0b0b80;border-color:#ffffff66;min-height:42px;padding:0 20px;font-weight:500;border-radius:8px}
+#hero.savedHero .actions button:hover{border-color:#f3b26d;background:#0b0b0bcc}
+#hero.savedHero .actions .primary,#hero.savedHero .actions .primary:hover{color:#160f08;background:#f3b26d;border-color:#f3b26d;font-weight:650}
+#hero.savedHero .actions .primary:hover{background:#ffc077}
+#hero.savedHero .actions .attention{border-color:transparent;background:none;color:#f3b26d;padding:0 8px}
+
+/* Covers */
+#shelf.grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(238px,100%),1fr))}
+.grid .card{border-radius:8px;border-color:var(--rim);background:#121110;transition:border-color .16s}
+.grid .card:hover{transform:none}
+.grid .card:is(:hover,:focus-within){border-color:#f3b26d;box-shadow:0 0 0 1px #f3b26d}
+.grid .item{position:relative;aspect-ratio:1.16;min-height:100%;color:#f8ead8}
+.grid .item:focus-visible{outline:0}
+.grid .cover{position:absolute;inset:0;aspect-ratio:auto;height:100%;background:#121110}
+.grid .cover::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#070707f2,#070707d9 22%,#07070766 40%,transparent 60%)}
+.grid .info{position:absolute;inset:auto 0 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:end;padding:13px 17px 15px}
+.grid .info strong{grid-column:1/-1;margin:0;font-size:18px;line-height:1.22;font-weight:660;letter-spacing:-.018em;color:#fbf0de;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;text-shadow:0 1px 8px #000}
+.grid .captionLine{order:2;min-height:0;justify-content:flex-end}
+.grid :is(.eyebrow,.familyName){display:none}
+.grid .weightTag{background:none;border:0;padding:0;color:#c9bbaa;font-size:11.5px;font-weight:500}
+.grid .meta{margin:0;justify-content:flex-end;flex-direction:row-reverse;gap:4px 12px;color:#dccfbd;font-size:14px}
+.grid .meta .badge{font-size:12.5px;color:#f3b26d}
+.grid .badge.ready{display:none}
+.grid .badge.missing{color:#dccfbd}
+.card .bookmark{background:#0b0b0b8c!important}
+@media(hover:hover){
+ .grid .card .bookmark:not(.saved){opacity:0}
+ .grid .card:is(:hover,:focus-within) .bookmark{opacity:1}
+}
+/* Drawn covers stand in until a picture exists. Keep them as dark as the rest. */
+.grid :is(canvas,.familyScene:not(.photo),.dlArt){filter:brightness(.66) saturate(.85)}
+.familyScene.photo{background-image:var(--small)}
+.banner .familyScene.photo,.coverStage .familyScene.photo{background-image:var(--large)}
+.banner{height:clamp(175px,24vh,250px)}
+.banner .familyScene{background-position:50% 40%}
+
+/* Panels sit on the titanium like dark glass */
+.section,.pack,.activity,.archiveMeasures>div,#finder{background-color:var(--glass);border-color:var(--rim)}
+#panel .overview,#downloads .overview{background:linear-gradient(113deg,var(--glass) 45%,#f3b26d14)}
+
+@media(max-width:1180px){#shelf.grid{grid-template-columns:repeat(auto-fill,minmax(min(206px,100%),1fr))}}
+@media(max-width:1060px){#libraryRow{flex-direction:column;align-items:stretch;gap:0}#libraryRow #toolbar{margin-left:auto}}
+@media(max-width:940px){aside{width:246px}body.scene main::before{left:0}}
+@media(max-width:720px){
+ body.scene main::before{height:clamp(420px,72vw,520px)}
+ body.scene main::before{box-shadow:inset 0 0 0 100vmax #05060766}
+ header :is(#supportBtn,#mode,#helpBtn,#notifications,#menu){width:36px;height:38px}
+ header #heading{margin-right:0}
+ body.scene header #helpBtn{justify-self:end}
+ #hero.savedHero{padding:16px 0 22px}
+ .sceneFacts i{margin:0 10px}
+ #toolbar .tools{flex-wrap:wrap;width:100%;justify-content:flex-end}
+ #toolbar .tools>select{flex:1 1 130px;max-width:none}
+ :is(.hubBar,.storeTabs){gap:0 18px}:is(.hubBar,.storeTabs) button{min-height:40px;font-size:14px}
+ .banner{height:175px}
+}
+@media(max-width:480px){
+ #shelf.grid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .grid .item{aspect-ratio:.94}
+ .grid .info{grid-template-columns:minmax(0,1fr);padding:9px 10px 10px;gap:2px}
+ .grid .info strong{font-size:14px}
+ .grid .captionLine{justify-content:flex-start}
+ .grid .meta{font-size:12px;flex-wrap:wrap;justify-content:flex-end}
+}
+@media(forced-colors:active){
+ :is(.hubBar,.storeTabs) button[aria-pressed=true]{border-bottom:3px solid Highlight}
+ #nav .nav.active::before{background:Highlight}
+ .grid .card:focus-within{outline:2px solid Highlight}
+}

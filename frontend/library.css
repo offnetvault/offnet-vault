@@ -23,9 +23,6 @@
 .list .info strong{margin:0}
 .list .familyName{display:none}
 #toolbar .tools{max-width:100%}
-.tools button[data-act=libraryHub]{min-height:36px;gap:7px;border-radius:9px;background:var(--panel)}
-.tools button[data-act=libraryHub]:hover{background:var(--hover)}
-.tools button[data-act=libraryHub] svg{color:var(--accent)}
 #viewSummary{justify-content:space-between;gap:9px;padding:10px 13px;margin:-5px 0 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-size:14px}
 #viewSummary b{overflow-wrap:anywhere}
 #viewSummary small{color:var(--sub);margin-left:10px}
@@ -97,9 +94,6 @@
 #extraBudget{position:sticky;top:0;background:var(--panel);border-bottom:1px solid var(--line);padding:11px 0;color:var(--accent);font-weight:600;margin-bottom:9px}
 
 /* Reading progress and compact library layout */
-.tools button[data-act=recentHub]{min-height:36px;background:var(--panel);border-radius:9px;gap:7px}
-.tools button[data-act=recentHub]:hover{background:var(--hover)}
-.tools button[data-act=recentHub] svg{color:var(--accent)}
 #continueBook{display:flex;align-items:center;gap:14px;padding:13px 15px;border:1px solid var(--line);border-radius:15px;background:var(--panel);margin:0 0 16px}
 .readIcon{display:grid;place-content:center;width:42px;height:42px;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:11px;color:var(--accent)}
 .readTitle{flex:1;min-width:0}
@@ -142,10 +136,5 @@
  .readPosition .bar{width:65%}
  #continueBook [data-act=recentOpen]{grid-area:1/2/3/3}
  #continueBook [data-act=recentDismiss]{grid-area:1/3/3/4}
- #toolbar .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #toolbar .tools>:where(select,button){width:100%;max-width:none}
- #toolbar .tools .switch{grid-column:1/-1;margin:0;width:100%}
- #toolbar .tools .switch button{flex:1}
- #toolbar .tools #familyPicker{grid-column:1/-1}
 }
 @media(forced-colors:active){.compact .card .bookmark.saved,.switch button.on{outline:2px solid Highlight}}

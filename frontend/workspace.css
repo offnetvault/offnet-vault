@@ -1,12 +1,5 @@
 /* Context tabs and saved additions share the shell's spacing and colors. */
 #workspace{margin:0 0 21px;container-type:inline-size}
-.hubBar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
-.hubBar button{display:flex;gap:8px;min-height:39px;border-radius:11px;padding:0 15px;background:var(--panel);color:var(--sub);font-size:13px;border-color:var(--line)}
-.hubBar button:hover{background:var(--hover);color:var(--text)}
-.hubBar button[aria-pressed=true]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 32%,transparent);background:color-mix(in srgb,var(--accent) 11%,var(--panel))}
-.hubBar.facets button{border-radius:24px;padding:0 17px}
-.hubBar.facets button[aria-pressed=true]{background:#f3b26d;color:var(--ink)}
-#nav .nav{min-height:42px}
 .externalCover .dlArt{width:100%;height:100%;border-radius:0}
 .externalCover .dlArt:before{transform:rotate(-18deg) scale(1.3);background:repeating-radial-gradient(ellipse at 70% 110%,transparent 0 4px,#ffffff25 5px,transparent 6px)}
 .externalCover .dlArt svg{width:32%;height:43%;max-height:74px}
@@ -45,23 +38,7 @@ button.evidenceLine:hover{background:var(--soft)}
  .overviewGrid .vaultRing{width:107px}.overviewGrid .vaultRing strong{font-size:21px}
  .overviewGrid .dashSpace .actions button{padding:0 9px}
 }
-@container(max-width:710px){
- .hubBar{gap:6px}.hubBar button,.hubBar.facets button{padding:0 11px;min-height:36px;gap:6px;font-size:12.5px}
-}
-@container(max-width:430px){
- .hubBar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
- .hubBar.facets button,.hubBar button{padding:0 7px;font-size:12px}
-}
 @media(forced-colors:active){.hubBar button[aria-pressed=true]{outline:2px solid Highlight}.externalCover .dlArt{forced-color-adjust:none}}
-.aiTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.aiTools select,.aiTools button.soft{min-height:36px;font-size:13px}
-#toolbar:has(.aiTools){justify-content:flex-start}
-#toolbar:has(.aiTools) .tools{margin-left:auto}
-@media(max-width:1250px){#toolbar:has(.aiTools) .tools{margin-left:0}}
-@media(min-width:1251px){#toolbar:has(.aiTools) .tools{margin-left:0}}
-#toolbar:has(.aiTools){row-gap:12px}
-#toolbar:has(.aiTools) .tools{flex:1 0 auto;max-width:100%;justify-content:flex-end}
-@media(max-width:1350px){#toolbar:has(.aiTools) .tools{justify-content:flex-start;flex-basis:100%}}
 /* AI Hub comparison */
 .modelControls{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px}
 .modelControls label{display:grid;min-width:0;flex:1 1 230px;gap:5px;color:var(--sub);font-size:13px;font-weight:550}
@@ -86,7 +63,6 @@ button.evidenceLine:hover{background:var(--soft)}
  .modelBoard .compareCard dl{display:grid}
  .modelBoard .compareCard dd{text-align:right;margin:0}
  .modelBoard .compareCard{padding:13px}
- .aiTools{max-width:100%}
  .modelBoard .modelRelations>div:not(.label){gap:2px 8px}
 }
 .modelCheck{overflow-wrap:anywhere}
@@ -102,25 +78,6 @@ button.evidenceLine:hover{background:var(--soft)}
 #side{--brand-h:83px;scroll-padding-block:calc(var(--brand-h) + 51px) 10px}
 #side .brand{height:var(--brand-h)}
 #nav{flex-shrink:0}
-#nav [data-id="home"]{position:sticky;top:var(--brand-h);z-index:1;background:var(--side);box-shadow:0 -5px var(--side),0 4px var(--side)}
-#nav [data-id="home"].active{box-shadow:inset 3px 0 var(--accent),0 -5px var(--side),0 4px var(--side)}
-#nav [data-id="home"].active{background:color-mix(in srgb,var(--accent) 10%,var(--side))}
-#nav [data-id="home"]:hover{background:var(--hover)}
 #nav .nav:focus-visible{outline-offset:-2px}
-@media(max-height:530px){#side{--brand-h:52px}#side .slogan{display:none}}
 @media(max-height:260px){#side{scroll-padding-top:8px}#side .brand,#nav [data-id="home"]{position:static}}
-#hero.savedHero{min-height:0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
-  gap:16px;padding:22px 24px;border:1px solid var(--line);border-radius:16px;
-  background:linear-gradient(110deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel) 64%);color:var(--text)}
-.savedIntro{display:flex;align-items:center;gap:17px}
-.savedMark{display:grid;place-items:center;color:var(--accent);height:58px;width:58px;flex:none;
-  border-radius:17px;background:color-mix(in srgb,var(--accent) 14%,var(--panel))}
-#hero.savedHero h2{font-size:clamp(21px,2vw,28px);margin:0;line-height:1.3;letter-spacing:-.035em}
-.savedIntro p{margin:4px 0 0;color:var(--sub);font-size:14px}
-#hero.savedHero .actions{margin:0;gap:8px}
-@media(max-width:580px){
- #hero.savedHero{padding:16px;gap:12px}
- .savedMark{height:42px;width:42px;border-radius:12px}
- .savedMark svg{width:24px}.savedIntro{gap:12px}.savedIntro p{font-size:13px}
- #hero.savedHero .actions{width:100%}#hero.savedHero .actions button{font-size:13px;flex:auto;padding:5px 9px}
-}
+@media(max-height:530px){#side{--brand-h:52px}}

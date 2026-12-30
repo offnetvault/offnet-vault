@@ -5,7 +5,7 @@ const shelfData={entries:[],cards:[],newer:[],saved:new Set(),layout:{},issues:{
 const shelfFilters=[['all','All items','home'],['ai','AI','ai'],['github','GitHub','software'],['wiki','Wiki & books','read'],['software','Software','folder'],['added','Outside catalog','plus']];
 const hubTabs=[['ai','My models','ai'],['models','Find a model','down'],['compareAI','Compare models','list'],['localAI','Local AI','software'],['media','Creative studio','weights'],['study','Ask my library','search'],['weights','Original weights','folder']];
 const manageTabs=[['health','Archive health','verify'],['readiness','Offline readiness','ok'],['history','Activity','clock']];
-const driveTabs=[['storage','Storage','drive'],['machines','Computers','software']];
+const settingsTabs=[['storage','Storage','drive'],['machines','Computers','software'],['network','Network settings','cloud'],['releases','App updates','down'],['updates','Newer versions','up']];
 const copyTabs=[['backup','Backups','drive'],['restore','Restore files','list'],['recovery','Recovery','recover']];
 
 // The complete catalog stays available for recovery. Use file-level records for
@@ -43,40 +43,39 @@ function savedBanner(hero){
  const status=p.error?'Totals may be incomplete':!p.loaded?'Reading added files…':
     concerns?count(concerns,'file')+' to review':p.partial?count(p.partial,'partial file'):
     p.unchecked?count(p.unchecked,'file')+' to check':'';
- hero.innerHTML='<div class="savedIntro"><div class="savedMark">'+icon('folder',32)+'</div>'+
-   '<div><h2>'+count(p.titles,'saved title')+'</h2><p>'+size(p.bytes)+' in complete files'+
-   (p.loaded?' · '+count(p.verified,'verified file'):'')+'</p></div></div><div class="actions">'+
-   btn('page',status||'File health',concerns||p.error?'alert':'verify','soft','health')+
-   btn('page','Download & Store','down','primary','store')+'</div>'
+ const facts=[count(p.titles,'saved title'),size(p.bytes)+' stored',...(p.loaded?[count(p.verified,'file')+' verified']:[])];
+ // The page heading already says My library to screen readers.
+ hero.innerHTML='<p class="sceneTitle" aria-hidden="true">My library</p><p class="sceneFacts">'+facts.map(t=>'<span>'+t+'</span>').join('<i aria-hidden="true">/</i>')+'</p>'+
+   '<div class="actions">'+btn('page','Download & Store','down','','store')+
+   (status?btn('page',status,concerns||p.error?'alert':'verify','attention','health'):'')+'</div>'
 }
 function workspaceTabs(k){
- return [hubTabs,manageTabs,driveTabs,copyTabs].find(group=>group.some(([id])=>id===k))
+ return [hubTabs,manageTabs,settingsTabs,copyTabs].find(group=>group.some(([id])=>id===k))
 }
 function vaultNavigation(){
  const active=workspaceTabs(page)?.[0][0]||page;
  const rows=(data)=>data.map(([id,label,ico,n])=>
-  '<button class="nav '+(active===id?'active':'')+'" data-act="page" data-id="'+id+'"'+(active===id?' aria-current="page"':'')+'>'+icon(ico)+esc(label)+(n?'<small'+(id==='updates'?' class="navNew"':'')+'>'+n+'</small>':'')+'</button>').join('');
- const starred=shelfData.cards.filter(x=>shelfData.saved.has(x.id)).length;
+  '<button class="nav '+(active===id?'active':'')+'" data-act="page" data-id="'+id+'"'+(active===id?' aria-current="page"':'')+'>'+icon(ico,23)+esc(label)+(n?'<small'+(id==='storage'?' class="navNew" title="Newer versions found"':'')+'>'+n+'</small>':'')+'</button>').join('');
  const pending=shelfQueueRows().filter(r=>r.tab==='queue').length;
- return rows([['home','My library','home',items.filter(x=>ready(x.id)).length+shelfData.cards.length],['store','Download & Store','folder'],['dashboard','Dashboard','dashboard'],
-   ['fav','Favorites','fav',favorites.size+starred+savedList().length],['down','Downloads','down',state.job.active||legacy()?'<i class="live"></i>':pending]])+
-   '<div class="cat">Browse</div>'+rows([['ai','AI Hub','ai'],['read','Knowledge & books','read'],['github','GitHub','software'],['software','Software','folder']])+
-   '<div class="cat">Manage</div>'+rows([['releases','App updates','down'],['updates','Newer versions','up',newerSaved().length],['health','Security & health','verify'],['backup','Backup & recovery','recover'],['storage','Storage','drive']])+
-   btn('network','Network settings','cloud','nav')
+ return rows([['home','My library','weights'],['store','Download & Store','store'],['fav','Favorites','fav'],
+   ['down','Downloads','down',state.job.active||legacy()?'<i class="live"></i>':pending],['dashboard','Dashboard','home']])+'<hr>'+
+   rows([['ai','AI Hub','nodes'],['read','Knowledge & books','read'],['github','GitHub','code'],['software','Software','cube']])+'<hr>'+
+   rows([['backup','Backup & recovery','undo'],['health','Security & health','verify'],['storage','Settings','gear',newerSaved().length]])
 }
 function workspaceBar(){
  const host=$('#workspace');
  if(!host)return;
  const filters=page==='home'&&library.group<0;
  const tabs=filters?shelfFilters:workspaceTabs(page);
- const label=filters?'Filter library':tabs===hubTabs?'AI Hub':'Sections';
+ const label=filters?'Filter library':tabs===hubTabs?'AI Hub':tabs===settingsTabs?'Settings':'Sections';
  let content='';
- if(tabs)content='<div role="group" aria-label="'+label+'" class="hubBar '+(filters?'facets':'')+'">'+tabs.map(([id,name,ico])=>{
+ if(tabs)content='<div role="group" aria-label="'+label+'" class="hubBar">'+tabs.map(([id,name])=>{
+    const fresh=id==='updates'?newerSaved().length:0;
+    // Network settings open in a window of their own, so that tab is never the current one.
+    if(id==='network')return '<button type="button" data-act="network" aria-haspopup="dialog">'+name+'</button>';
     const on=filters?(library.facet||'all')===id:page===id;
-    return '<button type="button" data-act="'+(filters?'facet':'page')+'" data-id="'+id+'" aria-pressed="'+on+'">'+icon(ico,16)+name+'</button>'
- }).join('')+'</div>';
- if(filters||page==='ai')content='<div class="startBar">'+content+'<div class="pickLinks">'+
-   btn('store-picks','Suggestions','ai','soft pickLink')+(filters?btn('store-start','Start here','tune','soft'):'')+'</div></div>';
+    return '<button type="button" data-act="'+(filters?'facet':'page')+'" data-id="'+id+'" aria-pressed="'+on+'">'+name+(fresh?'<small class="navNew">'+fresh+'</small>':'')+'</button>'
+ }).join('')+'</div>'+(page==='ai'?btn('store-picks','Suggestions','','pickLink'):'');
  if(shelfData.error&&['dashboard','home','ai','software','fav','health'].includes(page))
     content+='<div class="notice">Saved additions could not be refreshed. '+btn('refreshShelf','Try again','recover','soft')+'</div>';
  host.hidden=!content;
@@ -161,7 +160,7 @@ function toggleAddition(id){
 function additionCard(x){
  const m=x.info,model=x.type==='ai',label=model?m.kind==='Vision adapter'||m.kind==='Helper file'?m.kind:m.owner+(x.vision?' · vision':''):'GitHub · '+m.owner;
  const badge=x.check.level==='warning'?'Review required':x.check.status==='verified'?'Hash matched':'On disk';
- const artwork=model&&m.index>=0?'<span class="familyScene scene'+m.index+'"></span>':deckArt({info:m});
+ const own=builtPicture(x),artwork=own?photo(own):model&&m.index>=0?'<span class="familyScene scene'+m.index+'"></span>':deckArt({info:m});
  return '<article class="card externalCard"><button data-act="shelfReview" data-id="'+esc(x.id)+'" class="item" title="'+esc(x.name+' '+m.variant)+'"><div class="cover externalCover">'+artwork+
     '<span class="familyName">'+esc(model?m.index>=0?m.family:m.title.split(' ')[0]:'GitHub')+'</span></div><div class="info">'+
     '<div class="captionLine"><span class="eyebrow">'+esc(label)+'</span>'+(m.variant?'<span class="weightTag">'+esc(m.variant)+'</span>':'')+'</div>'+
@@ -214,11 +213,10 @@ function aiPurposes(x){
  if(!list.size)list.add('Other');
  return [...list]
 }
-function aiTools(){
+function aiUses(){
  if(page!=='ai')return '';
  const purposes=['Chat','Coding','Reasoning','Vision','Image & video','Audio','Embeddings','Translation','Other'];
- return '<div class="aiTools"><select id="aiPurpose" aria-label="Filter by use"><option value="">All uses</option>'+purposes.map(t=>'<option'+(library.purpose===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'+
- btn('matchModels','Check LM Studio files','verify','soft')+btn('page','Compare memory','drive','soft','machines')+'</div>'
+ return '<select id="aiPurpose" aria-label="Filter by use"><option value="">All uses</option>'+purposes.map(t=>'<option'+(library.purpose===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>'
 }
 function memoryAdditions(){
  if(typeof shelfData==='undefined')return [];

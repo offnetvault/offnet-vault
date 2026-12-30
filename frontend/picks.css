@@ -48,8 +48,6 @@ button.pickLink:hover{background:color-mix(in srgb,var(--accent) 15%,var(--panel
  .pickTop button svg{display:none}
  .pickTop button.soft{font-size:12px}
  .pickHead{padding:9px 0}
- .storeTabs{gap:5px}
- .storeTabs button{font-size:12px;padding-inline:9px}
  .pickTop button{min-height:36px;padding-inline:9px}
  .pickHead p{margin-top:10px}
 }

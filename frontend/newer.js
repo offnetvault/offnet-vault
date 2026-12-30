@@ -15,7 +15,7 @@ const newerMark=key=>'<span class="nvMark '+key+'">'+icon(newerMarks[key][0],17)
 function syncNewer(rows){
  const before=newerSaved().length;
  shelfData.newer=(rows||[]).filter(x=>x.state==='newer');
- if(newerSaved().length!==before)nav()
+ if(newerSaved().length!==before){nav();workspaceBar()}
 }
 const newerSaved=()=>(shelfData.newer||[]).filter(newerMine);
 const newerLine=id=>(shelfData.newer||[]).find(x=>x.id===id&&x.files.length);

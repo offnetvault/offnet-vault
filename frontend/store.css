@@ -13,13 +13,10 @@
 .storeRecent>svg,.storeGroupHead>svg,.storeChoices button>svg:first-child{color:var(--accent)}
 .storeGrid{display:grid;grid-template-columns:minmax(0,1fr) clamp(288px,28cqw,400px);align-items:start;gap:clamp(16px,1.9cqw,32px)}
 .storeCatalog{min-width:0}
-.storeTabs{display:flex;gap:5px;flex-wrap:wrap}
-.storeTabs button{padding-inline:8px;border-radius:22px;color:var(--sub);background:var(--panel)}
 .storeTitles{font-size:14px;margin:12px 0;overflow-wrap:anywhere}
 .storeTitles summary{cursor:pointer;color:var(--accent)}
 .storeTitles div{margin-top:5px}
-.storeTabs button:hover,.storeItem:hover{background:var(--hover)}
-.storeTabs [aria-pressed=true]{background:#f3b26d;border-color:#f3b26d;color:var(--ink)}
+.storeItem:hover{background:var(--hover)}
 .storeHint{margin:14px 2px;color:var(--sub)}
 #storeMatches{font-weight:600;color:var(--text);flex:none}
 #storeHelp{text-align:right}
@@ -94,7 +91,6 @@
  .storeHint{font-size:12px}
  .storeItem .cover{width:64px;aspect-ratio:1}
  .storeWords b{font-size:15px}
- .storeTabs button{padding-inline:10px}
  .storeGroupHead{padding:12px;gap:9px}
 }
 @container(max-width:420px){
@@ -105,8 +101,8 @@
  .storeGroupHead>svg{display:none}
  .storeItem .cover{width:70px;aspect-ratio:.87}
 }
-.storeTabs{margin-bottom:14px}
-@media(min-width:721px) and (max-width:1120px){.storeTabs{gap:4px}.storeTabs button{padding-inline:7px;font-size:12.5px;gap:5px}}
+.storeTabs{margin-bottom:18px;border-bottom:1px solid var(--rim)}
+
 /* The search row and the groups that open in AI models, Books & guides and Software. */
 #storeBar{display:flex;gap:10px;align-items:stretch;flex-wrap:wrap}
 .storeSearch{display:flex;align-items:center;gap:9px;flex:1 1 230px;min-width:0;padding:0 13px;background:var(--panel);border:1px solid var(--line);border-radius:11px;color:var(--sub)}

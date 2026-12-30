@@ -35,7 +35,7 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 
 ## See what is newer
 
-Open **Newer versions**, switch to Online and choose **Check for newer versions**. Green means there is a newer version of something you saved. A thumbs up means yours is up to date. **Get new version** shows the source, size and folder before you approve. The copy you have stays where it is.
+Open **Settings**, then **Newer versions**. Switch to Online and choose **Check for newer versions**. Green means there is a newer version of something you saved. A thumbs up means yours is up to date. **Get new version** shows the source, size and folder before you approve. The copy you have stays where it is.
 
 ## Move to a newer version of the app
 

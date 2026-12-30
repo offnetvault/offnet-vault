@@ -8,16 +8,6 @@ function usedDisk(){
  const used=Math.max(0,total-free);
  return {used,free,total,pc:total?Math.min(100,100*used/total):0,label:total?percentOf(used,total):'Unknown'}
 }
-function dashboardPulse(){
- const el=$('#vaultPulse');
- if(!el)return;
- el.hidden=library.group>=0||library.facet!=='all'||page!=='home'||!!$('#query').value.trim()||state.job.active||state.summary.blocked;
- if(el.hidden)return;
- const {free,used,total,label}=usedDisk(),key=[free,total,state.root].join('-');
- if(el.dataset.key===key)return;
- el.innerHTML='<button data-act="page" data-id="dashboard" class="pulse">'+icon('drive',20)+'<span>Drive '+esc(state.root.slice(0,2))+'</span><b>'+esc(label)+' used</b>'+bar(used,total)+'<small>'+size(free)+' free of '+size(total)+'</small>'+icon('right',16)+'</button>';
- el.dataset.key=key
-}
 function dashboardGroups(){
  return ['ai','read','software','weights'].map(k=>{
    const catalog=items.filter(it=>it.type===k&&ready(it.id));
@@ -45,13 +35,13 @@ function personalNotes(p){
 function personalDashboard(){
  const p=personalSummary(),files=p.verified+p.unchecked;
  const empty=p.loaded&&!p.error&&!files&&!p.partial&&!p.missing&&!p.offline&&!p.conflicts;
- return '<section class="dashSpace personalDash"><div class="label">'+icon('home',16)+' My library</div>'+
+ return '<section class="dashSpace personalDash"><div class="label">'+icon('weights',16)+' My library</div>'+
    '<h2>'+personalCount(p.titles,'saved title')+' <small>· '+size(p.bytes)+'</small></h2>'+
    (empty?'<p>Choose a title to save for offline use. The catalog is optional.</p>':
     '<div class="personalProgress"><span>'+personalCount(p.verified,'verified file')+'</span><small>'+personalCount(p.partial,'partial file')+'</small></div>'+
     (files?bar(p.verified,files):'')+(p.unchecked?'<small>'+personalCount(p.unchecked,'file')+' awaiting verification</small>':''))+
    personalNotes(p)+'<div class="actions spaced">'+
-   (empty?btn('page','Download & Store','folder','primary','store'):btn('page','My library','home','soft','home'))+
+   (empty?btn('page','Download & Store','folder','primary','store'):btn('page','My library','weights','soft','home'))+
    btn('page','Archive health','verify','soft','health')+'</div></section>'
 }
 function dashboard(){

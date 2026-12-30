@@ -142,6 +142,16 @@ async fn guard(
     h.insert(header::CONTENT_SECURITY_POLICY, csp.parse().unwrap());
     r
 }
+/// Built-in pictures by name, embedded by build.rs.
+static PICTURES: &[(&str, &[u8])] = include!(concat!(env!("OUT_DIR"), "/pictures.rs"));
+async fn picture(axum::extract::Path(file): axum::extract::Path<String>) -> Response {
+    file.strip_suffix(".webp")
+        .and_then(|name| PICTURES.iter().find(|(known, _)| *known == name))
+        .map_or_else(
+            || StatusCode::NOT_FOUND.into_response(),
+            |(_, data)| content(*data, "image/webp"),
+        )
+}
 fn content(data: impl Into<Body>, mime: &str) -> Response {
     Response::builder()
         .header(header::CONTENT_TYPE, mime)
@@ -592,7 +602,9 @@ fn router(s: Shared) -> Router {
             get(|| async {
                 content(
                     concat!(
-                        "'use strict';\nconst coverFamilies=",
+                        "'use strict';\nconst pictureFiles=",
+                        include_str!(concat!(env!("OUT_DIR"), "/pictures.json")),
+                        ";\nconst coverFamilies=",
                         include_str!("../planning/families.json"),
                         ";\nconst manualExtras=",
                         include_str!("../assets/manual.json"),
@@ -692,6 +704,11 @@ fn router(s: Shared) -> Router {
         )
         .route("/session.js", get(|| async { content(include_str!("../frontend/session.js"), "text/javascript") }))
         .route("/session.css", get(|| async { content(include_str!("../frontend/session.css"), "text/css") }))
+        .route("/pictures/{file}", get(picture))
+        .route(
+            "/scene.css",
+            get(|| async { content(include_str!("../frontend/scene.css"), "text/css") }),
+        )
         .route(
             "/mark.svg",
             get(|| async { content(include_str!("../frontend/mark.svg"), "image/svg+xml") }),

@@ -19,7 +19,7 @@ const document={
   addEventListener(){},
   querySelectorAll(){return []},
   querySelector(id){
-    if(!elements.has(id))elements.set(id,{innerHTML:'',addEventListener(){},showModal(){this.open=true},close(){this.open=false}});
+    if(!elements.has(id))elements.set(id,{innerHTML:'',dataset:{},addEventListener(){},showModal(){this.open=true},close(){this.open=false}});
     return elements.get(id)
   }
 };
@@ -27,6 +27,7 @@ const rawItems=JSON.parse(fs.readFileSync(path.join(__dirname,'../assets/catalog
 const ctx=vm.createContext({document,assert,rawItems,IntersectionObserver:class{},localStorage:{getItem(){return null},setItem(){}}});
 ctx.manualExtras=require('../assets/manual.json');
 ctx.coverFamilies=require('../planning/families.json');
+ctx.pictureFiles=[];
 ctx.illustration=require('../planning/illustration.cjs');
 for(const f of ['session.js','library.js','covers.js','vault.js','planner.js','launch.js','local.js','semantic.js','study.js','backup.js','generations.js','discovery.js','models.js','newer.js','performance.js','monitor.js','forecast.js','dashboard.js','checks.js','downloads.js','trust.js','workspace.js','github.js','snapshots.js','finder.js','app.js']){
  const js=source(f);
@@ -479,7 +480,7 @@ const rg=sourceMap.get('github:BurntSushi/ripgrep');
  feed.newer=[fresh];assert.equal(label(),'Newer version');
  assert.match(view(fresh),/You have v1 · New: v2 from .*2026 · 5.0 MB/);assert.match(view(fresh),/data-act="newer-get" data-id="rg"/);
  assert.match(newerResult(),/1 newer version</);syncNewer(feed.newer);
- assert.match(vaultNavigation(),/Newer versions<small class="navNew">1</);assert.match(newerShelf(),/newer-get/);assert.match(newerNote('rg'),/Newer version/);assert.equal(newerNote('wiki'),'');
+ assert.match(vaultNavigation(),/Settings<small class="navNew"[^>]*>1</);assert.match(newerShelf(),/newer-get/);assert.match(newerNote('rg'),/Newer version/);assert.equal(newerNote('wiki'),'');
  // A part that can't be added is named next to the ones that can.
  assert.match(view({...fresh,files:[next,{...next,name:'b.zip',add:false}]}),/Vault can add 1 of these 2 files\. The project lists no checksum/);
  // A title from a changed source is never announced as current.

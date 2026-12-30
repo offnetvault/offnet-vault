@@ -68,7 +68,7 @@ window.addEventListener('load',()=>setTimeout(async()=>{
  };
  try{
   await refresh();navigate('updates');await wait();
-  ok($('#heading').innerText==='Newer versions'&&$('.nvTop').classList.contains('unchecked')&&/Nothing checked yet/.test(panelText()),'first look');
+  ok($('#heading').innerText==='Settings'&&$('#workspace [aria-pressed="true"]').dataset.id==='updates'&&$('.nvTop').classList.contains('unchecked')&&/Nothing checked yet/.test(panelText()),'first look');
   ok(/Restricted mode/.test(panelText())&&$('#panel [data-act="network"]')&&!$('#panel [data-act="reviewChecks"]'),'how to start in Restricted mode');fit('restricted');
   ok(!$('#nav .navNew')&&!/up to date/i.test($('.nvTop').innerText),'no result is claimed');
   st.mode='online';await refresh();await wait();
@@ -89,8 +89,9 @@ window.addEventListener('load',()=>setTimeout(async()=>{
   ok(asked.length===8&&new Set(asked).size===8,'each project once '+asked.length);
   ok($('.nvTop').classList.contains('newer')&&$('.nvTop h2').innerText==='2 newer versions'&&/2 newer versions found\. 1 project couldn.t be checked/.test($('#toast').innerText)&&!$('#checkStatus').innerText,'clear answer '+$('#toast').innerText);
   ok(paintOf('.nvTop h2').color===green()&&paintOf('.nvRow .nvMark.newer').backgroundColor===green(),'newer is green');
-  const entry=$('#nav [data-id="updates"]');
+  const entry=$('#nav [data-id="storage"]');
   ok($('#nav .navNew').innerText==='2'&&paintOf('#nav .navNew').backgroundColor===green()&&entry.offsetHeight<48&&entry.scrollWidth<=entry.clientWidth,'menu count on one line '+entry.offsetHeight+' '+entry.scrollWidth+'/'+entry.clientWidth);
+  ok($('#workspace [data-id="updates"] .navNew').innerText==='2','count on the tab');
   const rows=$$('#monitorRows .nvRow'),row=name=>rows.find(r=>r.innerText.includes(name));
   ok(rows[0].classList.contains('newer')&&rows[1].classList.contains('newer')&&!rows[2].classList.contains('newer'),'newer first');
   ok(/You have v0\.40\.25 · New: v0\.40\.26 from .*2026 · 2\.16 GB/.test(row('Ollama').innerText)&&row('Ollama').querySelector('.primary[data-act="newer-get"]'),'what is new '+row('Ollama').innerText);

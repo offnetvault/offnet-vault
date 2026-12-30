@@ -34,9 +34,9 @@ body.light{--onGreen:#fff}
 .nvTop.same .nvIcon{color:var(--text);border-color:var(--sub)}
 .nvTop.failed .nvIcon{color:var(--checkAmber)}
 .nvTop.newer h2{color:var(--green)}
-.nvTop.newer .nvIcon,.nvMark.newer,#nav .navNew{background:var(--green);border-color:var(--green);color:var(--onGreen)}
+.nvTop.newer .nvIcon,.nvMark.newer,.navNew{background:var(--green);border-color:var(--green);color:var(--onGreen)}
 #nav .nav{white-space:nowrap}
-#nav .navNew{border-radius:10px;padding:1px 7px;margin-right:-5px;font-weight:650}
+.navNew{border-radius:10px;padding:1px 7px;font-weight:650}
 .nvMark{display:inline-flex;align-items:center;flex:none;gap:7px;padding:5px 11px;border-radius:16px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:600;white-space:nowrap}
 .nvMark.unchecked,.nvMark.gone,.nvMark.unsure{color:var(--sub)}
 .nvMark.failed,.nvMark.hold{color:var(--checkAmber)}

@@ -14,7 +14,7 @@ NOTICE = re.compile(r'^(?:LICEN[CS]E|NOTICE|COPYING|COPYRIGHT|UNLICENSE)(?:[^A-Z
 CONTENT = ['assets/catalog.json', 'assets/display.json', 'assets/manual.json',
            'assets/kiwix-mirrors.json', 'assets/kiwix-pieces.bin', 'assets/guide.txt',
            'planning/families.json', 'planning/illustration.cjs', 'frontend/mark.svg',
-           'frontend/art.js', 'frontend/picks.js', 'native/libzim/COPYING',
+           'frontend/art.js', 'frontend/picks.js', 'frontend/pictures/SOURCE.txt', 'native/libzim/COPYING',
            'native/libzim/SOURCE.txt', 'native/RUNTIME.txt', 'native/reader.cpp']
 
 

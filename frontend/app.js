@@ -14,7 +14,13 @@ const glyphs={
  read:'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
  software:'M3 4h18v16H3z M7 9l3 3-3 3 M13 15h4',
  weights:'M2 7l10-5 10 5-10 5z M2 12l10 5 10-5 M2 17l10 5 10-5',
- fav:'M6 21V5q0-2 2-2h8q2 0 2 2v16l-6-4z',
+ fav:'M12 2.8l2.8 6 6.5.8-4.8 4.5 1.3 6.5L12 17.4l-5.8 3.2 1.3-6.5L2.7 9.6l6.5-.8z',
+ store:'M4.5 11.5V20h15v-8.5 M3 8.5L5 4h14l2 4.5a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z M9.5 20v-5h5v5',
+ nodes:'M7.1 5.5a2.1 2.1 0 1 1-4.2 0 2.1 2.1 0 0 1 4.2 0 M20.6 7a2.1 2.1 0 1 1-4.2 0 2.1 2.1 0 0 1 4.2 0 M13.1 12.5a2.1 2.1 0 1 1-4.2 0 2.1 2.1 0 0 1 4.2 0 M7.6 19a2.1 2.1 0 1 1-4.2 0 2.1 2.1 0 0 1 4.2 0 M20.6 18.5a2.1 2.1 0 1 1-4.2 0 2.1 2.1 0 0 1 4.2 0 M6.5 7l3 3.9 M12.9 11.5l3.8-3 M9.6 14l-2.7 3.4 M12.8 13.6l4.2 3.5',
+ code:'M7.5 6.5L2 12l5.5 5.5 M16.5 6.5L22 12l-5.5 5.5 M14 4l-4 16',
+ cube:'M12 2.5l8.5 4.6v9.8L12 21.5l-8.5-4.6V7.1z M3.5 7.1L12 11.7l8.5-4.6 M12 11.7v9.8',
+ undo:'M3.5 4v5.5h5.5 M4.3 9.5a8.6 8.6 0 1 1-.6 4.6',
+ gear:'M10.1 5 10.4 2.5 13.6 2.5 13.9 5 15.6 5.6 17.5 4.2 19.8 6.5 18.4 8.4 19 10.1 21.5 10.4 21.5 13.6 19 13.9 18.4 15.6 19.8 17.5 17.5 19.8 15.6 18.4 13.9 19 13.6 21.5 10.4 21.5 10.1 19 8.4 18.4 6.5 19.8 4.2 17.5 5.6 15.6 5 13.9 2.5 13.6 2.5 10.4 5 10.1 5.6 8.4 4.2 6.5 6.5 4.2 8.4 5.6z M15.1 12a3.1 3.1 0 1 1-6.2 0 3.1 3.1 0 0 1 6.2 0',
  down:'M12 3v12 M6 10l6 6 6-6 M3 16v4q0 1 2 1h14q2 0 2-1v-4',
  drive:'M2 14l3-10h14l3 10v6H2z M2 14h20 M6 17h1 M10 17h1',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1 M12 17h.01',
@@ -62,21 +68,25 @@ const observer=new IntersectionObserver(a=>a.forEach(t=>{if(t.isIntersecting&&t.
 function nav(){
  $('#nav').innerHTML=vaultNavigation();drawBell();
  policy();const used=state.total-state.free;
- $('#capacity').innerHTML='<div class="row">'+icon('drive')+'<b>Drive '+esc(state.root.slice(0,2))+'</b><i class="live"></i></div>'+bar(used,state.total)+'<small>'+size(state.free)+' free of '+size(state.total)+'</small>';
+ const drive=$('#capacity'),key=[state.root,state.free,state.total].join('/');
+ if(drive.dataset.key===key)return;
+ drive.dataset.key=key;
+ drive.innerHTML='<button data-act="page" data-id="storage" title="'+esc(size(state.free)+' free of '+size(state.total))+'">'+icon('drive',23)+'<b>Drive '+esc(state.root.slice(0,2))+'</b><span>'+(state.total?Math.round(used*100/state.total)+'% used':'')+'</span>'+bar(used,state.total)+'</button>';
 }
 function feature(){
  let hero=$('#hero'),x=by[featured[slide]];
- dashboardPulse();
- hero.hidden=library.group>=0||library.facet!=='all'||page!=='home'||!!$('#query').value.trim();
+ const personal=filter==='ready'&&!!(items.some(x=>ready(x.id))||shelfData.cards.length);
+ hero.hidden=library.group>=0||library.facet!=='all'&&!personal||page!=='home'||!!$('#query').value.trim();
+ // The landscape belongs to your own library. The catalog keeps its banner.
+ const own=filter==='ready';
+ document.body.classList.toggle('scene',own&&!hero.hidden);
  if(hero.hidden)return;
- const personal=filter==='ready'&&(items.some(x=>ready(x.id))||shelfData.cards.length);
- hero.classList.toggle('savedHero',!!personal);
+ hero.classList.toggle('savedHero',own);
  if(personal){savedBanner(hero);return}
- if(filter==='ready'){
+ if(own){
    if(hero.dataset.rendered==='new')return;
    hero.dataset.rendered='new';
-   hero.innerHTML=heroArt(x)+'<div class="fade"></div><div class="feature"><div class="label"><i></i>On this drive</div><h2>Your Vault is ready</h2><div class="desc">Choose what to keep offline. You can save AI models even if you don’t plan to run them here.</div><div class="actions">'+btn('store-guide','Help me choose','ai','primary')+btn('page','Download & Store','down','soft','store')+btn('browseCatalog','Browse catalog','list','soft')+'</div></div>';
-   const vista=$('#vista');if(vista?.tagName==='CANVAS')paint(vista);
+   hero.innerHTML='<div class="feature"><h2 class="sceneTitle">Your Vault is ready</h2><p class="sceneFacts">Choose what to keep offline. You can save AI models even if you don’t plan to run them here.</p><div class="actions">'+btn('store-guide','Help me choose','ai','primary')+btn('page','Download & Store','store','soft','store')+btn('browseCatalog','Browse catalog','list','soft')+'</div></div>';
    return
  }
  const key=[x.id,ready(x.id),state.reader,favorites.has(x.id)].join('/');
@@ -132,7 +142,7 @@ function showCards(list){
       shelf.innerHTML='<div class="empty">'+icon('folder',28)+'<h3>No saved items yet</h3>Completed downloads will appear here.</div>';return
    }
    const none=page==='ai'&&filter==='missing'&&!$('#query').value.trim();
-   shelf.innerHTML='<div class="empty">'+icon('search',28)+'<h3>'+(none?'Nothing here is waiting to download':page==='fav'&&!favorites.size?'Your favorites will appear here':'No matching items')+'</h3>'+(library.group>=0?'Use Edit group to add items or clear your search.':page==='fav'&&!favorites.size?'Use the bookmark on a cover to save it.':none?'This page lists models you already chose. To get a new one, search for it.':'Try a different search or filter.')+(page==='ai'?'<p>'+btn('mf-open','Find a model','down','primary')+'</p>':'')+'</div>';return
+   shelf.innerHTML='<div class="empty">'+icon('search',28)+'<h3>'+(none?'Nothing here is waiting to download':page==='fav'&&!favorites.size?'Your favorites will appear here':'No matching items')+'</h3>'+(library.group>=0?'Use Edit group to add items or clear your search.':page==='fav'&&!favorites.size?'Use the star on a cover to save it.':none?'This page lists models you already chose. To get a new one, search for it.':'Try a different search or filter.')+(page==='ai'?'<p>'+btn('mf-open','Find a model','down','primary')+'</p>':'')+'</div>';return
  }
  let before=shelf.firstElementChild;
  const batch=document.createDocumentFragment();
@@ -163,19 +173,44 @@ function results(){
  showCards(list);
  if(finderTerm())drawFinder()
 }
+// On My library the tabs and the list tools share one line. Other lists keep
+// their tools above the cards.
+function placeToolbar(){
+ const bar=$('#toolbar');
+ if(page==='home')$('#libraryRow').append(bar);else $('#browse').prepend(bar)
+}
+const layouts=[['grid','Covers','home'],['list','List','list'],['compact','Compact list','compact']];
+const shows=[['all','All items + catalog'],['ready','On disk'],['missing','To download'],['partial','Partial'],['verified','Verified'],['conflict','Check file']];
+const sorts=[['top','Recommended'],['az','Name A–Z'],['recent','Recently updated'],['big','Largest first'],['small','Smallest first']];
+const choices=list=>list.map(([key,name])=>'<option value="'+key+'">'+name+'</option>').join('');
+function viewMenu(open){
+ return '<details class="viewMenu"'+(open?' open':'')+'><summary title="View options" aria-label="View options">'+icon(layouts.find(([key])=>key===view)[2],21)+'</summary><div class="viewPanel">'+
+   '<div class="viewLine"><b>Layout</b><div class="switch" role="group" aria-label="Library layout">'+layouts.map(([key,name,ico])=>
+     ic(key,ico,name,'',key===view?'on':'').replace('<button ','<button aria-pressed="'+(key===view)+'" ')).join('')+'</div></div>'+
+   '<label class="viewLine"><b>Show</b><select id="filter" aria-label="Filter">'+choices(shows)+'</select></label><hr>'+
+   btn('recentHub','Recent','clock')+btn('libraryHub','My groups','folder')+btn('saveView','Save this view','plus')+
+   (page==='home'?btn('store-picks','Suggestions','ai')+btn('store-start','Start here','tune'):'')+
+   (page==='ai'?btn('matchModels','Check LM Studio files','verify')+btn('page','Compare memory','drive','','machines'):'')+'</div></details>'
+}
 function toolbar(){
  $('#pages')?.remove();
  if(page==='fav'){$('#toolbar').insertAdjacentHTML('beforebegin','<div id="pages"></div>');savedPages()}
- $('#toolbar').innerHTML='<h2>'+(page==='home'?'Browse library':'Items')+' <small id="total"></small></h2>'+aiTools()+'<div class="row tools">'+btn('recentHub','Recent','clock','soft')+btn('libraryHub','My groups','folder','soft')+familyPicker()+'<select id="filter" aria-label="Filter"><option value="all">All items + catalog</option><option value="ready">On disk</option><option value="missing">To download</option><option value="partial">Partial</option><option value="verified">Verified</option><option value="conflict">Check file</option></select><select id="sort" aria-label="Sort"><option value="top">Recommended</option><option value="az">Name A–Z</option><option value="recent">Recently updated</option><option value="big">Largest first</option><option value="small">Smallest first</option></select><div class="switch" role="group" aria-label="Library layout">'+['grid','list','compact'].map(v=>ic(v,v==='grid'?'home':v,v[0].toUpperCase()+v.slice(1)+' view','',v===view?'on':'').replace('<button ','<button aria-pressed="'+(v===view)+'" ')).join('')+'</div></div>';
+ $('#toolbar').innerHTML='<h2>'+(page==='home'?'Browse library':'Items')+' <small id="total"></small></h2><div class="tools">'+aiUses()+familyPicker()+
+   '<label class="sortBy"><span>Sort:</span><select id="sort" aria-label="Sort">'+choices(sorts)+'</select></label>'+viewMenu(!!$('#toolbar .viewMenu[open]'))+'</div>';
  if($('#aiPurpose'))$('#aiPurpose').onchange=e=>{library.purpose=e.target.value;results()};
  if($('#familyPicker'))$('#familyPicker').onchange=e=>{library.family=e.target.value;results()};
  $('#sort').value=sort;$('#filter').value=filter;
  $('#sort').onchange=e=>{sort=e.target.value;results()};$('#filter').onchange=e=>{filter=e.target.value;feature();results()};results()
 }
+// The view menu closes like any other menu: a click elsewhere, a choice, or Escape.
+document.addEventListener('click',e=>{
+ const menu=$('.viewMenu[open]');
+ if(menu&&(!menu.contains(e.target)||e.target.closest('.viewPanel>button')))menu.open=false
+});
 function navigate(k,clear=true,scope=null){
  $('#continueBook').hidden=true;
  if(!desk.busy)desk.progress='';
- resetLibraryScope();page=k;filter=k==='home'?'ready':'all';$('#panel').hidden=!sections[k]||k==='media';$('#heading').textContent=workspaceTabs(k)===hubTabs?'AI Hub':k==='health'?'Security & health':k==='read'?'Knowledge & books':names[k]||sections[k].name;document.body.classList.remove('menu');
+ resetLibraryScope();page=k;placeToolbar();filter=k==='home'?'ready':'all';$('#panel').hidden=!sections[k]||k==='media';$('#heading').textContent=workspaceTabs(k)===hubTabs?'AI Hub':workspaceTabs(k)===settingsTabs?'Settings':k==='health'?'Security & health':k==='read'?'Knowledge & books':names[k]||sections[k].name;document.body.classList.remove('menu');
  $('#browse').hidden=k==='down'||!$('#panel').hidden;$('#downloads').hidden=k!=='down';
  findReset();
  if(clear)$('#query').value='';
@@ -191,7 +226,7 @@ function navigate(k,clear=true,scope=null){
  if(['home','store','ai','dashboard','health','fav','software','machines','localAI','storage'].includes(k))refreshShelf();
  window.scrollTo(0,0)
 }
-function transfer(){drawActivity();dashboardPulse();releaseLock()}
+function transfer(){drawActivity();releaseLock()}
 function selection(ids){return [...new Set(ids)].filter(k=>by[k]&&!ready(k)&&!deskHeld(k))}
 const remain=ids=>ids.reduce((s,k)=>s+by[k].bytes-stat(k).n,0);
 function downloads(){
@@ -454,7 +489,10 @@ document.addEventListener('keydown',e=>{
   e.preventDefault();if(page!=='store'&&page!=='down'&&(page!=='home'||library.facet!=='all'||library.group>=0||filter!=='all'))navigate('home');
   const box=page==='store'&&$('#storeSearch')||$('#query');box.focus();box.select()
  }
- if(e.key==='Escape')document.body.classList.remove('menu')
+ if(e.key==='Escape'){
+  document.body.classList.remove('menu');
+  const menu=$('.viewMenu[open]');if(menu){menu.open=false;menu.firstElementChild.focus()}
+ }
 });
 // Full status owns identity, inventory, free space and durable queue state.
 // Lightweight polls update counters between reconciliations. Skip them when
@@ -538,7 +576,7 @@ async function poll(){
 }
 async function init(){
  $('#supportBtn').innerHTML=icon('heart',20);
- $('#menu').innerHTML=icon('menu');$('#mode').innerHTML=icon('sun');$('#helpBtn').innerHTML=icon('help')+'Library guide';
+ $('#menu').innerHTML=icon('menu');$('#mode').innerHTML=icon('sun');$('#helpBtn').innerHTML=icon('help',20);
  $('#search').innerHTML=icon('search')+'<input aria-label="Search library" type="search" id="query" autocomplete="off" spellcheck="false" disabled placeholder="Search your library…"><kbd>Ctrl K</kbd>'+btn('find-online','Search online','cloud','soft');
  $('#search button').disabled=true;
  deckEvents();
@@ -602,4 +640,4 @@ async function init(){
  setTimeout(poll,2100);
  if(!restore&&tourEligible())openTour(true)
 }
-init().catch(err=>$('#shelf').textContent='Unable to load the library. '+err.message)
+init().catch(err=>$('#shelf').textContent='Unable to load the library. '+err.message).finally(()=>document.body.classList.add('ready'))

@@ -3,7 +3,7 @@ header #search{width:min(43vw,520px);padding-right:5px;gap:9px;min-width:0}
 #search input{min-width:0;flex:1}
 #search>button{height:31px;flex:none;padding:0 9px;color:var(--accent);font-size:12px;gap:6px}
 #search>button svg{width:15px}
-.findOpen main>:is(#browse,#downloads,#panel,#hero,#workspace,#transfer,#vaultPulse){display:none!important}
+.findOpen main>:is(#browse,#downloads,#panel,#hero,#libraryRow,#transfer){display:none!important}
 #finder{margin:0 0 18px;padding:22px 24px;background:var(--panel);border-radius:18px;border:1px solid var(--line);container-type:inline-size}
 #finder:has(>.findTop:only-child){padding:12px 18px}
 .findTop,.findTop>span,.findBar,.findBar>div,.findCall,.findCall>div,.findRow,.findChoices button,.findName button{display:flex;align-items:center;gap:10px}

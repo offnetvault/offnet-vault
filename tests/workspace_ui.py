@@ -252,6 +252,17 @@ window.addEventListener('load',async()=>{
   ok(filter==='ready'&&$$('#shelf .card').length===93&&!$('[data-card="kobold"]'),'saved only by default');
   ok($('#hero.savedHero')?.innerText.includes('93 saved titles'),'saved banner');
   fit('saved home');
+  // My library: the landscape, one line of tabs and tools, and no second drive bar.
+  ok(document.body.classList.contains('scene')&&$('#heading').innerText==='My library'&&$('.sceneTitle').innerText==='My library','landscape title');
+  ok(!$('#vaultPulse')&&$('#viewSummary').hidden&&$$('#capacity .bar').length===1&&$('#capacity').textContent.includes('% used'),'drive shown once');
+  ok($$('#nav .nav').map(b=>b.dataset.id).join()==='home,store,fav,down,dashboard,ai,read,github,software,backup,health,storage','menu order '+$$('#nav .nav').map(b=>b.dataset.id));
+  ok($('.viewPanel [data-act="saveView"]')&&!$('.viewMenu').open,'tools stay in the view menu');
+  click('.viewMenu summary');await wait();ok($('.viewMenu').open,'view menu opens');fit('view menu');
+  {const r=$('.viewPanel').getBoundingClientRect();ok(r.width>200&&r.left>=0&&r.right<=innerWidth+1,'view menu on screen '+r.left+' '+r.right)}
+  document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));ok(!$('.viewMenu').open,'Escape closes it');
+  click('.viewMenu summary');$('#heading').click();ok(!$('.viewMenu').open,'a click elsewhere closes it');
+  click('#capacity button');await wait();ok(page==='storage'&&$('#heading').innerText==='Settings'&&!document.body.classList.contains('scene'),'drive opens Settings');
+  click('#nav [data-id="home"]');await wait();
   $('#filter').value='all';$('#filter').dispatchEvent(new Event('change'));
   ok($$('#shelf .card').length===94,'library '+$$('#shelf .card').length+' '+$('#shelf').innerText.slice(0,65));
   fit('home');
@@ -1031,8 +1042,10 @@ window.addEventListener('load',async()=>{
  };
  try{
    await wait();st.mode=state.mode='offline';await refresh();
-   click('#nav [data-id="releases"]');await wait();
-   ok($('#relMode')?.innerText.includes('Offline mode')&&$('.relHero').innerText.includes(catalog.version),'installed');
+   click('#nav [data-id="storage"]');await wait();
+   ok($('#heading').innerText==='Settings'&&$$('#workspace .hubBar button').map(b=>b.dataset.id||b.dataset.act).join()==='storage,machines,network,releases,updates','settings tabs');
+   sampleCalls.length=0;click('#workspace [data-id="releases"]');await wait();
+   ok($('#nav [aria-current]').dataset.id==='storage'&&$('#relMode')?.innerText.includes('Offline mode')&&$('.relHero').innerText.includes(catalog.version),'installed');
    fit('main');
 """
         assertions=r"""
@@ -1264,7 +1277,7 @@ window.addEventListener('load',async()=>{
      Object.assign(s.stats.wiki,{state:'ready',done:1,n:by.wiki.bytes,verified:true})
    }
    picked.add('tiny');
-   click('#workspace [data-act="store-picks"]');await wait();
+   click('#toolbar [data-act="store-picks"]');await wait();
    ok(page==='store'&&storeView.tab==='picks'&&$$('.pickRow').length===7,'starter list '+$('#panel').innerText.slice(0,60));
    ok(!pendingDownload&&sampleCalls.join()==='storeInfo'&&storeView.chosen.size===0,'automatic commands '+sampleCalls);
    ok($('#storeHelp').innerText.includes('26 Dec 2026')&&$('#storeHelp').innerText.includes('Edition 1'),'edition');
@@ -1503,7 +1516,7 @@ window.addEventListener('load',async()=>{
      src.root='D:\\My Vault';src.free=187e9;src.last=null;
      Object.assign(src.stats.q4b,{state:'partial',n:500000000});
    }
-   click('#workspace [data-act="store-start"]');fits('choices');
+   click('#toolbar [data-act="store-start"]');fits('choices');
    $('#storeRemember').checked=true;click('[data-act="store-route"][data-id="store"]');await wait();
    ok(catalog.ui.startPage==='store','start page');
    ok(page==='store'&&$('#storePlan'),'store');

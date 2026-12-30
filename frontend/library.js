@@ -17,6 +17,40 @@ function modelLabel(x){
     parameters:x.name.match(/(?:^|[\s-])(\d+(?:\.\d+)?[BM])(?=\b|$)/i)?.[1]||'',
     tag:original?'Original':quantization||format}
 }
+// Built-in pictures. A title without one keeps its drawn cover, so the app
+// works with any part of the set. The list comes from build.rs.
+const pictureURL=(name,small)=>'/pictures/'+name+(small?'-small':'')+'.webp';
+const hasPicture=name=>pictureFiles.includes(name)?name:'';
+const familyPicture=name=>hasPicture('model-'+name.toLowerCase().replace(/[^a-z0-9]+/g,'-'));
+const titlePictures=[
+ ['model-qwen-coder','coder next srccode'],['model-bge','embed srcembed'],
+ ['book-wikipedia','wiki'],['book-wiktionary','dictionary'],['book-wikivoyage','travel'],['book-gutenberg','books'],['book-stack-overflow','stack'],
+ ['book-ifixit','repair-0 repair-1'],['book-workshop','practical-0 practical-2 practical-3'],['book-garden','practical-1 practical-4'],
+ ['book-learning','education-0 education-1 education-2 education-3'],['book-computers','computers-0 computers-1 computers-2 computers-3 computers-4'],
+ ['book-manuals','repair-2 devdocs-0 devdocs-1 devdocs-2 devdocs-3 devdocs-4 devdocs-7 zeal'],
+ ['software-python','python uv devdocs-6'],['software-github','git devdocs-5'],['software-run-ai','llama-win whisper-win sd-win ollama kobold'],
+ ['software-backup','restic rufus rescue'],['software-chips','ubuntu mac arm winarm']
+];
+const titlePicture=new Map(titlePictures.flatMap(([name,ids])=>ids.split(' ').map(id=>[id,name])));
+function builtPicture(x){
+ const own=hasPicture(titlePicture.get(x.id)||'');
+ if(own)return own;
+ const family=coverIndex.get(x.id);
+ if(family)return familyPicture(family.name);
+ if(x.added?x.type!=='ai':!isModel(x)){
+    if(x.added)return hasPicture('software-github')||hasPicture('fallback-software');
+    return x.type==='read'?hasPicture('fallback-book'):hasPicture('software-general')||hasPicture('fallback-software')
+ }
+ const name=(x.info?.title||x.name).toLowerCase();
+ const known=/qwen.*coder/.test(name)?'qwen-coder':/embed|bge/.test(name)?'bge':
+    name.match(/gpt-oss|qwen|gemma|granite|hermes|lfm|llama|glm|devstral|mistral|whisper|piper|kokoro|sdxl|z-image|flux|wan(?=[\s\d.-])/)?.[0];
+ // An unknown model always gets the same one of the three spare covers.
+ const spare=1+[...name].reduce((n,c)=>(n*31+c.codePointAt(0))%9973,7)%3;
+ return known&&familyPicture(known)||hasPicture('fallback-model-'+spare)
+}
+function photo(name){
+ return '<span class="familyScene photo" style="--small:url('+pictureURL(name,true)+');--large:url('+pictureURL(name)+')" aria-hidden="true"></span>'
+}
 function initLibrary(){
  // Cache one local background per family. An SVG <use> tree per card
  // would be rebuilt whenever sorting or filtering reattaches the card.
@@ -24,7 +58,9 @@ function initLibrary(){
  sheet.id='familySymbols';
  sheet.textContent=coverFamilies.map((row,i)=>{
    const image=illustration(i,row).replace('<symbol ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('</symbol>','</svg>');
-   return '.scene'+i+'{background-image:url("data:image/svg+xml,'+encodeURIComponent(image)+'")}'
+   const own=familyPicture(row[0]);
+   return own?'.scene'+i+'{background-image:url('+pictureURL(own,true)+')}.banner .scene'+i+',.coverStage .scene'+i+'{background-image:url('+pictureURL(own)+')}':
+    '.scene'+i+'{background-image:url("data:image/svg+xml,'+encodeURIComponent(image)+'")}'
  }).join('\n');
  document.head.appendChild(sheet);
  recentShelf=readRecent(catalog.ui.libraryRecent);
@@ -91,10 +127,11 @@ function viewSummary(list){
  renderContinue(list);
  const g=library.groups[library.group],summary=$('#viewSummary');
  const unavailable=g?groupMembers(g).absent.length:0;
- const filtered=!!g||library.purpose||library.family||library.facet!=='all'||filter!=='all'||$('#query').value.trim();
+ // The tabs already name a topic, and My library starts with what is on disk.
+ const filtered=!!g||library.purpose||library.family||filter!==(page==='home'?'ready':'all')||$('#query').value.trim();
  summary.hidden=!filtered;
  if(!filtered){summary.replaceChildren();return}
- const label=[g?.name,library.purpose,library.facet!=='all'?shelfFilters.find(([key])=>key===library.facet)?.[1]:'',library.family,filter==='all'?'':$('#filter')?.selectedOptions[0]?.textContent].filter(Boolean).map(esc);
+ const label=[g?.name,library.purpose,library.facet!=='all'?shelfFilters.find(([key])=>key===library.facet)?.[1]:'',library.family,filter==='all'&&(page!=='home'||g)?'':$('#filter')?.selectedOptions[0]?.textContent].filter(Boolean).map(esc);
  const total=list.reduce((n,x)=>n+x.bytes,0);
  summary.innerHTML='<div><b>'+ (label.join(' · ')||'Search results')+'</b><small>'+size(total)+' in this view'+(unavailable?' · '+unavailable+' unavailable':'')+'</small></div><div class="actions">'+
    (g?btn('editGroup','Edit group','folder','soft',library.group):btn('saveView','Save filter','plus','soft'))+

@@ -584,7 +584,7 @@ fn first_run(restore: bool) -> Result<()> {
         if(!b||document.querySelector('#shelf .card')||state.job.active||state.mode!=='offline')return false;
         b.click();
         if(document.querySelectorAll('#shelf .card').length!==91)return false;
-        document.querySelector('#workspace [data-act="store-picks"]').click();
+        document.querySelector('#toolbar [data-act="store-picks"]').click();
         return true
     })()"#
     };
@@ -658,7 +658,8 @@ fn first_run(restore: bool) -> Result<()> {
               return !document.querySelector('#community').open&&!state.job.active
            })()"#,
            r#"(()=>{
-              document.querySelector('#nav [data-id="releases"]').click();
+              document.querySelector('#nav [data-id="storage"]').click();
+              document.querySelector('#workspace [data-id="releases"]').click();
               document.querySelector('[data-act="release-check"]').click();
               document.querySelector('[data-act="release-installed"]').click();
               return true

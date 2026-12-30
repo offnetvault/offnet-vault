@@ -17,6 +17,8 @@ function coverPicture(x,option,preview=''){
    const position=[option.x,option.y].map(v=>Number.isInteger(v)&&v>=0&&v<=100?v+'%':'50%').join(' ');
    return '<img alt="" decoding="async" loading="lazy" class="customPicture" style="object-position:'+position+'" src="'+esc(src)+'">'+tag
  }
+ const own=builtPicture(x);
+ if(own&&!(f&&own===familyPicture(f.name)))return photo(own)+tag;
  return isModel(x)?familyScene(x):canvas(x)
 }
 function savedArtwork(x){return coverPicture(x,effectiveCover(x.id))}

@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.48.0','A new look','My library opens on a mountain landscape, and the other pages sit on brushed titanium. The side menu is shorter: Storage, Computers, Network settings, App updates and Newer versions are together in Settings. Layout, filters, Recent and My groups are under View options.'],
  ['0.47.0','New name, new look','Offline Vault is now called OffNet Vault. It has a new logo and icon, and near black, amber and ivory colors on every page. Your library, settings and backups work as before.'],
  ['0.46.34','Green only for versions you can get','A test version no longer turns a title green in Newer versions. If yours is still the newest normal version, it gets a thumbs up, and a small line names the test version.'],
  ['0.46.33','Storage shows what you saved','The bottom of Storage now lists only what you have saved, sorted by topic, with the space it takes. The things you added yourself are included.'],

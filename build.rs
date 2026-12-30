@@ -1,6 +1,34 @@
 use sha2::{Digest, Sha256};
 use std::{env, fs, path::PathBuf};
+/// Pictures in frontend/pictures are optional. Embed what is there, so a missing
+/// one falls back to a drawn cover instead of breaking the build.
+fn pictures() {
+    println!("cargo:rerun-if-changed=frontend/pictures");
+    let mut names: Vec<String> = fs::read_dir("frontend/pictures")
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.ok()?.file_name().into_string().ok())
+        .filter_map(|name| Some(name.strip_suffix(".webp")?.to_owned()))
+        .collect();
+    names.sort();
+    let root = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    let mut table = String::from("&[\n");
+    for name in &names {
+        assert!(
+            name.bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-'),
+            "Unexpected picture name {name}"
+        );
+        let file = root.join("frontend/pictures").join(format!("{name}.webp"));
+        println!("cargo:rerun-if-changed={}", file.display());
+        table += &format!("({name:?}, include_bytes!({:?})),\n", file);
+    }
+    fs::write(out.join("pictures.rs"), table + "]").unwrap();
+    fs::write(out.join("pictures.json"), format!("{names:?}")).unwrap();
+}
 fn main() {
+    pictures();
     println!("cargo:rustc-check-cfg=cfg(has_zim)");
     println!("cargo:rerun-if-changed=native");
     println!("cargo:rerun-if-changed=local/libzim");

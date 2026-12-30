@@ -13,7 +13,7 @@ window.addEventListener('load',async()=>{
  const type=(q,text)=>{const box=$(q);box.focus();box.value=text;box.dispatchEvent(new Event('input',{bubbles:true}))};
  const fit=where=>{
    ok(document.documentElement.scrollWidth<=innerWidth+1,'layout '+where+' '+document.documentElement.scrollWidth);
-   ok([...$$('#nav .nav')].every(b=>b.offsetHeight<41),'menu on one line '+innerWidth);
+   ok([...$$('#nav .nav')].every(b=>b.offsetHeight<49),'menu on one line '+innerWidth);
    for(const e of $$('#storeBar,.storeSearch,.aisle,.aisle>summary,.aisleRow,.aisleRow .storeItem,.aisleMore,.storeEmpty,#modal[open]'))
      if(e.clientWidth&&seen(e))ok(e.scrollWidth<=e.clientWidth+2,'overflow '+where+' '+e.className+' '+e.scrollWidth+'/'+e.clientWidth)
  };
@@ -31,7 +31,7 @@ window.addEventListener('load',async()=>{
    ok($('.storeTabs [aria-pressed="true"]').dataset.id==='picks'&&$$('.pickRow').length===7&&!$('.aisle'),'opens on suggestions');
    ok(sampleCalls.join()==='storeInfo'&&!storeView.pc,'nothing automatic '+sampleCalls);
    click('.storeTabs [data-id="sets"]');await wait();
-   ok($$('.storeTabs button').filter(b=>getComputedStyle(b).backgroundColor!==getComputedStyle($('.storeTabs [data-id="read"]')).backgroundColor).length===1,'only the open tab stands out');
+   ok($$('.storeTabs button').filter(b=>getComputedStyle(b).boxShadow!=='none').map(b=>b.dataset.id).join()==='sets','only the open tab stands out');
    click('.storeTabs [data-id="picks"]');await wait();
    ok(!seen($('#search'))&&$$('input[type=search]').filter(seen).length===1,'one search box');
    ok(!/Vault pick/i.test(document.body.innerText)&&!$('#panel').innerText.includes('On disk'),'one name');
