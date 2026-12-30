@@ -1,8 +1,17 @@
 # What changed
 
-## 0.48.0
+## 0.48.1
 
 The first version made for sharing.
+
+- Wide, ultrawide and 4K screens are used in full. Before, a large part at the right stayed empty.
+- The mountain landscape grows with the window. The sunset and the road stay in view.
+- The new pictures of AI models are no longer dimmed on the cards, and the details window shows the whole picture.
+- Light theme: the tabs on top of the landscape are easier to read.
+
+## 0.48.0
+
+Not published.
 
 - My library opens on a mountain landscape. The other pages sit on dark brushed titanium. The light theme has its own version.
 - The side menu is shorter and has clear groups. Storage, Computers, Network settings, App updates and Newer versions are now together in Settings. A green number there shows how many newer versions a check found.
