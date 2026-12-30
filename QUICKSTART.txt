@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.32   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.33   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -327,7 +327,7 @@ The Dashboard ring measures total space used on the connected archive
 drive. Original archive counts only the 325 original files. Downloads
 counts additions, including vision files. Library cards group attached
 vision files with their model. Storage shows the current destination.
-Its calculator cannot register drives or change where downloads go.
+Saved by topic lists what you have saved and how much space it takes.
 
 Download a saved addition
 

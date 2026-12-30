@@ -1,8 +1,15 @@
 # What changed
 
-## 0.46.32
+## 0.46.33
 
 The first version made for sharing.
+
+- The bottom of Storage now shows only what you have saved, sorted by topic, with the space it takes. Items you added are included. Before, it compared your library with one large collection, so a new library showed a page of empty bars.
+- The calculator for copies of that collection is gone.
+
+## 0.46.32
+
+Not published.
 
 - Project updates is now called Newer versions, and the answer comes first. Green means there is a newer version of something you saved. A thumbs up means it is up to date.
 - Get new version opens the newer files in Download & Store. You see the source, size and folder together, then approve. The copy you have stays where it is.
