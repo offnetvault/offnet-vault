@@ -467,8 +467,8 @@ $('#modal').close();
 const rg=sourceMap.get('github:BurntSushi/ripgrep');
 {
  // The exact files decide. A changed tag or page alone is never a new version.
- const state0=state,row=(more={})=>({id:'rg',added:[],sources:[rg.key],state:'same',at:1783000000,failed:null,have:null,newest:{id:'rg',tag:'v1'},later:null,files:[],gone:[],...more});
- const next={source:rg.key,name:'rg-2.zip',size:5e6,url:'https://github.com/x',tag:'v2',published:'2026-12-24T10:00:00Z',test:false,add:true};
+ const state0=state,row=(more={})=>({id:'rg',added:[],sources:[rg.key],state:'same',at:1783000000,failed:null,have:null,newest:{id:'rg',tag:'v1'},later:null,trial:null,files:[],gone:[],...more});
+ const next={source:rg.key,name:'rg-2.zip',size:5e6,url:'https://github.com/x',tag:'v2',published:'2026-12-24T10:00:00Z',add:true};
  const label=()=>updateState(sources().get(rg.key))[0],view=x=>newerRow(x,newerKey(x,sources()));
  feed.observations=[{kind:'github',repo:rg.repo,available:true,checked:2,versions:[{at:1,tag:'changed'}]}];
  feed.newer=[row()];state={...state,mode:'online',preview:false,stats:{...state.stats,rg:{state:'ready',done:2,n:600}}};
@@ -486,12 +486,19 @@ const rg=sourceMap.get('github:BurntSushi/ripgrep');
  feed.reviews=[{kind:'github',repo:rg.repo,held:true}];feed.newer=[row()];
  assert.match(view(row()),/Source conflict/);assert.doesNotMatch(newerResult(),/up to date/i);assert.match(newerResult(),/1 title needs a closer look/);
  feed.reviews=[];feed.newer=[fresh];
- // Test versions and files without a checksum are named, never offered.
- for(const [f,words] of [[{test:true,add:false},/test version/],[{add:false},/no checksum/]]){
-   const x={...fresh,files:[{...next,...f}]};
-   assert.match(view(x),words);assert.doesNotMatch(view(x),/newer-get/);
-   syncNewer([x]);assert.equal(newerShelf(),'')
- }
+ // Files without a checksum are named, never offered.
+ const bare={...fresh,files:[{...next,add:false}]};
+ assert.match(view(bare),/no checksum/);assert.doesNotMatch(view(bare),/newer-get/);
+ syncNewer([bare]);assert.equal(newerShelf(),'');
+ // A test version is named under a thumbs up. It never counts as newer.
+ const tried=row({trial:'b2'});feed.newer=[tried];syncNewer(feed.newer);
+ assert.match(view(tried),/>Up to date/);assert.match(view(tried),/A test version, b2, is out\. Vault doesn’t offer test versions/);
+ assert.match(newerResult(),/Everything is up to date/);assert.doesNotMatch(vaultNavigation(),/navNew/);assert.equal(newerShelf(),'');
+ const between=row({state:'unsure',newest:null,later:'v3',trial:'b2'});feed.newer=[between];
+ assert.match(view(between),/Version v3 is out, but only test versions such as b2 have a file like yours/);
+ assert.doesNotMatch(view(between)+newerResult(),/up to date/i);assert.match(newerResult(),/1 title needs a closer look/);
+ assert.ok(!view(row({trial:'<img src=x>'})).includes('<img')&&!view({...between,later:'<img src=x>'}).includes('<img'));
+ feed.newer=[fresh];
  // A failed check never leaves a title marked as up to date.
  const limited=row({failed:'limit'});
  assert.match(view(limited),/Couldn’t check/);assert.match(view(limited),/Try again in an hour/);assert.doesNotMatch(view(limited),/>Up to date/);

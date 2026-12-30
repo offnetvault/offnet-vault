@@ -422,13 +422,38 @@ async fn latest(s: &Shared, kind: &str, name: &str) -> Result<(String, Value)> {
         );
         let (mut found, open) = newer::github(&files, &v, None);
         // The newest release can lack the saved file. Then ask for earlier ones.
-        if open {
-            let list = api(
+        if open
+            && let Ok(mut list) = api(
                 s,
                 &format!("https://api.github.com/repos/{name}/releases?per_page=20"),
             )
-            .await;
-            found = newer::github(&files, &v, list.ok().as_ref()).0;
+            .await
+        {
+            found = newer::github(&files, &v, Some(&list)).0;
+            // Many test builds can push the saved release off that list. Its
+            // date tells whether the newest normal release came later.
+            let tags = newer::undated(&found);
+            if (1..=3).contains(&tags.len())
+                && let Some(all) = list.as_array_mut()
+            {
+                let known = all.len();
+                for tag in &tags {
+                    if let Ok(path) = release_path(Some(tag))
+                        && let Ok(own) = api(
+                            s,
+                            &format!("https://api.github.com/repos/{name}/releases/{path}"),
+                        )
+                        .await
+                        && own["tag_name"] == **tag
+                    {
+                        all.push(own);
+                    }
+                }
+                if all.len() == known + tags.len() {
+                    all.push(v.clone());
+                    found = newer::github(&files, &v, Some(&list)).0;
+                }
+            }
         }
         Ok((tag.into(), found))
     } else {

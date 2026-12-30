@@ -188,10 +188,9 @@ fn sha256(f: &Value) -> Option<&str> {
     f["digest"].as_str()?.strip_prefix("sha256:")
 }
 fn listed(f: &Asset, release: &Value, next: &Value) -> Value {
-    let test = release["prerelease"] == true;
     let name = next["name"].as_str().unwrap_or_default();
-    json!({"url":f.url,"state":"newer","tag":release["tag_name"],"published":release["published_at"],"test":test,
-        "add":!test && sha256(next).is_some() && releases::filename(name),
+    json!({"url":f.url,"state":"newer","tag":release["tag_name"],"published":release["published_at"],
+        "add":sha256(next).is_some() && releases::filename(name),
         "next":{"url":next["browser_download_url"],"name":name,"size":next["size"],"digest":sha256(next)}})
 }
 // None: the newest release alone can't answer this. The list of releases can.
@@ -214,9 +213,11 @@ fn release_file(f: &Asset, latest: &Value, list: Option<&[&Value]>) -> Option<Va
     let own = list.iter().position(|r| r["tag_name"] == from.tag);
     let since = &list[..own.unwrap_or(list.len())];
     // A normal release comes first, even when a test build is newer still.
-    let (test, normal): (Vec<&Value>, Vec<&Value>) =
+    let (tests, normal): (Vec<&Value>, Vec<&Value>) =
         since.iter().partition(|r| r["prerelease"] == true);
-    for release in normal.into_iter().chain(test) {
+    let count = normal.len();
+    let mut trial = None;
+    for (n, release) in normal.into_iter().chain(tests).enumerate() {
         let Some(next) = successor(&from, release) else {
             continue;
         };
@@ -224,17 +225,40 @@ fn release_file(f: &Asset, latest: &Value, list: Option<&[&Value]>) -> Option<Va
             return Some(same);
         }
         let ver = release["tag_name"].as_str().unwrap_or_default();
-        if order(&from.tag, ver) != Some(Ordering::Greater) {
+        if order(&from.tag, ver) == Some(Ordering::Greater) {
+            continue;
+        }
+        if n < count {
             return Some(listed(f, release, next));
         }
+        // A test build is only named. It never makes the saved file old.
+        trial = Some(ver);
+        break;
     }
     // Nothing newer offers this file. A later release may still exist without it.
     let later = since.iter().any(|r| r["tag_name"] == tag);
-    Some(if own.is_some() || !later {
-        json!({"url":f.url,"state":"same","later":later.then_some(tag)})
+    Some(if own.is_none() && !later {
+        // Neither is on the list, so only the date of the saved release can tell.
+        json!({"url":f.url,"state":"unsure","ask":from.tag})
+    } else if later && trial.is_some() {
+        json!({"url":f.url,"state":"unsure","later":tag,"trial":trial})
+    } else if own.is_some() {
+        json!({"url":f.url,"state":"same","later":later.then_some(tag),"trial":trial})
     } else {
         json!({"url":f.url,"state":"without","tag":tag})
     })
+}
+/// The saved releases that a list of recent ones no longer shows.
+pub(crate) fn undated(found: &Value) -> Vec<String> {
+    let mut tags: Vec<String> = Vec::new();
+    for tag in found["files"].as_array().into_iter().flatten() {
+        if let Some(tag) = tag["ask"].as_str()
+            && !tags.iter().any(|t| t == tag)
+        {
+            tags.push(tag.into());
+        }
+    }
+    tags
 }
 /// Compare the known files of a GitHub project with its newest release. The
 /// second value asks for the list of releases, which costs one more request.
@@ -296,7 +320,7 @@ fn model_file(f: &Asset, page: &Value) -> Value {
     let open =
         page["private"] != true && matches!(&page["gated"], Value::Null | Value::Bool(false));
     let leaf = from.path.rsplit('/').next().unwrap_or(from.path);
-    json!({"url":f.url,"state":"newer","tag":rev,"published":page["lastModified"],"test":false,
+    json!({"url":f.url,"state":"newer","tag":rev,"published":page["lastModified"],
         "add":open && sha.is_some() && leaf.to_ascii_lowercase().ends_with(".gguf"),
         "next":{"url":format!("https://huggingface.co/{}/resolve/{rev}/{}",from.repo,from.path),"name":leaf,"size":size,"digest":sha}})
 }
@@ -310,7 +334,10 @@ pub(crate) fn keep(old: &Value, mut new: Value) -> Value {
     if old["tag"] == new["tag"]
         && let (Some(old), Some(new)) = (old["files"].as_array(), new["files"].as_array_mut())
     {
-        for row in new.iter_mut().filter(|r| r["state"] == "unsure") {
+        for row in new
+            .iter_mut()
+            .filter(|r| r["state"] == "unsure" && r["trial"].is_null())
+        {
             if let Some(known) = old.iter().find(|x| x["url"] == row["url"]) {
                 *row = known.clone();
             }
@@ -335,8 +362,12 @@ enum State<'a> {
     Same(&'a Copy<'a>, &'a Value),
     Newer(&'a Copy<'a>, &'a Value),
     Gone,
-    Unsure,
+    Unsure(&'a Value),
     Unchecked,
+}
+// Version 0.46.32 saved a newer test build as a newer file.
+fn only_test(x: &Value) -> bool {
+    x["state"] == "newer" && x["test"] == true
 }
 impl<'a> Place<'a> {
     fn newest_copy(&'a self) -> &'a Copy<'a> {
@@ -363,7 +394,7 @@ impl<'a> Place<'a> {
         let mut rows = self.copies.iter().rev().map(|c| (c, row(c)));
         if let Some((c, x)) = rows
             .clone()
-            .find(|(c, x)| found["tag"] == c.tag || x["state"] == "same")
+            .find(|(c, x)| found["tag"] == c.tag || x["state"] == "same" || only_test(x))
         {
             return State::Same(c, x);
         }
@@ -375,12 +406,14 @@ impl<'a> Place<'a> {
                 .iter()
                 .find(|c| next["url"] == c.file.url || next["digest"] == c.file.digest)
             {
-                Some(c) => State::Same(c, &Value::Null),
+                // Its own answer still counts when the check knew it already.
+                Some(c) if row(c)["state"] == "unsure" => State::Unsure(row(c)),
+                Some(c) => State::Same(c, row(c)),
                 None => State::Newer(self.newest_copy(), x),
             };
         }
-        if rows.clone().any(|(_, x)| x["state"] == "unsure") {
-            State::Unsure
+        if let Some((_, x)) = rows.clone().find(|(_, x)| x["state"] == "unsure") {
+            State::Unsure(x)
         } else if rows.any(|(_, x)| x["state"].is_string()) {
             State::Gone
         } else {
@@ -447,7 +480,17 @@ impl<'a> Line<'a> {
     fn result(&self, observations: &Value) -> Value {
         let mut sources: Vec<&str> = Vec::new();
         let (mut files, mut gone) = (Vec::new(), Vec::new());
-        let (mut have, mut newest, mut later) = (Value::Null, Value::Null, Value::Null);
+        let (mut have, mut newest) = (Value::Null, Value::Null);
+        // The newest version without this file, and a test build that has it.
+        let (mut later, mut trial) = (Value::Null, Value::Null);
+        let mut also = |x: &Value| {
+            let test = &x[if only_test(x) { "tag" } else { "trial" }];
+            for (kept, found) in [(&mut later, &x["later"]), (&mut trial, test)] {
+                if !found.is_null() {
+                    *kept = found.clone();
+                }
+            }
+        };
         let (mut unchecked, mut unsure) = (false, false);
         let (mut at, mut failed) = (Value::Null, Value::Null);
         for place in &self.places {
@@ -479,19 +522,20 @@ impl<'a> Line<'a> {
                     if newest.is_null() || c.id != self.item.id {
                         newest = copy(c);
                     }
-                    if !x["later"].is_null() {
-                        later = x["later"].clone();
-                    }
+                    also(x);
                 }
                 State::Newer(c, x) => {
                     if have.is_null() {
                         have = copy(c);
                     }
                     files.push(json!({"source":place.source,"name":x["next"]["name"],"size":x["next"]["size"],"url":x["next"]["url"],
-                        "tag":if place.github {x["tag"].clone()} else {Value::Null},"published":x["published"],"test":x["test"],"add":x["add"]}));
+                        "tag":if place.github {x["tag"].clone()} else {Value::Null},"published":x["published"],"add":x["add"]}));
                 }
                 State::Gone => gone.push(place.copies[0].file.filename()),
-                State::Unsure => unsure = true,
+                State::Unsure(x) => {
+                    unsure = true;
+                    also(x);
+                }
                 State::Unchecked => unchecked = true,
             }
         }
@@ -507,7 +551,7 @@ impl<'a> Line<'a> {
             "same"
         };
         let mut row = json!({"id":self.item.id,"added":self.added,"sources":sources,"state":state,"at":at,"failed":failed,
-            "have":have,"newest":newest,"later":later,"files":files,"gone":gone});
+            "have":have,"newest":newest,"later":later,"trial":trial,"files":files,"gone":gone});
         if self.item.group == "extras" {
             row["item"] = json!({"id":self.item.id,"name":self.item.name,"role":self.item.role,"link":self.item.link});
         }
@@ -805,8 +849,8 @@ mod tests {
         assert_eq!(found["tag"], "v0.40.26");
         let row = &found["files"][0];
         assert_eq!(
-            (&row["state"], &row["add"], &row["test"]),
-            (&json!("newer"), &json!(true), &json!(false))
+            (&row["state"], &row["add"]),
+            (&json!("newer"), &json!(true))
         );
         assert_eq!(row["next"]["name"], names[0]);
         assert_eq!(row["next"]["digest"], digest("v0.40.26", names[0]));
@@ -887,14 +931,13 @@ mod tests {
         assert!(!open);
         assert_eq!(found["files"][0]["state"], "same");
         assert_eq!(found["files"][0]["later"], "v1.9.6");
-        // A newer test build is reported, but never offered as a download.
+        // A newer version is out, but only test builds have the file. No thumbs up.
         let list = json!([build("b6010", "2026-12-02T10:00:00Z"), latest, mine]);
         let row = github(&[&own], &latest, Some(&list)).0["files"][0].clone();
         assert_eq!(
-            (&row["state"], &row["tag"]),
-            (&json!("newer"), &json!("b6010"))
+            (&row["state"], &row["later"], &row["trial"]),
+            (&json!("unsure"), &json!("v1.9.6"), &json!("b6010"))
         );
-        assert_eq!((&row["test"], &row["add"]), (&json!(true), &json!(false)));
         // A normal version with the file wins over an even newer test build.
         let list = json!([
             build("b6010", "2026-12-02T10:00:00Z"),
@@ -904,12 +947,13 @@ mod tests {
         ]);
         let row = github(&[&own], &latest, Some(&list)).0["files"][0].clone();
         assert_eq!((&row["tag"], &row["add"]), (&json!("b5950"), &json!(true)));
-        // Older than the whole list: the newest matching file still counts.
+        // Older than the whole list, and only a test build has the file.
         let list = json!([latest, build("b5907", "2026-11-20")]);
         let ancient = program(repo, "b100", names[0], 'a');
+        let row = github(&[&ancient], &latest, Some(&list)).0["files"][0].clone();
         assert_eq!(
-            github(&[&ancient], &latest, Some(&list)).0["files"][0]["tag"],
-            "b5907"
+            (&row["state"], &row["trial"]),
+            (&json!("unsure"), &json!("b5907"))
         );
         // A draft is not a release, and nothing here has the file.
         let mut draft = build("b7000", "2026-12-03");
@@ -927,6 +971,75 @@ mod tests {
             github(&[&ahead], &old, Some(&list)).0["files"][0]["state"],
             "same"
         );
+    }
+
+    // llama.cpp publishes many test builds a day. Its normal version has no
+    // programs and names one of those builds, which is the saved one here.
+    #[test]
+    fn test_builds_never_make_a_saved_file_old() {
+        let repo = "ggml-org/llama.cpp";
+        let name = |tag: &str| format!("llama-{tag}-bin-win-cpu-x64.zip");
+        let own = program(repo, "b13368", &name("b13368"), 'a');
+        let build = |tag: &str, day: &str| {
+            let mut r = release(repo, tag, day, &[&name(tag)]);
+            r["prerelease"] = json!(true);
+            r
+        };
+        let latest = release(repo, "v1.2.0", "2026-12-16T10:52:54Z", &[]);
+        let recent = [
+            build("b13805", "2026-12-29T16:46:01Z"),
+            build("b13790", "2026-12-28T09:00:00Z"),
+        ];
+        let answer = |list: &[Value]| github(&[&own], &latest, Some(&json!(list))).0;
+        // The saved build is not on the list any more. Nothing is claimed yet.
+        let open = answer(&recent);
+        assert_eq!(open["files"][0]["state"], "unsure");
+        assert!(open["files"][0]["trial"].is_null());
+        assert_eq!(undated(&open), ["b13368"]);
+        let dated = |day: &str| {
+            let mut all = recent.to_vec();
+            all.extend([build("b13368", day), latest.clone()]);
+            let found = answer(&all);
+            assert!(undated(&found).is_empty());
+            found["files"][0].clone()
+        };
+        let row = dated("2026-12-16T10:53:20Z");
+        assert_eq!(
+            (&row["state"], &row["later"], &row["trial"]),
+            (&json!("same"), &Value::Null, &json!("b13805"))
+        );
+        // The same build is not current once a normal version came after it.
+        let row = dated("2026-12-15T08:00:00Z");
+        assert_eq!(
+            (&row["state"], &row["later"], &row["trial"]),
+            (&json!("unsure"), &json!("v1.2.0"), &json!("b13805"))
+        );
+        // The page gets both names. A lighter lookup keeps this answer.
+        let catalog = catalog(vec![item("llama", "software", vec![own.clone()])]);
+        let shown = |row: &Value| {
+            let found = json!({"at":7,"tag":"v1.2.0","files":[row]});
+            let seen = json!([{"kind":"github","repo":repo,"available":true,"found":found}]);
+            lines(&catalog, &[], &seen)[0].clone()
+        };
+        let line = shown(&row);
+        assert_eq!(
+            (&line["state"], &line["later"], &line["trial"]),
+            (&json!("unsure"), &json!("v1.2.0"), &json!("b13805"))
+        );
+        let old = json!({"tag":"v1.2.0","files":[{"url":own.url,"state":"same"}]});
+        let new = |row: &Value| json!({"tag":"v1.2.0","files":[row]});
+        assert_eq!(keep(&old, new(&row))["files"][0]["state"], "unsure");
+        assert_eq!(keep(&old, open)["files"][0]["state"], "same");
+        // An answer saved by 0.46.32 is read the new way, without another check.
+        let line = shown(
+            &json!({"url":own.url,"state":"newer","tag":"b13805","test":true,"add":false,
+            "next":{"url":"https://github.com/x","name":name("b13805"),"size":9,"digest":"c"}}),
+        );
+        assert_eq!(
+            (&line["state"], &line["trial"], &line["files"]),
+            (&json!("same"), &json!("b13805"), &json!([]))
+        );
+        assert_eq!(line["newest"], json!({"id":"llama","tag":"b13368"}));
     }
 
     #[test]

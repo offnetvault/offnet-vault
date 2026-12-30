@@ -9,17 +9,17 @@ window.addEventListener('load',()=>setTimeout(async()=>{
    if($('#modal').open){const m=$('#modal');ok(m.scrollWidth<=m.clientWidth+1,name+' dialog overflow')}
  };
  const paintOf=s=>getComputedStyle($(s)),green=()=>{const probe=document.createElement('i');probe.style.color='var(--green)';document.body.append(probe);const c=getComputedStyle(probe).color;probe.remove();return c};
- // A small library: five saved titles, nothing added yet.
- const mine=['ollama','sd-win','whisper-win','piper','zimage'];
+ // A small library: six saved titles, nothing added yet.
+ const mine=['ollama','sd-win','whisper-win','llama-win','piper','zimage'];
  mock.library.rows.length=mock.discover.extras.length=0;mock.library.newer=[];
  for(const x of cat.items){const on=mine.includes(x.id);Object.assign(st.stats[x.id],{state:on?'ready':'missing',n:on?x.bytes:0,done:on?x.files.length:0,verified:on})}
- const at=1798575000,listed=(repo,tag,name,size,published)=>({source:'github:'+repo,name,size,url:'https://github.com/'+repo+'/releases/download/'+tag+'/'+name,tag,published,test:false,add:true});
+ const at=1798575000,listed=(repo,tag,name,size,published)=>({source:'github:'+repo,name,size,url:'https://github.com/'+repo+'/releases/download/'+tag+'/'+name,tag,published,add:true});
  const ollama='ollama/ollama',sd='leejet/stable-diffusion.cpp',fresh=[
    listed(ollama,'v0.40.26','ollama-windows-amd64-rocm.zip',344537155,'2026-12-24T04:43:37Z'),listed(ollama,'v0.40.26','ollama-windows-amd64.zip',1812044673,'2026-12-24T04:43:37Z')];
  const results={
    ollama:{state:'newer',have:{id:'ollama',tag:'v0.40.25'},files:fresh},
    'sd-win':{state:'newer',have:{id:'sd-win',tag:'master-1281-b76a6c3'},files:[listed(sd,'master-1352-400a530','sd-master-400a530-bin-win-vulkan-x64.zip',23999917,'2026-12-27T17:04:22Z')]},
-   'whisper-win':{state:'same',newest:{id:'whisper-win',tag:'b5907'},later:'v1.9.6'},piper:{state:'same',newest:{id:'piper',tag:null}},zimage:{state:'same',newest:{id:'zimage',tag:null}}
+   'whisper-win':{state:'same',newest:{id:'whisper-win',tag:'b5907'},later:'v1.9.6'},'llama-win':{state:'same',newest:{id:'llama-win',tag:'b13368'},trial:'b13805'},piper:{state:'same',newest:{id:'piper',tag:null}},zimage:{state:'same',newest:{id:'zimage',tag:null}}
  };
  const line=id=>mock.discover.newer.find(x=>x.id===id);
  const base=window.fetch,asked=[],fetched=[];
@@ -77,16 +77,16 @@ window.addEventListener('load',()=>setTimeout(async()=>{
   if(captureStep==='start')return;
   const before=sampleCalls.length;
   click('[data-act="reviewChecks"]');await wait();fit('question');
-  ok(sampleCalls.length===before&&/Check 7 projects\?/.test(text())&&text().includes(ollama)&&/IP address/.test(text())&&/No files download/.test(text()),'question first '+text().slice(0,30));
+  ok(sampleCalls.length===before&&/Check 8 projects\?/.test(text())&&text().includes(ollama)&&/IP address/.test(text())&&/No files download/.test(text()),'question first '+text().slice(0,30));
   if(captureStep==='question')return;
   // One project doesn't answer. Progress and Stop stay visible meanwhile.
   const lost=line('zimage').sources.at(-1);fail={[lost]:'connection'};
   let release;hold=new Promise(r=>release=r);
   click('#modal [data-act="runChecks"]');await wait();
-  ok(!$('#modal').open&&/Checking 1 of 7/.test($('#checkStatus').innerText)&&$('#checkStatus .bar')&&$('#checkStatus [data-act="stopChecks"]')&&!$('#panel [data-act="reviewChecks"]')&&$('.nvTop h2').innerText==='Checking…','progress in place');fit('running');
+  ok(!$('#modal').open&&/Checking 1 of 8/.test($('#checkStatus').innerText)&&$('#checkStatus .bar')&&$('#checkStatus [data-act="stopChecks"]')&&!$('#panel [data-act="reviewChecks"]')&&$('.nvTop h2').innerText==='Checking…','progress in place');fit('running');
   if(captureStep==='running')return;
   hold=null;release();await wait(250);
-  ok(asked.length===7&&new Set(asked).size===7,'each project once '+asked.length);
+  ok(asked.length===8&&new Set(asked).size===8,'each project once '+asked.length);
   ok($('.nvTop').classList.contains('newer')&&$('.nvTop h2').innerText==='2 newer versions'&&/2 newer versions found\. 1 project couldn.t be checked/.test($('#toast').innerText)&&!$('#checkStatus').innerText,'clear answer '+$('#toast').innerText);
   ok(paintOf('.nvTop h2').color===green()&&paintOf('.nvRow .nvMark.newer').backgroundColor===green(),'newer is green');
   const entry=$('#nav [data-id="updates"]');
@@ -94,12 +94,13 @@ window.addEventListener('load',()=>setTimeout(async()=>{
   const rows=$$('#monitorRows .nvRow'),row=name=>rows.find(r=>r.innerText.includes(name));
   ok(rows[0].classList.contains('newer')&&rows[1].classList.contains('newer')&&!rows[2].classList.contains('newer'),'newer first');
   ok(/You have v0\.40\.25 · New: v0\.40\.26 from .*2026 · 2\.16 GB/.test(row('Ollama').innerText)&&row('Ollama').querySelector('.primary[data-act="newer-get"]'),'what is new '+row('Ollama').innerText);
-  for(const name of ['Piper','whisper.cpp']){
+  for(const name of ['Piper','whisper.cpp','llama.cpp']){
     const mark=row(name).querySelector('.nvMark');
     ok(mark.innerText==='Up to date'&&mark.innerHTML.includes(glyphs.thumb)&&mark.getBoundingClientRect().height>20&&getComputedStyle(mark).backgroundColor!==green()&&!row(name).querySelector('[data-act="newer-get"]'),name+' thumbs up')
   }
   ok(/v1\.9\.6 is out, but it has no file like this one/.test(row('whisper.cpp').innerText)&&/Couldn.t check/.test(row('Z-Image').innerText)&&/No answer from Hugging Face/.test(row('Z-Image').innerText),'plain reasons');
-  ok(/2 up to date/.test($('.nvChips').innerText)&&/1 couldn.t check/.test($('.nvChips').innerText)&&!/Different release|Unavailable|Baseline/.test(panelText()),'counts');fit('result');
+  ok(/You have b13368/.test(row('llama.cpp').innerText)&&/A test version, b13805, is out\. Vault doesn.t offer test versions/.test(row('llama.cpp').innerText),'a test version is only named '+row('llama.cpp').innerText);
+  ok(/3 up to date/.test($('.nvChips').innerText)&&/1 couldn.t check/.test($('.nvChips').innerText)&&!/Different release|Unavailable|Baseline/.test(panelText()),'counts');fit('result');
   if(captureStep==='light')document.body.classList.add('light');
   if(['result','light'].includes(captureStep))return;
   // Two refusals in a row: GitHub is left alone, the other site is still asked.

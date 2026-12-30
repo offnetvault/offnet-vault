@@ -2372,8 +2372,10 @@ async fn newer_program_is_saved_next_to_the_old_one() -> Result<()> {
         ]
     };
     // 0 and 1 are the newest version, 2 is a refusal, 3 a version without files.
+    // From 4 on the list only has test builds, so the saved versions need a date.
     let (stage, lists) = (Arc::new(AtomicUsize::new(0)), Arc::new(AtomicUsize::new(0)));
     let (now, asked) = (stage.clone(), lists.clone());
+    let (builds, dates) = (stage.clone(), stage.clone());
     let server = Router::new()
         .route("/repos/fixture/app",get(||async{Json(json!({"full_name":"fixture/app","id":301,"owner":{"login":"fixture","id":992},"fork":false,"archived":false}))}))
         .route("/repos/fixture/app/security-advisories", get(||async{Json(json!([]))}))
@@ -2382,14 +2384,37 @@ async fn newer_program_is_saved_next_to_the_old_one() -> Result<()> {
             async move {
                 match step {
                     2 => StatusCode::FORBIDDEN.into_response(),
-                    3 => Json(all()[2].clone()).into_response(),
-                    n => Json(all()[n].clone()).into_response(),
+                    n => Json(all()[n.min(2)].clone()).into_response(),
                 }
             }
         }))
         .route("/repos/fixture/app/releases",get(move||{
             asked.fetch_add(1, SeqCst);
-            async move { Json(json!(all())) }
+            let step = builds.load(SeqCst);
+            async move {
+                let mut list = json!(all());
+                if step > 3 {
+                    list = json!([release("9.1", "2026-12-28", true), release("9.0", "2026-12-27", true)]);
+                    for x in list.as_array_mut().unwrap() {
+                        x["prerelease"] = json!(true);
+                    }
+                }
+                Json(list)
+            }
+        }))
+        // In step 5 the second version came out after the newest one. In step 6 it is
+        // gone, and in step 7 the answer is about another version.
+        .route("/repos/fixture/app/releases/tags/{tag}",get(move|Path(tag):Path<String>|{
+            let step = dates.load(SeqCst);
+            async move {
+                match (tag.as_str(), step) {
+                    (_, 6) => StatusCode::NOT_FOUND.into_response(),
+                    (_, 7) => Json(all()[0].clone()).into_response(),
+                    ("v2.0", 5) => Json(release("2.0", "2026-12-02", true)).into_response(),
+                    ("v2.0", _) => Json(all()[1].clone()).into_response(),
+                    _ => Json(all()[0].clone()).into_response(),
+                }
+            }
         }))
         .route("/fixture/app/releases/download/{tag}/{name}",get(|Path((tag,_)):Path<(String,String)>|async move{
             format!("program {}", &tag[1..])
@@ -2505,6 +2530,29 @@ async fn newer_program_is_saved_next_to_the_old_one() -> Result<()> {
     // Looking at that version again doesn't repeat the request or lose the answer.
     discover::command(&app, &look).await?;
     assert_eq!((lists.load(SeqCst), &row()?["later"]), (1, &json!("v3.0")));
+    // Test builds never turn a title green. A saved version that came out after the
+    // newest normal one is up to date, and a failed lookup keeps that answer.
+    for (step, state, later) in [
+        (4, "unsure", json!("v3.0")),
+        (5, "same", Value::Null),
+        (6, "same", Value::Null),
+        (7, "same", Value::Null),
+    ] {
+        stage.store(step, SeqCst);
+        discover::command(&app, &check).await?;
+        let line = row()?;
+        assert_eq!(
+            (&line["state"], &line["later"], &line["trial"]),
+            (&json!(state), &later, &json!("v9.1")),
+            "step {step}"
+        );
+        assert!(
+            discover::shelf(&app)?["newer"]
+                .as_array()
+                .unwrap()
+                .is_empty()
+        );
+    }
     server.abort();
     Ok(())
 }

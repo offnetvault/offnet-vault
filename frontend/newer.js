@@ -45,6 +45,8 @@ function newerReason(x){
   server:site+' had a problem. Try again later.',daily:'Your daily download limit is reached.',
   connection:'No answer from '+site+'. Check your connection, then try again.'}[x.failed]||site+' sent an answer Vault can’t use. Try again later.'
 }
+// Test versions never count as newer. They are only named.
+const newerTrial=x=>x.trial?'A test version, '+x.trial+', is out. Vault doesn’t offer test versions.':'';
 // What is new, in one line. A model page has no version numbers.
 function newerWhat(x){
  const f=x.files[0],day=newerDay(f.published),many=x.files.length>1;
@@ -56,8 +58,7 @@ function newerHave(copy){
  return {disk:'You have ',queue:'In Downloads: ',list:'On Vault’s list: '}[newerPlace(copy.id)]+copy.tag
 }
 function newerWhy(x){
- return x.files.find(f=>!f.add).test?'The publisher marks it as a test version, so Vault doesn’t offer it.':
-  x.sources[0].startsWith('models')?'Vault can only add GGUF files from Hugging Face. Open Details for the project page.':
+ return x.sources[0].startsWith('models')?'Vault can only add GGUF files from Hugging Face. Open Details for the project page.':
   'The project lists no checksum for it, so Vault can’t add it. Open Details for the project page.'
 }
 function newerText(x,key){
@@ -65,8 +66,8 @@ function newerText(x,key){
  const lines=key==='newer'?[[newerHave(x.have),newerWhat(x),bytes?size(bytes):''].filter(Boolean).join(' · '),many===x.files.length?'':(many?'Vault can add '+many+' of these '+x.files.length+' files. ':'')+newerWhy(x)]:
   key==='queue'?['The newest version is in Downloads.']:
   key==='gone'?['The publisher removed '+(x.gone.length>1?x.gone.length+' of these files':'this file')+'. Keep your copy.']:
-  key==='unsure'?['The website doesn’t show enough details to compare this one.']:
-  key==='same'?[have||(newerPlace(x.id)==='disk'?'Your files match the website.':'Vault’s list matches the website.'),x.later?'Version '+x.later+' is out, but it has no file like this one.':'']:
+  key==='unsure'?[x.trial?'Version '+x.later+' is out, but only test versions such as '+x.trial+' have a file like yours. Vault doesn’t offer those.':'The website doesn’t show enough details to compare this one.']:
+  key==='same'?[have||(newerPlace(x.id)==='disk'?'Your files match the website.':'Vault’s list matches the website.'),x.later?'Version '+x.later+' is out, but it has no file like this one.':'',newerTrial(x)]:
   key==='failed'?[newerReason(x),x.state==='same'?'It was up to date at the check before.':'']:[have];
  if(key==='newer'&&x.failed!==null)lines.push('The last check didn’t work. '+newerReason(x));
  return lines.filter(Boolean)
