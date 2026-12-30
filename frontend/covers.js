@@ -11,7 +11,7 @@ function coverPicture(x,option,preview=''){
  const name=option.choice,art=coverFamilies.findIndex(row=>'art:'+row[0]===name);
  const f=coverIndex.get(x.id);
  const tag=f?'<span class="familyName">'+esc(f.name)+'</span>':'';
- if(art>=0)return '<span class="familyScene scene'+art+'" aria-hidden="true"></span>'+tag;
+ if(art>=0)return '<span class="'+sceneClass(art)+'" aria-hidden="true"></span>'+tag;
  if(/^image:[a-f0-9]{64}$/.test(name)||preview){
    const src=preview||'/api/covers/'+name.slice(6);
    const position=[option.x,option.y].map(v=>Number.isInteger(v)&&v>=0&&v<=100?v+'%':'50%').join(' ');
@@ -45,7 +45,7 @@ function showCoverEditor(id){
  const x=by[id],f=coverIndex.get(id),members=f?coverFamilies[f.index][2].split(' '):[id];
  const choices=coverState().choices,revision=coverState().revision;
  const overrides=members.filter(k=>choices[k]).length;
- const names=coverFamilies.map(([family,scene],i)=>'<button type="button" class="artTile" data-art-index="'+i+'" aria-label="'+esc(scene)+'" title="'+esc(scene)+'"><span class="familyScene scene'+i+'"></span><span>'+esc(family)+'</span></button>').join('');
+ const names=coverFamilies.map(([family,scene],i)=>'<button type="button" class="artTile" data-art-index="'+i+'" aria-label="'+esc(scene)+'" title="'+esc(scene)+'"><span class="'+sceneClass(i)+'"></span><span>'+esc(family)+'</span></button>').join('');
  const familyControl=f?'<div class="coverScope" role="group" aria-label="Apply cover to">'+
    '<button type="button" id="coverSingle">This item</button><button type="button" id="coverFamily">'+esc(f.name)+' family · '+members.length+'</button></div>':'';
  show('<section class="coverEditor"><div class="label">Library artwork</div><h2>Edit cover</h2>'+

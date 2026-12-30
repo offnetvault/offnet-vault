@@ -1,6 +1,10 @@
 /* The Obsidian Amber look: a clean side menu, a landscape behind My library and
    brushed titanium behind every other page. */
 :root{--rim:#ffffff1f}
+/* The landscape grows with the window, but never past half of its height. On wider
+   screens it keeps its shape at the right and fades into black at the left, so the
+   sunset and the whole road stay in view. */
+body{--hero:clamp(390px,min(26.5vw,max(47vh,440px)),900px);--scene:max(min(100%,calc(var(--hero)*3.45)),calc(var(--hero)*3))}
 body{--rim:#ffffff1f;--glass:color-mix(in srgb,var(--panel) 80%,transparent)}
 body.light{--rim:#0000001f;--glass:color-mix(in srgb,var(--panel) 80%,transparent)}
 @media(min-width:1181px){body{--w:246px}}
@@ -89,8 +93,15 @@ body.light :is(.hubBar,.storeTabs) button[aria-pressed=true]{box-shadow:inset 0 
 .viewPanel>button:hover{background:var(--hover)}
 
 /* My library */
-body.scene main::before{content:"";position:absolute;z-index:-1;top:0;left:var(--w);right:0;height:clamp(390px,26.5vw,640px);pointer-events:none;
- background:linear-gradient(0deg,var(--bg) 0,color-mix(in srgb,var(--bg) 62%,transparent) 15%,transparent 42%),linear-gradient(90deg,#050607e8,#05060794 30%,transparent 58%),url(/pictures/library-header.webp) 100% 42%/cover no-repeat}
+body.scene main::before{content:"";position:absolute;z-index:-1;top:0;left:var(--w);right:0;height:var(--hero);pointer-events:none;
+ background:linear-gradient(0deg,var(--bg) 0,color-mix(in srgb,var(--bg) 62%,transparent) 15%,transparent 42%),linear-gradient(90deg,#050607e8,#05060794 30%,transparent 58%),linear-gradient(90deg,#050607,transparent 18%) 100% 0/var(--scene) 100% no-repeat,url(/pictures/library-header.webp) 100% 42%/var(--scene) auto no-repeat,#050607}
+/* In the light theme the landscape stays dark behind the tabs and only its last edge fades. */
+body.light.scene main::before{background-image:linear-gradient(0deg,var(--bg),transparent 11%),linear-gradient(0deg,#05060794,transparent 42%),linear-gradient(90deg,#050607e8,#05060794 30%,transparent 58%),linear-gradient(90deg,#050607,transparent 18%),url(/pictures/library-header.webp);background-size:auto,auto,auto,var(--scene) 100%,var(--scene) auto;background-position:0 0,0 0,0 0,100% 0,100% 42%;background-repeat:no-repeat}
+body.light.scene #libraryRow{border-color:#ffffff38}
+body.light.scene #libraryRow option{color:var(--text)}
+body.light.scene #libraryRow :is(.hubBar button,.storeTabs button,.sortBy,.sortBy select,.viewMenu>summary){color:#f3e4d0}
+body.light.scene #libraryRow :is(.hubBar,.storeTabs) button:hover{color:#f3b26d}
+body.light.scene #libraryRow :is(.hubBar,.storeTabs) button[aria-pressed=true]{color:#fff6e8;box-shadow:inset 0 -3px #f3b26d}
 body.scene #heading{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 body.scene :is(#search,#policy){color:#f8ead8;background:#0b0b0bad;border-color:#ffffff4d}
 body.scene #search :is(input,input::placeholder){color:#f8ead8}
@@ -99,13 +110,13 @@ body.scene #policy.online{color:#62d6a5}
 body.scene #policy.restricted{color:#f3b26d}
 body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications){color:#f8ead8}
 body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{color:#f3b26d;background:#ffffff1c}
-#hero.savedHero{display:block;overflow:visible;min-height:0;border-radius:0;background:none;color:#f8ead8;padding:clamp(6px,1.3vw,30px) 0 clamp(26px,2.9vw,64px)}
-.sceneTitle{margin:0;font-size:clamp(38px,3.95vw,74px);font-weight:700;line-height:1.12;letter-spacing:-.035em;color:#fbf0de}
-.sceneFacts{display:flex;flex-wrap:wrap;gap:4px 0;margin:14px 0 24px;font-size:clamp(15px,1.06vw,20px);color:#f0e2cf}
+#hero.savedHero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:visible;min-height:calc(var(--hero) - 234px);border-radius:0;background:none;color:#f8ead8;padding:clamp(6px,1.3vw,30px) 0 clamp(26px,2.1vw,44px)}
+.sceneTitle{margin:0;font-size:clamp(38px,min(3.95vw,7.1vh),104px);font-weight:700;line-height:1.12;letter-spacing:-.035em;color:#fbf0de}
+.sceneFacts{display:flex;flex-wrap:wrap;gap:4px 0;margin:.7em 0 1.2em;font-size:clamp(15px,1.06vw,26px);color:#f0e2cf}
 .sceneFacts i{font-style:normal;margin:0 20px;color:#cdbfae}
 #hero:not(.savedHero){margin-bottom:14px}
 #hero.savedHero .feature{padding:0;width:auto}
-#hero.savedHero h2.sceneTitle{margin:0;font-size:clamp(34px,3.95vw,74px);font-weight:700;letter-spacing:-.035em}
+#hero.savedHero h2.sceneTitle{margin:0;font-size:clamp(34px,min(3.95vw,7.1vh),104px);font-weight:700;letter-spacing:-.035em}
 #hero.savedHero .feature .sceneFacts{display:block;max-width:31em;line-height:1.5}
 #hero.savedHero .actions{margin:0;gap:12px}
 #hero.savedHero .actions button{color:#f8ead8;background:#0b0b0b80;border-color:#ffffff66;min-height:42px;padding:0 20px;font-weight:500;border-radius:8px}
@@ -115,7 +126,9 @@ body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{col
 #hero.savedHero .actions .attention{border-color:transparent;background:none;color:#f3b26d;padding:0 8px}
 
 /* Covers */
-#shelf.grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(238px,100%),1fr))}
+#shelf.grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(clamp(238px,9vw,330px),100%),1fr))}
+/* Covers may fill a very wide screen. Text and rows stay close enough to read. */
+:is(#panel,#downloads,#transfer,#finder,#shelf:not(.grid)){max-width:3100px}
 .grid .card{border-radius:8px;border-color:var(--rim);background:#121110;transition:border-color .16s}
 .grid .card:hover{transform:none}
 .grid .card:is(:hover,:focus-within){border-color:#f3b26d;box-shadow:0 0 0 1px #f3b26d}
@@ -140,9 +153,14 @@ body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{col
 /* Drawn covers stand in until a picture exists. Keep them as dark as the rest. */
 .grid :is(canvas,.familyScene:not(.photo),.dlArt){filter:brightness(.66) saturate(.85)}
 .familyScene.photo{background-image:var(--small)}
+/* These pictures are dark at the bottom already, so the sculpture keeps its light. */
+.grid .cover:has(.photo)::after{background:linear-gradient(0deg,#070707e6,#070707b3 20%,#07070733 36%,transparent 48%)}
 .banner .familyScene.photo,.coverStage .familyScene.photo{background-image:var(--large)}
-.banner{height:clamp(175px,24vh,250px)}
+.banner{height:clamp(160px,24vh,250px)}
+/* Tall enough for the whole sculpture, from its tip to the floor it stands on. */
+.banner:has(.photo){height:clamp(170px,min(58vw,36vh),340px)}
 .banner .familyScene{background-position:50% 40%}
+.banner .familyScene.photo{background-position:50% 5%}
 
 /* Panels sit on the titanium like dark glass */
 .section,.pack,.activity,.archiveMeasures>div,#finder{background-color:var(--glass);border-color:var(--rim)}
@@ -152,17 +170,16 @@ body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{col
 @media(max-width:1060px){#libraryRow{flex-direction:column;align-items:stretch;gap:0}#libraryRow #toolbar{margin-left:auto}}
 @media(max-width:940px){aside{width:246px}body.scene main::before{left:0}}
 @media(max-width:720px){
- body.scene main::before{height:clamp(420px,72vw,520px)}
+ body{--hero:clamp(420px,72vw,520px)}
  body.scene main::before{box-shadow:inset 0 0 0 100vmax #05060766}
  header :is(#supportBtn,#mode,#helpBtn,#notifications,#menu){width:36px;height:38px}
  header #heading{margin-right:0}
  body.scene header #helpBtn{justify-self:end}
- #hero.savedHero{padding:16px 0 22px}
+ #hero.savedHero{min-height:0;padding:16px 0 22px}
  .sceneFacts i{margin:0 10px}
  #toolbar .tools{flex-wrap:wrap;width:100%;justify-content:flex-end}
  #toolbar .tools>select{flex:1 1 130px;max-width:none}
  :is(.hubBar,.storeTabs){gap:0 18px}:is(.hubBar,.storeTabs) button{min-height:40px;font-size:14px}
- .banner{height:175px}
 }
 @media(max-width:480px){
  #shelf.grid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}

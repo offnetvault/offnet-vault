@@ -45,7 +45,7 @@ aside{position:fixed;inset:0 auto 0 0;width:var(--w);background:var(--side);bord
 .word{display:block;width:100%;max-width:184px;height:auto;fill:currentColor}
 nav{margin-top:14px}
 .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);flex:none}
-main{margin-left:var(--w);padding:0 clamp(24px,3.1vw,68px) 64px;max-width:2020px}
+main{margin-left:var(--w);padding:0 clamp(24px,3.1vw,68px) 64px}
 header{height:94px;display:flex;align-items:center;gap:14px}
 .search{display:flex;align-items:center;gap:11px;padding:0 13px;background:var(--panel);height:42px;border-radius:11px;border:1px solid var(--line);color:var(--sub);font-size:14px}
 .search:focus-within{border-color:var(--accent)}

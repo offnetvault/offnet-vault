@@ -160,7 +160,7 @@ function toggleAddition(id){
 function additionCard(x){
  const m=x.info,model=x.type==='ai',label=model?m.kind==='Vision adapter'||m.kind==='Helper file'?m.kind:m.owner+(x.vision?' · vision':''):'GitHub · '+m.owner;
  const badge=x.check.level==='warning'?'Review required':x.check.status==='verified'?'Hash matched':'On disk';
- const own=builtPicture(x),artwork=own?photo(own):model&&m.index>=0?'<span class="familyScene scene'+m.index+'"></span>':deckArt({info:m});
+ const own=builtPicture(x),artwork=own?photo(own):model&&m.index>=0?'<span class="'+sceneClass(m.index)+'"></span>':deckArt({info:m});
  return '<article class="card externalCard"><button data-act="shelfReview" data-id="'+esc(x.id)+'" class="item" title="'+esc(x.name+' '+m.variant)+'"><div class="cover externalCover">'+artwork+
     '<span class="familyName">'+esc(model?m.index>=0?m.family:m.title.split(' ')[0]:'GitHub')+'</span></div><div class="info">'+
     '<div class="captionLine"><span class="eyebrow">'+esc(label)+'</span>'+(m.variant?'<span class="weightTag">'+esc(m.variant)+'</span>':'')+'</div>'+

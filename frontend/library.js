@@ -51,6 +51,8 @@ function builtPicture(x){
 function photo(name){
  return '<span class="familyScene photo" style="--small:url('+pictureURL(name,true)+');--large:url('+pictureURL(name)+')" aria-hidden="true"></span>'
 }
+// A family with its own picture is shown like any other picture, not dimmed like a drawing.
+function sceneClass(i){return 'familyScene scene'+i+(familyPicture(coverFamilies[i][0])?' photo':'')}
 function initLibrary(){
  // Cache one local background per family. An SVG <use> tree per card
  // would be rebuilt whenever sorting or filtering reattaches the card.
@@ -59,7 +61,7 @@ function initLibrary(){
  sheet.textContent=coverFamilies.map((row,i)=>{
    const image=illustration(i,row).replace('<symbol ','<svg xmlns="http://www.w3.org/2000/svg" ').replace('</symbol>','</svg>');
    const own=familyPicture(row[0]);
-   return own?'.scene'+i+'{background-image:url('+pictureURL(own,true)+')}.banner .scene'+i+',.coverStage .scene'+i+'{background-image:url('+pictureURL(own)+')}':
+   return own?'.scene'+i+'{--small:url('+pictureURL(own,true)+');--large:url('+pictureURL(own)+')}':
     '.scene'+i+'{background-image:url("data:image/svg+xml,'+encodeURIComponent(image)+'")}'
  }).join('\n');
  document.head.appendChild(sheet);
@@ -68,7 +70,7 @@ function initLibrary(){
 }
 function familyScene(x){
  const f=coverIndex.get(x.id)??(Number.isInteger(x.index)&&coverFamilies[x.index]?{index:x.index,name:coverFamilies[x.index][0]}:null);
- const pic=f?'<span class="familyScene scene'+f.index+'" aria-hidden="true"></span>':
+ const pic=f?'<span class="'+sceneClass(f.index)+'" aria-hidden="true"></span>':
   '<span class="otherScene">'+icon('ai',44)+'</span>';
  return pic+'<span class="familyName">'+esc(f?.name||'Other model')+'</span>'
 }
