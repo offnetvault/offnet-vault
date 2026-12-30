@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.49.0','Every cover is a picture','AI models are sculptures, books are places and old things, and programs are technical objects. Vault opens with a round vault door. The pictures come with the app, so nothing is loaded from the internet.'],
  ['0.48.1','Pictures fit every screen','On wide and 4K screens the whole window is used, and the sunset and the road stay in view. Pictures on the cards are brighter, details show the whole picture, and the tabs in the light theme are easier to read.'],
  ['0.48.0','A new look','My library opens on a mountain landscape, and the other pages sit on brushed titanium. The side menu is shorter: Storage, Computers, Network settings, App updates and Newer versions are together in Settings. Layout, filters, Recent and My groups are under View options.'],
  ['0.47.0','New name, new look','Offline Vault is now called OffNet Vault. It has a new logo and icon, and near black, amber and ivory colors on every page. Your library, settings and backups work as before.'],

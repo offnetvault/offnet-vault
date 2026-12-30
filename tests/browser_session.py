@@ -15,7 +15,7 @@ from browser_access import read_prompt, credential
 from setup import EXE, PROJECT, choice, confirm
 
 HEADER = "X-Vault-Session"
-PROGRAM = PROJECT/"dist/OffNet-Vault-0.48.1-Windows-x64/App/OffNetVault.exe" if "--kit" in sys.argv else EXE
+PROGRAM = PROJECT/"dist/OffNet-Vault-0.49.0-Windows-x64/App/OffNetVault.exe" if "--kit" in sys.argv else EXE
 
 
 def reader_boundaries(client, origin):

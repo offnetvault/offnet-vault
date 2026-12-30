@@ -1,4 +1,4 @@
-OFFNET VAULT 0.48.1  /  START HERE
+OFFNET VAULT 0.49.0  /  START HERE
 
 OffNet Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you

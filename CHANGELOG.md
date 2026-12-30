@@ -1,8 +1,17 @@
 # What changed
 
-## 0.48.1
+## 0.49.0
 
 The first version made for sharing.
+
+- Every title has a new picture. AI models are sculptures, books are places and old things, programs are technical objects. Your own covers stay as they are.
+- A round vault door shows while the app starts.
+- The other pages have a new brushed titanium background, in the dark and the light theme.
+- Lists and the cover editor show the whole object instead of cutting off its top.
+
+## 0.48.1
+
+Not published.
 
 - Wide, ultrawide and 4K screens are used in full. Before, a large part at the right stayed empty.
 - The mountain landscape grows with the window. The sunset and the road stay in view.
