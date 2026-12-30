@@ -1,4 +1,4 @@
-OFFNET VAULT  /  0.49.0   •   WINDOWS DESKTOP
+OFFNET VAULT  /  0.49.1   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -130,22 +130,22 @@ remain on this PC. The browser edition uses your browser's own recovery.
 
 Feedback and support
 
-Open the heart at the top or use Library guide > Feedback & issues.
-Choose feedback, a bug, a feature request or a security concern. Type a
-short description without private details. Select words and choose Hide
+Choose Report a problem at the bottom of the side menu. For feedback, a
+feature request or a security concern, choose Back there, or use Library
+guide > Feedback & issues. Type a short description without private details. Select words and choose Hide
 selected text to remove them. The preview also hides some sensitive lines.
 Check the whole text yourself. The filter can miss things. Including the
 app version is optional. Edit to make changes, or confirm the preview to
-save an unencrypted text file on this PC. Discarding clears the draft
+copy the text or save an unencrypted text file on this PC. Discarding clears the draft
 but keeps any files you already saved. Keep security concerns private.
-Each attempt needs your approval. If saving cannot start, the reviewed
+Each attempt needs your approval. If copying or saving cannot start, the reviewed
 text stays on screen. Check the box again to retry or copy the text to
 a local file. Look for the saved file before closing the draft.
 Vault sends nothing by itself. To send feedback, a bug or an idea, paste
 the text into a new issue on the GitHub page where you got OffNet Vault.
 That needs a free GitHub account, and everyone can read it. For a security
-concern, open Security there, then Report a vulnerability. There is no
-donation page yet.
+concern, open Security there, then Report a vulnerability. Donate, beside
+Report a problem, will show the donation page. There is none yet.
 
 App updates
 

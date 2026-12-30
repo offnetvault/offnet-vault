@@ -17,7 +17,7 @@ from desktop_session import begin, local_client
 
 
 @contextmanager
-def service(temp, *extra, exe=EXE, default=False, errors=None, expected="0.49.0"):
+def service(temp, *extra, exe=EXE, default=False, errors=None, expected="0.49.1"):
     state=[] if default else ["--state",temp/"profiles"]
     with subprocess.Popen([exe, "--desktop-host", *state, *extra],
             cwd=temp, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True,
@@ -196,7 +196,7 @@ if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="vault-first-") as folder:
         temp=Path(folder).resolve()
         if "--kit" in sys.argv:
-            folder=PROJECT/"dist/OffNet-Vault-0.49.0-Windows-x64/App"
+            folder=PROJECT/"dist/OffNet-Vault-0.49.1-Windows-x64/App"
             shutil.copytree(folder,temp/"App")
             exe=temp/"App/OffNetVault.exe"
             vault=temp/"OffNetVault"

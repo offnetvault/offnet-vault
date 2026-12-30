@@ -1,8 +1,16 @@
 # What changed
 
-## 0.49.0
+## 0.49.1
 
 The first version made for sharing.
+
+- Report a problem is at the bottom of the side menu and opens the form directly. You can copy the finished text, not only save it as a file. Vault still sends nothing by itself.
+- Donate is beside it. It replaces the heart at the top. There is no donation page yet.
+- On low screens, such as a small laptop, all entries of the side menu stay in view.
+
+## 0.49.0
+
+Not published.
 
 - Every title has a new picture. AI models are sculptures, books are places and old things, programs are technical objects. Your own covers stay as they are.
 - A round vault door shows while the app starts.
