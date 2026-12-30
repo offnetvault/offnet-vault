@@ -1,8 +1,17 @@
 # What changed
 
-## 0.46.34
+## 0.47.0
 
 The first version made for sharing.
+
+- The app is now called OffNet Vault. Before, it was Offline Vault. Your library, settings and saved lists work as before.
+- It has a new logo, a new icon and new colors: near black, charcoal, bronze, amber, gold and ivory. The covers use the same colors.
+- Setup can also copy your settings from an earlier Offline Vault.
+- New backups go to OffNetVault-Backup. A drive that already has an OfflineVault-Backup folder keeps using it.
+
+## 0.46.34
+
+Not published.
 
 - A test version no longer turns a title green in Newer versions. If yours is still the newest normal version, it gets a thumbs up, and a small line names the test version. Earlier checks are read the new way too, so you don't have to check again.
 - If a newer normal version is out but only test versions have your kind of file, the page says so instead of calling yours up to date.

@@ -12,10 +12,10 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 
 1. Download the ZIP from the [Releases page](../../../releases).
 2. Right-click it, choose **Extract All** and pick a folder such as Documents.
-3. Open **Offline Vault.exe**. Keep the **App** folder next to it.
+3. Open **OffNet Vault.exe**. Keep the **App** folder next to it.
 4. Choose **Create a Vault**. Pick a new folder for your library, outside the program folder. Already have a Vault? Pick its folder and the app offers to open it. Nothing in it has to be deleted.
 
-**Using the Setup file instead?** Open it, choose **Install**, then **Open now**. From then on, open Offline Vault from the Start menu.
+**Using the Setup file instead?** Open it, choose **Install**, then **Open now**. From then on, open OffNet Vault from the Start menu.
 
 ![Welcome screen](images/welcome.png)
 
@@ -39,7 +39,7 @@ Open **Newer versions**, switch to Online and choose **Check for newer versions*
 
 ## Move to a newer version of the app
 
-Your library is its own folder and stays where it is. Finish or pause downloads and close Offline Vault first.
+Your library is its own folder and stays where it is. Finish or pause downloads and close OffNet Vault first.
 
 **With the Setup file,** open the new one and choose **Install and copy my settings**. This brings your settings, favorites, queue and the items you added. If there are several older versions, pick the one you want to carry on with. The older version stays as it is.
 
@@ -64,7 +64,7 @@ Close the app and delete the program folder. If you used Setup, open the same Se
 In PowerShell, in the folder with the file:
 
 ```powershell
-Get-FileHash .\Offline-Vault-*-Windows-x64.zip
+Get-FileHash .\OffNet-Vault-*-Windows-x64.zip
 ```
 
 Compare the result with the matching `.sha256` file on the Releases page. If they differ, delete the file and download it again.

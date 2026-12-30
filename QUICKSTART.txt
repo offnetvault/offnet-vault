@@ -1,8 +1,8 @@
-OFFLINE VAULT  /  0.46.34   •   WINDOWS DESKTOP
+OFFNET VAULT  /  0.47.0   •   WINDOWS DESKTOP
 
 Getting started
 
-Open Offline Vault.exe. On a new installation, choose Create a Vault and
+Open OffNet Vault.exe. On a new installation, choose Create a Vault and
 review an empty folder on a local drive. Setup copies the built-in index.
 Only files you choose to download will take up library space. My library
 starts empty. Download & Store lists what you can save. AI models can be
@@ -140,7 +140,7 @@ Each attempt needs your approval. If saving cannot start, the reviewed
 text stays on screen. Check the box again to retry or copy the text to
 a local file. Look for the saved file before closing the draft.
 Vault sends nothing by itself. To send feedback, a bug or an idea, paste
-the text into a new issue on the GitHub page where you got Offline Vault.
+the text into a new issue on the GitHub page where you got OffNet Vault.
 That needs a free GitHub account, and everyone can read it. For a security
 concern, open Security there, then Report a vulnerability. There is no
 donation page yet.
@@ -157,7 +157,7 @@ shown. There is no online revocation check or malware scan.
 To compare a local package, hold Ctrl and select both the original ZIP
 and its .zip.sha256 file. Choose Check files. Check the source separately.
 A matching checksum cannot prove who made the ZIP. Newer versions are on
-the GitHub page where you got Offline Vault. Vault does not look for them
+the GitHub page where you got OffNet Vault. Vault does not look for them
 and never downloads or installs one by itself. Your saved models and
 programs have their own page, called Newer versions.
 
@@ -594,7 +594,7 @@ The final digest check is required before any file is published.
 Start in the extracted folder
 
   Preview desktop.cmd     Open the offline desktop preview for testing.
-  Offline Vault.exe       Open the regular library in a Windows app.
+  OffNet Vault.exe       Open the regular library in a Windows app.
 
 The desktop opens the familiar library in its own window. No terminal or
 browser tab is needed. Your library stays in place.
@@ -1020,7 +1020,7 @@ Reuse previous checks skips unchanged files with a matching record
 in this profile. It can miss hidden damage. Leave it off for a full
 check. New and resumed files always need a complete checksum.
 
-After you confirm, Vault copies to OfflineVault-Backup and preserves
+After you confirm, Vault copies to OffNetVault-Backup and preserves
 existing files. Conflicts stop the job. A paused backup is incomplete.
 Keep the drive connected until the job stops. Use Load selection in
 Backup history, choose the same drive and review again to resume.
@@ -1038,7 +1038,7 @@ from the library copy. Private settings and queues stay on this PC.
 Compare a backup with this library
 
 Open Backup & recovery > Restore files. Connect a different local
-drive with an OfflineVault-Backup folder. Choose it, select Find backups,
+drive with an OffNetVault-Backup folder. Choose it, select Find backups,
 then choose a list by date, size or ID and select Compare files. Only
 the selected drive is inspected for backup lists. Nothing is copied,
 run, queued or downloaded. Select Refresh drives after reconnecting.
@@ -1056,7 +1056,7 @@ This preview reads metadata and past records. It cannot confirm the
 contents of the files, the author or a list's source. Never use an
 unknown backup on the strength of a matching size or a checksum alone.
 
-Lists must be saved under OfflineVault-Backup/Kit/Sets. Up to 256
+Lists must be saved under OffNetVault-Backup/Kit/Sets. Up to 256
 directory entries and 64 MiB of lists are examined per search, with a
 limit of 8 MiB and 4,096 library files per list. Keep all backups if
 a list is incomplete or skipped.
@@ -1154,7 +1154,7 @@ A match cannot prove publisher identity. Check signatures independently.
 
 Regular service
 
-Use Open Vault.cmd for checked startup. Keep Offline Vault.exe in place.
+Use Open Vault.cmd for checked startup. Keep OffNet Vault.exe in place.
 Starting the service inside App directly skips the launcher's checks.
 The browser opens http://127.0.0.1:8747 on this PC. Keep the service running.
 To reopen it, use Open Vault.cmd from the same installation. If the port
@@ -1213,9 +1213,9 @@ The desktop requires Microsoft Edge WebView2. No Python setup is needed.
           stay in place. The desktop and your library do not open by
           themselves after installation. There is no automatic updater.
 
-Open Offline Vault.exe or the versioned Start menu shortcut. Create your
+Open OffNet Vault.exe or the versioned Start menu shortcut. Create your
 library in a separate folder outside the program. The desktop and browser
-scripts use Offline Vault.exe to check the service and six reader files
+scripts use OffNet Vault.exe to check the service and six reader files
 before starting. Keep the matching launcher and App folder together.
 If a check fails, stop and restore the matching program files. Leave the
 library and both settings folders in place. The checks cannot verify the
@@ -1254,7 +1254,7 @@ Removing a standalone copy
 Close both sessions and back up the library and private settings first.
 Move only the launcher, three launch scripts, START HERE.txt and the
 program files in App to a separate holding folder. The App program files
-are OfflineVault.exe, the six DLLs listed in SHA256SUMS.txt, that manifest,
+are OffNetVault.exe, the six DLLs listed in SHA256SUMS.txt, that manifest,
 QUICKSTART.txt, RUNTIME.txt and COPYING. Leave State, PreviewState, Vault
 folders, partial downloads and all other files in place. Remove only the
 shortcut for that version. The setup file does not register an automatic

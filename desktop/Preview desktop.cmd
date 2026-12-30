@@ -1,3 +1,3 @@
 @echo off
 setlocal
-start "" "%~dp0Offline Vault.exe" --preview
+start "" "%~dp0OffNet Vault.exe" --preview

@@ -808,8 +808,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "offline-vault"
-version = "0.46.34"
+name = "offnet-vault"
+version = "0.47.0"
 dependencies = [
  "anyhow",
  "axum",

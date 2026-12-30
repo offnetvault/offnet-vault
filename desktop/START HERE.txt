@@ -1,6 +1,6 @@
-OFFLINE VAULT 0.46.34  /  START HERE
+OFFNET VAULT 0.47.0  /  START HERE
 
-Offline Vault helps you find, save and use AI models, books and tools
+OffNet Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you
 review it and approve it.
 
@@ -14,8 +14,8 @@ WHAT YOU NEED
 
 THE FIRST TIME
 1. ZIP: extract the whole folder somewhere you can write, such as
-   Documents. Keep the App folder beside Offline Vault.exe.
-   Setup: open Offline Vault from the Start menu. You do not need the
+   Documents. Keep the App folder beside OffNet Vault.exe.
+   Setup: open OffNet Vault from the Start menu. You do not need the
    Setup file for that.
 2. Choose Create a Vault and pick a new folder for your library. Keep
    it outside the program folder. Already have a Vault? Pick its folder
@@ -72,7 +72,7 @@ GOOD TO KNOW
   and shows a temporary password. Never type your Windows password there.
 - To choose a different library, hold Shift while opening the app.
 
-Offline Vault is free software under the GNU GPL, version 3 or any later
+OffNet Vault is free software under the GNU GPL, version 3 or any later
 version. It comes with no warranty. The full text is in LICENSE.txt.
 Included software is listed in App\COPYING and App\THIRD-PARTY-NOTICES.txt.
 
