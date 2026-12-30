@@ -1,4 +1,4 @@
-OFFNET VAULT  /  0.47.0   •   WINDOWS DESKTOP
+OFFNET VAULT  /  0.48.0   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -51,8 +51,9 @@ Tour the app
 
 On the first idle launch, choose Start tour or Skip tour. Use Next and
 Back or the right and left arrow keys. Press Esc to leave at any step.
-Library guide > Replay tour works even after you skip. The regular app
-remembers your choice for this profile. The tour starts no transfers.
+Open the question mark at the top for Library guide. Replay tour works even
+after you skip. The regular app remembers your choice for this profile.
+The tour starts no transfers.
 
 Privacy and local data
 
@@ -64,9 +65,10 @@ library. Files, settings, history, downloads and verification stay intact.
 Other records can still contain paths. Choose Open a Vault on the same
 folder to use its profile again. Setup saves the location again.
 
-In My library > Recent, pause history, remove one item or confirm Clear
-history to clear recent items and reading positions. To change your start
-page, open Download & Store > Start here, check the box and choose a page.
+In My library, open View options at the right, then Recent. Pause history,
+remove one item or confirm Clear history to clear recent items and reading
+positions. To change your start page, open Download & Store > Start here,
+check the box and choose a page.
 
 Open Library guide > Privacy & local data. Even with automatic opening
 off, setup stores the folder location. Keep App\State, App\PreviewState
@@ -147,7 +149,7 @@ donation page yet.
 
 App updates
 
-Use App updates to see the installed version and recent changes. Choose
+Open Settings, then App updates to see the installed version and recent changes. Choose
 Check installed files to compare the service and six reader libraries.
 This check does not inspect your saved library or verify the publisher.
 Choose Check signatures for a separate offline Windows check of the
@@ -163,8 +165,9 @@ programs have their own page, called Newer versions.
 
 Newer versions
 
-Open Newer versions to see if your saved models and programs have a newer
-version. In Online mode, choose Check for newer versions. Look at the
+Open Settings, then Newer versions to see if your saved models and programs
+have a newer version. A green number in the menu shows how many were found.
+ In Online mode, choose Check for newer versions. Look at the
 project names, then choose Check now. A check downloads no files.
 Green means there is a newer version. A thumbs up means yours is up to
 date. Vault compares the exact files, so an edited web page alone does not
@@ -454,8 +457,8 @@ a publisher or change a model, its filename, its digest or a queue.
 
 Organize your library
 
-Choose the three layout buttons for Grid, List or Compact. Compact
-keeps the variant, file status and size visible in smaller rows.
+Open View options at the right of a list to choose Covers, List or Compact
+list. It also holds Recent, My groups and Save this view. Compact list keeps the variant, file status and size visible in smaller rows.
 Vault remembers your layout. Recently updated sorts by file changes.
 Recent shows the cards and articles you opened, newest first.
 
@@ -464,7 +467,7 @@ remembers one HTML article and its approximate scroll position.
 Use Continue reading in My library or Knowledge & books, or open Recent
 and choose an article. The book must be available in the local reader.
 Changing the window size or page layout can change the exact position.
-Use the bookmark button to keep an article in Favorites.
+Use the star button to keep an article in Favorites.
 The reader keeps links and resources within the current book. A link
 that leaves the book may be unavailable. Close the reader to switch books.
 

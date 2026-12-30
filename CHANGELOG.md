@@ -1,8 +1,19 @@
 # What changed
 
-## 0.47.0
+## 0.48.0
 
 The first version made for sharing.
+
+- My library opens on a mountain landscape. The other pages sit on dark brushed titanium. The light theme has its own version.
+- The side menu is shorter and has clear groups. Storage, Computers, Network settings, App updates and Newer versions are now together in Settings. A green number there shows how many newer versions a check found.
+- Several AI models and all page backgrounds have new pictures. They come with the app, so nothing is loaded from the internet.
+- Layout, filters, Recent, My groups and Save this view are together under View options at the right of a list.
+- The drive is shown once, at the bottom of the menu. Click it to open Storage.
+- Library guide moved to the question mark at the top. Favorites use a star.
+
+## 0.47.0
+
+Not published.
 
 - The app is now called OffNet Vault. Before, it was Offline Vault. Your library, settings and saved lists work as before.
 - It has a new logo, a new icon and new colors: near black, charcoal, bronze, amber, gold and ivory. The covers use the same colors.

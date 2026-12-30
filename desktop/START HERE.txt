@@ -1,4 +1,4 @@
-OFFNET VAULT 0.47.0  /  START HERE
+OFFNET VAULT 0.48.0  /  START HERE
 
 OffNet Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you
@@ -28,7 +28,8 @@ Changed your mind? Pause the download, then choose Cancel in Downloads. It
 asks first, then deletes what was saved so far.
 
 SEE WHAT IS NEWER
-Open Newer versions, switch to Online and choose Check for newer versions.
+Open Settings, then Newer versions. Switch to Online and choose Check for
+newer versions.
 Green means there is a newer version of something you saved. A thumbs up
 means yours is up to date. Get new version shows the source, size and
 folder before you approve. The copy you have stays where it is.
