@@ -1,8 +1,15 @@
 # What changed
 
-## 0.46.33
+## 0.46.34
 
 The first version made for sharing.
+
+- A test version no longer turns a title green in Newer versions. If yours is still the newest normal version, it gets a thumbs up, and a small line names the test version. Earlier checks are read the new way too, so you don't have to check again.
+- If a newer normal version is out but only test versions have your kind of file, the page says so instead of calling yours up to date.
+
+## 0.46.33
+
+Not published.
 
 - The bottom of Storage now shows only what you have saved, sorted by topic, with the space it takes. Items you added are included. Before, it compared your library with one large collection, so a new library showed a page of empty bars.
 - The calculator for copies of that collection is gone.

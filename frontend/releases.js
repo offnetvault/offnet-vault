@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.46.34','Green only for versions you can get','A test version no longer turns a title green in Newer versions. If yours is still the newest normal version, it gets a thumbs up, and a small line names the test version.'],
  ['0.46.33','Storage shows what you saved','The bottom of Storage now lists only what you have saved, sorted by topic, with the space it takes. The things you added yourself are included.'],
  ['0.46.32','See what is newer','Project updates is now called Newer versions. After a check, green means there is a newer version, and a thumbs up means yours is up to date. Get new version opens it in Download & Store. You review the source, size and folder first, and your old copy stays.'],
  ['0.46.31','Books stay offline in any browser','If you open Vault in an ordinary browser, a page in a saved book can no longer contact a website on its own. The normal Vault window already blocked this. Your books and settings stay as they are.'],

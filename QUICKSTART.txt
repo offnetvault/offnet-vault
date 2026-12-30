@@ -1,4 +1,4 @@
-OFFLINE VAULT  /  0.46.33   •   WINDOWS DESKTOP
+OFFLINE VAULT  /  0.46.34   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -172,7 +172,8 @@ count. If a website does not answer, the page says so.
 
 Choose Get new version to open it in Download & Store. Review the source,
 size and folder together, then approve. The copy you have stays where it
-is. Test versions and files without a checksum are named, not offered.
+is. Test versions never count as newer. They and files without a checksum
+are named, not offered.
 From Hugging Face, Vault can only add GGUF files. Books and the Python
 installer cannot be checked here. GitHub answers only so many requests an
 hour. If it stops, check the rest later.
