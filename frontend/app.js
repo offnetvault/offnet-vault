@@ -469,7 +469,7 @@ document.addEventListener('click',async e=>{
    case 'matches':$('#reader').classList.toggle('showmatches');$('#term').focus();break;
    case 'back':if(trail.length){previous='';$('#frame').src=trail.pop()}else openEntry('');break;
    case 'help':help();break;
-   case 'supportVault':case 'vaultFeedback':$('#modal').close();openCommunity(a==='supportVault'?'support':'choose');break;
+   case 'supportVault':case 'vaultFeedback':case 'reportProblem':$('#modal').close();document.body.classList.remove('menu');openCommunity(a==='supportVault'?'support':a==='reportProblem'?'bug':'choose');break;
    case 'replayTour':$('#modal').close();openTour(false);break;
    case 'quit':
       if(catalog.desktop)await post('quit');
@@ -575,7 +575,7 @@ async function poll(){
  setTimeout(poll,document.hidden?7000:state.job.active?1300:2200)
 }
 async function init(){
- $('#supportBtn').innerHTML=icon('heart',20);
+ $('#reportBtn').innerHTML=icon('feedback',16)+'Report a problem';$('#supportBtn').innerHTML=icon('heart',16)+'Donate';
  $('#menu').innerHTML=icon('menu');$('#mode').innerHTML=icon('sun');$('#helpBtn').innerHTML=icon('help',20);
  $('#search').innerHTML=icon('search')+'<input aria-label="Search library" type="search" id="query" autocomplete="off" spellcheck="false" disabled placeholder="Search your library…"><kbd>Ctrl K</kbd>'+btn('find-online','Search online','cloud','soft');
  $('#search button').disabled=true;

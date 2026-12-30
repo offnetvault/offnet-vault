@@ -35,18 +35,20 @@ body.light #nav .nav.active::before{background:var(--accent)}
 .nav small{margin-left:auto;font-size:12px}
 .nav small:not(.navNew){color:inherit}
 #nav .nav.active[data-id="home"] svg path{fill:currentColor;fill-opacity:.22}
-#capacity{position:sticky;bottom:0;flex:none;margin:22px 0 0;padding:0 14px 12px;background:var(--side)}
+#sideEnd{position:sticky;bottom:0;flex:none;margin:14px 0 0;padding:0 14px 12px;background:var(--side)}
 #capacity button{display:grid;grid-template-columns:auto auto 1fr;gap:0 14px;align-items:center;width:100%;border:0;border-top:1px solid var(--rim);border-radius:0;background:none;padding:18px 10px 8px;font-size:14px;text-align:left}
 #capacity svg{stroke-width:1.5}
 #capacity span{text-align:right;font-weight:450;white-space:nowrap}
 #capacity .bar{grid-column:1/-1;height:4px;margin:13px 0 0}
 #capacity button:hover b{color:var(--accent)}
 #capacity :focus-visible{outline-offset:-3px}
+/* Low windows, such as a small laptop: every entry stays in view. */
+@media(max-height:735px) and (min-width:941px){#side{--brand-h:70px}#side .brand{height:70px}#nav .nav{min-height:34px}#nav hr{margin-block:6px}#sideEnd{margin-top:4px;padding-bottom:6px}#sideHelp{padding-bottom:4px}#capacity button{padding:12px 10px 6px}#capacity .bar{margin-top:9px}}
 
 /* Header: quiet icons, and nothing between the picture and the title */
 header .icon{border-color:transparent;background:none;color:var(--text)}
-#supportBtn,#mode,#helpBtn,#notifications{width:40px;height:42px;color:var(--text);background:none;border-color:transparent}
-#supportBtn:hover,#mode:hover,#helpBtn:hover,#notifications:hover,header .icon:hover{color:var(--accent);background:color-mix(in srgb,var(--text) 9%,transparent);border-color:transparent}
+#mode,#helpBtn,#notifications{width:40px;height:42px;color:var(--text);background:none;border-color:transparent}
+#mode:hover,#helpBtn:hover,#notifications:hover,header .icon:hover{color:var(--accent);background:color-mix(in srgb,var(--text) 9%,transparent);border-color:transparent}
 header{gap:8px}
 #heading{margin-right:12px}
 #search,#policy{background:var(--glass);border-color:color-mix(in srgb,var(--text) 30%,transparent)}
@@ -108,8 +110,8 @@ body.scene #search :is(input,input::placeholder){color:#f8ead8}
 body.scene #search :is(kbd,button){color:#f8ead8;background:#ffffff14;border-color:#ffffff2e}
 body.scene #policy.online{color:#62d6a5}
 body.scene #policy.restricted{color:#f3b26d}
-body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications){color:#f8ead8}
-body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{color:#f3b26d;background:#ffffff1c}
+body.scene header :is(#menu,#mode,#helpBtn,#notifications){color:#f8ead8}
+body.scene header :is(#menu,#mode,#helpBtn,#notifications):hover{color:#f3b26d;background:#ffffff1c}
 #hero.savedHero{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;overflow:visible;min-height:calc(var(--hero) - 234px);border-radius:0;background:none;color:#f8ead8;padding:clamp(6px,1.3vw,30px) 0 clamp(26px,2.1vw,44px)}
 .sceneTitle{margin:0;font-size:clamp(38px,min(3.95vw,7.1vh),104px);font-weight:700;line-height:1.12;letter-spacing:-.035em;color:#fbf0de}
 .sceneFacts{display:flex;flex-wrap:wrap;gap:4px 0;margin:.7em 0 1.2em;font-size:clamp(15px,1.06vw,26px);color:#f0e2cf}
@@ -174,7 +176,7 @@ body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{col
 @media(max-width:720px){
  body{--hero:clamp(420px,72vw,520px)}
  body.scene main::before{box-shadow:inset 0 0 0 100vmax #05060766}
- header :is(#supportBtn,#mode,#helpBtn,#notifications,#menu){width:36px;height:38px}
+ header :is(#mode,#helpBtn,#notifications,#menu){width:36px;height:38px}
  header #heading{margin-right:0}
  body.scene header #helpBtn{justify-self:end}
  #hero.savedHero{min-height:0;padding:16px 0 22px}

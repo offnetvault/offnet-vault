@@ -12,6 +12,6 @@ OffNet Vault has no accounts, ads, analytics or usage reports. The project does 
 
 **Windows Defender.** If you ask for a Defender scan, Windows may contact Microsoft or send a sample, depending on your Windows settings.
 
-**Feedback.** Reports are text files you review and save yourself. The app does not send them. Anything you post in a GitHub issue is public.
+**Feedback.** You review a report, then copy it or save it as a text file. The app does not send them. Anything you post in a GitHub issue is public.
 
 **Before you share files.** Settings, exports and backup lists can contain folder names and titles. Do not attach the `App\State` folder to a report.

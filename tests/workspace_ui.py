@@ -897,18 +897,22 @@ window.addEventListener('load',async()=>{
  const fit=where=>{
    for(const el of [document.documentElement,$('header'),$('#community'),$('.communityBody'),$('#communityPreview')].filter(Boolean))
       ok(el.scrollWidth<=el.clientWidth+1,'overflow '+where+' '+el.tagName+' '+el.className);
-   for(const el of $$('#supportBtn,#heading,#policy,#search,#mode,#notifications')){
+   for(const el of $$('#helpBtn,#heading,#policy,#search,#mode,#notifications')){
       const r=el.getBoundingClientRect();
       ok(r.width>0&&r.left>=0&&r.right<=innerWidth+1,'header '+el.id)
    }
+   const side=$('#sideHelp').getBoundingClientRect(),[a,b]=$$('#sideHelp button').map(x=>x.getBoundingClientRect());
+   ok(a.left>=side.left&&a.right<=b.left+1&&b.right<=side.right+1&&Math.abs(a.top-b.top)<2&&side.right<=$('#side').getBoundingClientRect().right&&side.bottom<=$('#capacity').getBoundingClientRect().top+1,'side links '+where)
  };
  const type=s=>{const el=$('#communityText');el.value=s;el.oninput();return el};
- let blob,filename='',opens=[];
+ let blob,filename='',opens=[],copied=[],refuseCopy=false;
+ Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async s=>{if(refuseCopy)throw Error('test clipboard');copied.push(s)}}});
  URL.createObjectURL=b=>{blob=b;return 'blob:null/mock'};
  HTMLAnchorElement.prototype.click=function(){filename=this.download};
  window.open=(...args)=>opens.push(args);
  try{
    await new Promise(r=>setTimeout(r,80));
+   ok($('#reportBtn').innerText.trim()==='Report a problem'&&$('#supportBtn').innerText.trim()==='Donate','names');
    click('#supportBtn');fit('support');
 """
         choose=r"""
@@ -924,14 +928,22 @@ window.addEventListener('load',async()=>{
    ok(field.value.startsWith('Button failed for [hidden]'),'manual hide');
    click('#communityVersion');act('preview');fit('preview');
    const text=$('#communityPreview').textContent;
-   ok(text==='OffNet Vault · Report a bug\nVersion '+catalog.version+'\n\nButton failed for [hidden]\n[hidden]\n[hidden]\n<img src=x>'&&!$('#community img'),'exact preview '+text);
-   act('save');ok(!blob,'unconfirmed');
+   ok(text==='OffNet Vault · Report a problem\nVersion '+catalog.version+'\n\nButton failed for [hidden]\n[hidden]\n[hidden]\n<img src=x>'&&!$('#community img'),'exact preview '+text);
+   act('save');act('copy');ok(!blob&&!copied.length,'unconfirmed');
+   ok($('#community').innerText.includes('paste the text into a new issue on '+projectPage),'where to send it after writing');
    click('#communityConfirm');act('edit');
    ok($('#communityText').value===field.value&&$('#communityVersion').checked,'edit draft');
    act('preview');ok(!$('#communityConfirm').checked&&$('[data-community="save"]').disabled,'renew consent');
    click('#communityConfirm');act('save');
    ok(filename==='OffNet-Vault-bug.txt'&&blob.type.startsWith('text/plain')&&await blob.text()===text,'export');
    ok(!$('#communityConfirm').checked&&$('[data-community="save"]').disabled,'reset consent');
+   // The same yes also allows one copy, and nothing more.
+   blob=null;click('#communityConfirm');act('copy');await 0;await 0;
+   ok(copied.join('|')===text&&!blob&&$('#communityMessage').innerText.includes('Copied. Nothing was sent.'),'copy');
+   ok(!$('#communityConfirm').checked&&$('[data-community="copy"]').disabled&&$('[data-community="save"]').disabled,'copy resets consent');
+   act('copy');ok(copied.length===1,'no repeated copy');
+   refuseCopy=true;click('#communityConfirm');act('copy');await 0;await 0;await 0;refuseCopy=false;
+   ok(copied.length===1&&$('#communityMessage').innerText.includes('could not be copied')&&document.activeElement===$('#communityConfirm'),'copy failed');
    escape();ok(!!$('[data-community="discard"]'),'protect draft');escape();
    ok($('#communityText').value===field.value,'restore on Escape');
    act('back');act('discard');act('idea');
@@ -939,6 +951,12 @@ window.addEventListener('load',async()=>{
    type('sample@example.invalid');act('preview');
    ok(!$('#communityConfirm')&&$('[data-community="save"]').disabled&&$('.communityWarn'),'all hidden');
    act('close');act('discard');ok(!$('#community').open&&!$('#community').innerHTML,'clear');
+   // The link in the side menu opens the form itself. Back leads to the other kinds.
+   if(innerWidth<=940)click('#menu');
+   click('#reportBtn');fit('report');
+   ok($('#communityTitle').innerText==='Report a problem'&&document.activeElement===$('#communityText')&&!document.body.classList.contains('menu'),'report form');
+   act('back');ok($$('.communityKinds button').length===4&&!$('[data-community="discard"]'),'other kinds');
+   act('close');ok(!$('#community').open,'close');
    document.body.classList.add('light');
    click('#helpBtn');click('[data-act="vaultFeedback"]');act('security');fit('security');
    ok(!$('#modal').open&&$('.communityCaution').innerText.includes('unencrypted'),'private warning');
@@ -1014,7 +1032,7 @@ window.addEventListener('load',async()=>{
         original=content
         content=original.replace('const supportPage=null;', 'const supportPage="https://support.example.invalid/help";')
         browser(1024,setup+r"""
-   ok(!$('[data-community="reviewPage"]'),'restricted');
+   ok(!$('[data-community="reviewPage"]')&&!$('#community a')&&$('#community .canCopy').innerText==='https://support.example.invalid/help','restricted shows the address only');
    act('close');state.mode='online';state.preview=state.temporary=false;
    click('#supportBtn');act('reviewPage');
    ok(!opens.length&&$('#community').innerText.includes('https://support.example.invalid/help'),'review');
