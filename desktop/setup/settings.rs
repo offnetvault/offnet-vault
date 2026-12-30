@@ -387,7 +387,7 @@ pub(super) fn self_test(dir: &Path) -> Result<()> {
     };
     let untouched = || -> Result<()> {
         ensure!(!plan.target.exists() && fs::read_dir(&menu)?.next().is_none());
-        ensure!(fs::read_dir(&base)?.count() == 12 && snapshot(&older)? == before);
+        ensure!(fs::read_dir(&base)?.count() == 14 && snapshot(&older)? == before);
         Ok(())
     };
     let mut asked = 0;
