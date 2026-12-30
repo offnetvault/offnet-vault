@@ -79,7 +79,7 @@ impl Check {
             unsafe {
                 let _ = EnableWindow(hwnd, true);
                 let answer = MessageBoxW(
-                    Some(hwnd), &message, w!("Offline Vault"),
+                    Some(hwnd), &message, w!("OffNet Vault"),
                     MB_ICONWARNING | MB_YESNO | MB_DEFBUTTON2,
                 );
                 let _ = EnableWindow(hwnd, false);
@@ -115,10 +115,7 @@ impl Check {
 
     fn wait(&self) -> Decision {
         unsafe {
-            let _ = SetWindowTextW(
-                self.hwnd,
-                w!("Saving changes before closing Offline Vault…"),
-            );
+            let _ = SetWindowTextW(self.hwnd, w!("Saving changes before closing OffNet Vault…"));
         }
         Decision::Wait
     }

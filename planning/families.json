@@ -1,92 +1,92 @@
 [
   [
     "Qwen",
-    "Violet orbit",
+    "Ringed orbit",
     "q38 q9b q4b coder embed q8b tiny qwen4 q38-8bit next qwen4-8bit src9 src4 src27 src35 srccode srcembed",
-    "291a6a 7953de d6aaff f5eaff"
+    "17110c 8a5c39 f3b26d f8ead8"
   ],
   [
     "gpt-oss",
     "Solar grid",
     "oss20 oss120",
-    "541c35 d85530 ffad49 fff0a9"
+    "1c0f09 9a5227 ffb866 fff0dc"
   ],
   [
     "Gemma",
     "Glacial prism",
     "gem26 translate gem12 gem31 gem26-8bit srcgem",
-    "073959 038597 5ff4db c5ffff"
+    "121110 6b5142 cfa27f f8ead8"
   ],
   [
     "Llama",
     "Andean sunrise",
     "llama3b",
-    "432e62 cc5b72 fda36e fff3ce"
+    "1a120d 85492a eb9f62 ffe8cf"
   ],
   [
     "GLM",
     "Signal tower",
     "ocr glm47",
-    "122657 225cd3 72d6ff c2fcff"
+    "100f0f 575049 bda28a f8ead8"
   ],
   [
     "Whisper",
     "Sound waves",
     "turbo base-en whisper-v3",
-    "0a3945 078278 52d9af d4ffc8"
+    "15100d 74523b dba877 faeddc"
   ],
   [
     "Mistral",
     "Desert wind",
     "mistral119",
-    "732f33 e77a38 fdc257 fff4cb"
+    "1f130a a0672f ffc077 fff3e2"
   ],
   [
     "Devstral",
     "Code canyon",
     "devstral",
-    "34245d 72478b f37880 fff6de"
+    "130f0d 7a4a33 d98f63 ffe2c8"
   ],
   [
     "BGE",
     "Constellation",
     "bge",
-    "0f274d 1466a4 52b5df e3fdff"
+    "0e0e0e 4b4641 c2a88e f8ead8"
   ],
   [
     "Piper",
     "Paper flight",
     "piper",
-    "174453 00858f 6ddacf f9ffd4"
+    "14110e 6f5a48 d8b896 fff3e2"
   ],
   [
     "Kokoro",
     "Lotus lake",
     "kokoro",
-    "5b1b50 bb3d81 f990b1 ffeddc"
+    "1b100d 8b4c3a e8a17c ffe9d8"
   ],
   [
     "SDXL",
     "Artist’s aperture",
     "sdxl",
-    "3e1f56 8342c6 ff889d ffe7bb"
+    "160f0b 7f4d2c f0a45c fff0dc"
   ],
   [
     "Z-Image",
     "Lightning",
     "zimage",
-    "183b48 3b8357 a8e35d fffec7"
+    "12100d 70603f e0bf7c fff5dc"
   ],
   [
     "FLUX",
     "Twin currents",
     "flux",
-    "282764 5d4fd7 66ceff e9fbff"
+    "100e0d 63493a c99672 f8ead8"
   ],
   [
     "Wan",
     "Cinema strip",
     "wan",
-    "491a43 9f3562 ee896a fff1cb"
+    "1c110b 8f5433 f0ab74 ffecd6"
   ]
 ]

@@ -19,7 +19,7 @@
 .storeTitles summary{cursor:pointer;color:var(--accent)}
 .storeTitles div{margin-top:5px}
 .storeTabs button:hover,.storeItem:hover{background:var(--hover)}
-.storeTabs [aria-pressed=true]{background:#ff914e;border-color:#ff914e;color:#25150c}
+.storeTabs [aria-pressed=true]{background:#f3b26d;border-color:#f3b26d;color:var(--ink)}
 .storeHint{margin:14px 2px;color:var(--sub)}
 #storeMatches{font-weight:600;color:var(--text);flex:none}
 #storeHelp{text-align:right}
@@ -42,7 +42,7 @@
 .storeGroup .storeRow{border-radius:0;border-width:1px 0 0}
 .storeGroup .storeRow:last-child{border-radius:0 0 14px 14px}
 .storeGroupHead b{overflow-wrap:anywhere}
-#storePlan{background:linear-gradient(146deg,#ff8b5010,transparent 145px),var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2cqw,26px);position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}
+#storePlan{background:linear-gradient(146deg,#f3b26d14,transparent 145px),var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2cqw,26px);position:sticky;top:16px;max-height:calc(100dvh - 32px);overflow:auto}
 #storePlan h3,.storeBlock h3{font-size:19px;margin:0;letter-spacing:-.02em}
 .storePlanTop{margin-bottom:12px}
 .storePlanTop button{background:transparent;border-color:transparent;color:var(--accent);min-height:26px;padding:0}

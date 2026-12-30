@@ -134,9 +134,7 @@ fn protected(s: &Shared, path: &Path, reg: &Registry, skip: &str) -> Result<()> 
         prevent.push(db.canonicalize()?)
     }
     ensure!(
-        !target
-            .components()
-            .any(|part| part.as_os_str() == "offlinevault-backup"),
+        !crate::backup::inside_backup(&target),
         "Keep backups and download locations separate."
     );
     for p in prevent {

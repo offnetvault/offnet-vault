@@ -3,7 +3,7 @@
 // never receives report content.
 const supportPage=null;
 // Where people find newer versions and can send a report.
-const projectPage='the GitHub page where you got Offline Vault';
+const projectPage='the GitHub page where you got OffNet Vault';
 const reportKinds={
  feedback:['General feedback','feedback','What worked for you?','Tell us what felt easy or confusing.'],
  bug:['Report a bug','alert','What went wrong?','What did you try? What did you expect? What actually happened?'],
@@ -47,7 +47,7 @@ function screenReport(input){
 function prepareReport(kind,input,version){
  if(!Object.hasOwn(reportKinds,kind))throw Error('Choose a report type.');
  const checked=screenReport(input);
- const heading='Offline Vault · '+reportKinds[kind][0];
+ const heading='OffNet Vault · '+reportKinds[kind][0];
  const build=version&&/^\d+\.\d+\.\d+$/.test(version)?'\nVersion '+version:'';
  return {...checked,text:heading+build+'\n\n'+checked.text}
 }
@@ -55,7 +55,7 @@ function saveLocalReport(kind,report){
  // Fixed names only. Never treat report text as markup or as a file name.
  const file=new Blob([report],{type:'text/plain;charset=utf-8'});
  const link=document.createElement('a');
- link.download='Offline-Vault-'+kind+'.txt';
+ link.download='OffNet-Vault-'+kind+'.txt';
  const url=URL.createObjectURL(file);
  try{
     link.href=url;
@@ -85,7 +85,7 @@ function openCommunity(first){
  }
  function support(){
     approvedPage='';
-    showView('support','Support Offline Vault','Voluntary support','heart',
+    showView('support','Support OffNet Vault','Voluntary support','heart',
      '<p>Help keep the project running. Support would fund Windows signing, testing on more PCs and maintenance of the offline catalog.</p>'+
      '<div class="communityInfo">'+icon('heart',22)+'<div><b>Every feature is available without a donation.</b><p>'+
      (!supportPage?'Donations aren’t set up yet. You can help by describing your experience or suggesting an improvement.':
@@ -97,7 +97,7 @@ function openCommunity(first){
     approvedPage=supportDestination();
     if(!approvedPage)return support();
     showView('destination','Open a donation website?','Voluntary support','heart',
-      '<p>This opens your default browser. The provider will receive a normal visit. Offline Vault won’t send your report or library details.</p>'+
+      '<p>This opens your default browser. The provider will receive a normal visit. OffNet Vault won’t send your report or library details.</p>'+
       '<div class="communityInfo">'+esc(approvedPage)+'</div><div class="communityActions">'+button('support','Cancel')+
       button('openPage','Open website','right','primary')+'</div>')
  }

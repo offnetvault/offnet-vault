@@ -47,7 +47,7 @@ impl Access {
             origin: origin.to_owned(),
             digest: Sha256::digest(format!("Basic {encoded}")).into(),
             challenge: HeaderValue::from_str(&format!(
-                "Basic realm=\"Offline Vault {realm} - user vault - password in command window\""
+                "Basic realm=\"OffNet Vault {realm} - user vault - password in command window\""
             ))
             .expect("ASCII realm"),
         }
@@ -66,7 +66,7 @@ pub fn wrap(app: Router, origin: &str) -> Result<Router> {
         .collect();
     let access = Access::new(origin, &code);
     let mut out = io::stdout().lock();
-    writeln!(out, "Offline Vault - browser edition - {origin}")?;
+    writeln!(out, "OffNet Vault - browser edition - {origin}")?;
     writeln!(
         out,
         "Closing a browser tab leaves Vault running. Use Stop server when finished."
@@ -116,7 +116,7 @@ async fn authorize(State(access): State<Access>, mut request: Request, next: Nex
                 .is_none_or(|v| v == "none" || v == "same-origin");
         let mut response = if prompt {
             let mut reply = (StatusCode::UNAUTHORIZED,
-                "Offline Vault is locked. Reload this page. Enter username vault and the temporary password from the matching Vault command window. Do not enter your Windows password.").into_response();
+                "OffNet Vault is locked. Reload this page. Enter username vault and the temporary password from the matching Vault command window. Do not enter your Windows password.").into_response();
             reply
                 .headers_mut()
                 .insert(header::WWW_AUTHENTICATE, access.challenge);

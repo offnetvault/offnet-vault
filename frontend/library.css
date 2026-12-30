@@ -2,9 +2,9 @@
 .familyScene{background-position:center;background-size:cover}
 .cover,.banner,.compareCover{position:relative;overflow:hidden}
 .familyScene,.otherScene{display:block;width:100%;height:100%;position:absolute;inset:0}
-.otherScene{display:grid;place-items:center;background:linear-gradient(142deg,#373452,#182235 68%);color:#dde2ff}
+.otherScene{display:grid;place-items:center;background:linear-gradient(142deg,#3d342c,#161412 68%);color:#f8ead8}
 .familyName{position:absolute;left:11px;top:11px;max-width:calc(100% - 62px);overflow:hidden;text-overflow:ellipsis;
- white-space:nowrap;border:1px solid #ffffff39;background:#111320bd;color:white;border-radius:7px;padding:3px 8px;
+ white-space:nowrap;border:1px solid #ffffff39;background:#0e0e0ebd;color:white;border-radius:7px;padding:3px 8px;
  font-size:11px;font-weight:680;letter-spacing:.035em;line-height:1.5}
 .banner .familyName{left:19px;top:19px;font-size:13px;padding:4px 11px}
 .compareCover{aspect-ratio:2.66;border-radius:10px;margin-top:14px;background:var(--soft)}

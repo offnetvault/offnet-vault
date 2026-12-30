@@ -34,7 +34,7 @@ NATIVE = [
     ('liblzma 5.2.11 (XZ Utils)', 'Public domain', 'Inside zim-9.dll.', ['xz-5.2.11.txt']),
     ('zlib 1.3.1', 'Zlib', 'Inside zim-9.dll.', ['zlib-1.3.1.txt']),
     ('ICU 74', 'Unicode-3.0 and others', 'Five icu*74.dll files.', ['icu-74.txt']),
-    ('Microsoft WebView2 loader 1.0.3800.47', 'BSD-3-Clause', 'Inside Offline Vault.exe.',
+    ('Microsoft WebView2 loader 1.0.3800.47', 'BSD-3-Clause', 'Inside OffNet Vault.exe.',
      ['webview2-sdk-license.txt', 'webview2-sdk-notice.txt']),
 ]
 # Release builds stop while anything is listed here.
@@ -107,8 +107,8 @@ def render():
     pool = Pool()
     rows = crate_rows(pool)
     version, rust = rust_section(pool)
-    out = ['OFFLINE VAULT  /  THIRD-PARTY NOTICES', '',
-           'Offline Vault includes the software below. Each project belongs to its authors',
+    out = ['OFFNET VAULT  /  THIRD-PARTY NOTICES', '',
+           'OffNet Vault includes the software below. Each project belongs to its authors',
            'and keeps its own license. The numbers point to the full texts at the end.',
            'Some packages are build tools and may not be part of the finished program.', '']
     if MISSING:

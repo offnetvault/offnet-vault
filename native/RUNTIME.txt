@@ -1,4 +1,4 @@
-Offline Vault on Windows x64
+OffNet Vault on Windows x64
 
 The native reader uses libzim 9.8.2 with ICU 74 from the already verified Windows libzim 4.1.0 distribution that shipped with this archive. No Python runtime or Python extension is part of the Rust release. Keep the adjacent DLLs and notices together. Source and build information for the bridge is in native/reader.cpp and native/libzim/SOURCE.txt. The upstream library is distributed under GPL terms. See COPYING. ICU information and license are available from https://github.com/unicode-org/icu/tree/release-74-1
 

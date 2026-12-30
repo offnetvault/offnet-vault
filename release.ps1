@@ -6,7 +6,7 @@ $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
     $version = [regex]::Match((Get-Content -LiteralPath 'Cargo.toml' -Raw),'(?m)^version = "([^"]+)"').Groups[1].Value
-    $name = "Offline-Vault-$version-Windows-x64"
+    $name = "OffNet-Vault-$version-Windows-x64"
     $source = 'local\reader-source.zip'
     $warning = 'dist\DRAFT - DO NOT SHARE.txt'
     if (Get-ChildItem -Path "dist\$name*" -ErrorAction SilentlyContinue) {

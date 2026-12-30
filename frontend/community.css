@@ -5,7 +5,7 @@
 .guideTools{flex-wrap:wrap;gap:8px}
 .guideTools button{font-size:13px;min-height:36px;padding:0 12px}
 #community{width:min(556px,94vw);max-height:93dvh;overflow:auto}
-.communityBody{padding:24px 28px 26px;overflow-wrap:anywhere;background:radial-gradient(ellipse at 10% -45%,#ff8b501f,transparent 64%)}
+.communityBody{padding:24px 28px 26px;overflow-wrap:anywhere;background:radial-gradient(ellipse at 10% -45%,#f3b26d24,transparent 64%)}
 .communityTop,.communityTools{justify-content:space-between}
 .communityTop>div{color:var(--accent);font-weight:620;font-size:14px}
 .communityTop button{background:transparent;color:var(--sub);border-color:transparent;width:34px;height:34px;margin-right:-6px}

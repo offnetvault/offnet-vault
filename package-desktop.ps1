@@ -14,7 +14,7 @@ try {
     $window = Get-Item -LiteralPath 'desktop\target\release\vault-desktop.exe'
     $version = $window.VersionInfo.FileVersion
     if ($version -notmatch '^\d+\.\d+\.\d+(?:\+[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*)?$') { throw 'Invalid desktop version' }
-    $name = "Offline-Vault-$version-Windows-x64"
+    $name = "OffNet-Vault-$version-Windows-x64"
     $base = Join-Path $PSScriptRoot 'dist'
     $folder = Join-Path $base $name
     $zip = "$folder.zip"
@@ -23,9 +23,9 @@ try {
     }
     $app = Join-Path $folder 'App'
     New-Item -Path $app -ItemType Directory | Out-Null
-    Copy-Item -LiteralPath $window.FullName -Destination (Join-Path $folder 'Offline Vault.exe')
+    Copy-Item -LiteralPath $window.FullName -Destination (Join-Path $folder 'OffNet Vault.exe')
     Copy-Item -LiteralPath 'desktop\START HERE.txt','desktop\Preview desktop.cmd','desktop\Open Vault.cmd','desktop\Preview offline.cmd' -Destination $folder
-    Copy-Item -LiteralPath 'target\release\offline-vault.exe' -Destination (Join-Path $app 'OfflineVault.exe')
+    Copy-Item -LiteralPath 'target\release\offnet-vault.exe' -Destination (Join-Path $app 'OffNetVault.exe')
     Copy-Item -LiteralPath 'native\libzim\COPYING','native\RUNTIME.txt','QUICKSTART.txt','assets\THIRD-PARTY-NOTICES.txt' -Destination $app
     if (Test-Path -LiteralPath 'LICENSE') { Copy-Item -LiteralPath 'LICENSE' -Destination (Join-Path $folder 'LICENSE.txt') }
     $rows = @(Get-Content -LiteralPath 'native\runtime.sha256')
@@ -40,7 +40,7 @@ try {
     $programs = Get-ChildItem -LiteralPath $app -File | Where-Object { $_.Extension -in @('.dll','.exe') }
     $programs | ForEach-Object { "$((Get-FileHash -LiteralPath $_.FullName).Hash) $($_.Name)" } |
         Set-Content -LiteralPath (Join-Path $app 'SHA256SUMS.txt') -Encoding ascii
-    $result = & (Join-Path $folder 'Offline Vault.exe') --self-test | Out-String
+    $result = & (Join-Path $folder 'OffNet Vault.exe') --self-test | Out-String
     if ($LASTEXITCODE -ne 0 -or $result -notmatch 'Vault desktop passed') { throw "Desktop self-test failed $result" }
     $files = @(Get-ChildItem -LiteralPath $folder -Recurse -File -Force)
     if ($files.Count -notin @(17,18) -or ($files | Where-Object { $_.Extension -in @('.sqlite','.db','.log','.part') })) {

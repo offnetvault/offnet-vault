@@ -28,7 +28,9 @@ pub struct Review {
 }
 
 const RESERVE: u64 = 256 * 1024 * 1024;
-const DEST: &str = "OfflineVault-Backup";
+const DEST: &str = "OffNetVault-Backup";
+// Backups made while the app was called Offline Vault keep their folder.
+const OLD_DEST: &str = "OfflineVault-Backup";
 fn digest(bytes: &[u8]) -> String {
     hex::encode(Sha256::digest(bytes))
 }
@@ -56,6 +58,23 @@ struct Volume {
     serial: u32,
     label: String,
     format: String,
+}
+
+impl Volume {
+    fn root(&self) -> PathBuf {
+        let there = |name: &str| fs::symlink_metadata(self.base.join(name)).is_ok();
+        let old = there(OLD_DEST) && !there(DEST);
+        self.base.join(if old { OLD_DEST } else { DEST })
+    }
+}
+// Libraries and download folders stay out of the backup folder. Expects a
+// path in lower case.
+pub(crate) fn inside_backup(path: &Path) -> bool {
+    path.components().any(|part| {
+        [DEST, OLD_DEST]
+            .iter()
+            .any(|name| part.as_os_str() == name.to_lowercase().as_str())
+    })
 }
 
 fn letter(s: &str) -> Result<char> {
@@ -204,12 +223,12 @@ fn reader_files(list: &mut Vec<Entry>, exe: &Path, dir: &Path) -> Result<String>
         "THIRD-PARTY-NOTICES.txt",
         include_bytes!("../assets/THIRD-PARTY-NOTICES.txt").to_vec(),
     ));
-    let mut sums = format!("{} OfflineVault.exe\r\n", digest(&binary));
+    let mut sums = format!("{} OffNetVault.exe\r\n", digest(&binary));
     sums.push_str(include_str!("../native/runtime.sha256"));
     data.push(("SHA256SUMS.txt", sums.into_bytes()));
-    data.push(("Open temporary.cmd",b"@echo off\r\nsetlocal\r\necho Temporary Vault settings on this PC. Use http://127.0.0.1:8749/ and stop the service with Ctrl+C.\r\n\"%~dp0OfflineVault.exe\" --root \"%~dp0..\" --preview --temporary --port 8749\r\nif errorlevel 1 pause\r\n".to_vec()));
-    data.push(("OfflineVault.exe", binary));
-    data.push(("Read offline.cmd",b"@echo off\r\nsetlocal\r\necho Visit http://127.0.0.1:8748/ on this computer. Press Ctrl+C here to stop.\r\n\"%~dp0OfflineVault.exe\" --root \"%~dp0..\" --preview --port 8748\r\nif errorlevel 1 pause\r\n".to_vec()));
+    data.push(("Open temporary.cmd",b"@echo off\r\nsetlocal\r\necho Temporary Vault settings on this PC. Use http://127.0.0.1:8749/ and stop the service with Ctrl+C.\r\n\"%~dp0OffNetVault.exe\" --root \"%~dp0..\" --preview --temporary --port 8749\r\nif errorlevel 1 pause\r\n".to_vec()));
+    data.push(("OffNetVault.exe", binary));
+    data.push(("Read offline.cmd",b"@echo off\r\nsetlocal\r\necho Visit http://127.0.0.1:8748/ on this computer. Press Ctrl+C here to stop.\r\n\"%~dp0OffNetVault.exe\" --root \"%~dp0..\" --preview --port 8748\r\nif errorlevel 1 pause\r\n".to_vec()));
     for (name, blob) in data {
         list.push(metadata_file(format!("{build}/{name}"), blob))
     }
@@ -348,7 +367,7 @@ fn review(
             "Select a different drive from the additions being copied."
         );
     }
-    let root = v.base.join(DEST);
+    let root = v.root();
     check_folder(&root)?;
     let mut rows = Vec::new();
     let mut known = 0u64;
@@ -953,6 +972,23 @@ mod tests {
         fs::write(root.join("keep"), b"untouched")?;
         assert!(check_folder(&root).is_err());
         assert_eq!(fs::read(root.join("keep"))?, b"untouched");
+        // A drive with a backup from before the new name keeps using it.
+        let drive = tempfile::tempdir()?;
+        let volume = Volume {
+            base: drive.path().into(),
+            serial: 1,
+            label: String::new(),
+            format: "NTFS".into(),
+        };
+        assert!(volume.root().ends_with(DEST));
+        fs::create_dir(drive.path().join(OLD_DEST))?;
+        assert!(volume.root().ends_with(OLD_DEST));
+        fs::create_dir(drive.path().join(DEST))?;
+        assert!(volume.root().ends_with(DEST));
+        for name in ["offlinevault-backup", "offnetvault-backup/models"] {
+            assert!(inside_backup(&Path::new("d:/").join(name)));
+        }
+        assert!(!inside_backup(Path::new("d:/offnetvault-backup 2")));
         Ok(())
     }
     #[test]
@@ -1015,12 +1051,12 @@ mod tests {
             copy_one(tmp.path(), item, |_, _| Ok(()))?;
         }
         let dir = tmp.path().join(folder);
-        assert!(dir.join("OfflineVault.exe").is_file());
+        assert!(dir.join("OffNetVault.exe").is_file());
         let launch = fs::read_to_string(dir.join("Read offline.cmd"))?;
         assert!(launch.contains("--preview") && !launch.contains("--open"));
         let volatile = fs::read_to_string(dir.join("Open temporary.cmd"))?;
         assert!(volatile.contains("--preview --temporary") && !volatile.contains("--open"));
-        assert!(fs::read_to_string(dir.join("SHA256SUMS.txt"))?.contains("OfflineVault.exe"));
+        assert!(fs::read_to_string(dir.join("SHA256SUMS.txt"))?.contains("OffNetVault.exe"));
         assert_eq!(
             kit.iter()
                 .filter(|x| x.asset.path.ends_with(".dll"))
@@ -1045,7 +1081,7 @@ async fn portable_startup() -> Result<()> {
         "Kit/catalog.json".into(),
         include_bytes!("../assets/catalog.json").to_vec(),
     )];
-    let folder = reader_files(&mut entries, &dir.join("offline-vault.exe"), &dir)?;
+    let folder = reader_files(&mut entries, &dir.join("offnet-vault.exe"), &dir)?;
     for entry in &entries {
         copy_one(&root, entry, |_, _| Ok(()))?;
     }
@@ -1057,7 +1093,7 @@ async fn portable_startup() -> Result<()> {
         .local_addr()?
         .port();
     let origin = format!("http://127.0.0.1:{port}");
-    let mut cmd = tokio::process::Command::new(app.join("OfflineVault.exe"));
+    let mut cmd = tokio::process::Command::new(app.join("OffNetVault.exe"));
     cmd.as_std_mut().creation_flags(0x08000000);
     let mut child = cmd
         .current_dir(tmp.path())

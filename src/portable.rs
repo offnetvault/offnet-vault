@@ -32,7 +32,7 @@ fn recorded(dir: &Path) -> Result<Option<String>> {
     let mut hashes = data
         .lines()
         .filter_map(|s| s.trim().split_once(' '))
-        .filter(|(_, name)| name.trim().eq_ignore_ascii_case("OfflineVault.exe"));
+        .filter(|(_, name)| name.trim().eq_ignore_ascii_case("OffNetVault.exe"));
     let (h, _) = hashes.next().context("No recorded digest")?;
     ensure!(h.len() == 64 && h.bytes().all(|b| b.is_ascii_hexdigit()) && hashes.next().is_none());
     Ok(Some(h.to_ascii_lowercase()))
@@ -90,25 +90,24 @@ fn example(s: &Shared) -> Result<Value> {
     Ok(json!({"status":"no reference book"}))
 }
 
+const LAUNCHER: &str = "OffNet Vault.exe";
 fn launcher_path(exe: &Path) -> Result<Option<std::path::PathBuf>> {
     let Some(dir) = exe.parent() else {
         return Ok(None);
     };
-    if exe.file_name() != Some("OfflineVault.exe".as_ref()) || !dir.ends_with("App") {
+    if exe.file_name() != Some("OffNetVault.exe".as_ref()) || !dir.ends_with("App") {
         return Ok(None);
     }
     let base = dir.parent().context("Unknown installation layout")?;
-    let direct = base.join("Offline Vault.exe");
-    if direct.try_exists()? {
-        return Ok(Some(direct));
-    }
+    let mut places = vec![base.join(LAUNCHER)];
     if base.ends_with("Project") {
-        let original = base
-            .parent()
-            .context("Unknown project layout")?
-            .join("Offline Vault.exe");
-        if original.try_exists()? {
-            return Ok(Some(original));
+        let original = base.parent().context("Unknown project layout")?;
+        // An updated copy can keep the launcher name its shortcut points to.
+        places.extend([LAUNCHER, "Offline Vault.exe"].map(|name| original.join(name)));
+    }
+    for path in places {
+        if path.try_exists()? {
+            return Ok(Some(path));
         }
     }
     Ok(None)
@@ -129,11 +128,14 @@ fn signatures(exe: &Path) -> Value {
 #[test]
 fn fixed_launcher_locations() -> Result<()> {
     let tmp = tempfile::tempdir()?;
-    let original = tmp.path().join("Offline Vault.exe");
-    let direct = tmp.path().join("Project/Offline Vault.exe");
-    let service = tmp.path().join("Project/App/OfflineVault.exe");
+    let kept = tmp.path().join("Offline Vault.exe");
+    let original = tmp.path().join("OffNet Vault.exe");
+    let direct = tmp.path().join("Project/OffNet Vault.exe");
+    let service = tmp.path().join("Project/App/OffNetVault.exe");
     std::fs::create_dir_all(service.parent().unwrap())?;
     assert!(launcher_path(&service)?.is_none());
+    std::fs::write(&kept, b"sample")?;
+    assert_eq!(launcher_path(&service)?, Some(kept));
     std::fs::write(&original, b"sample")?;
     assert_eq!(launcher_path(&service)?, Some(original));
     std::fs::write(&direct, b"sample")?;
@@ -187,12 +189,12 @@ pub fn check(s: &Shared) -> Result<Value> {
 #[test]
 fn local_record_is_bounded_and_unambiguous() -> Result<()> {
     let tmp = tempfile::tempdir()?;
-    let exe = tmp.path().join("OfflineVault.exe");
+    let exe = tmp.path().join("OffNetVault.exe");
     let record = tmp.path().join("SHA256SUMS.txt");
     std::fs::write(&exe, b"fixture")?;
     let original = hash(&exe)?;
     assert_eq!(components(&exe)?[0]["status"], "unrecorded");
-    let row = format!("{original} OfflineVault.exe\n");
+    let row = format!("{original} OffNetVault.exe\n");
     std::fs::write(&record, &row)?;
     assert_eq!(components(&exe)?[0]["status"], "match");
     std::fs::write(&exe, b"altered")?;

@@ -54,7 +54,7 @@ fn desktop_display_recovery() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.DisplayTest"), false)?;
+    let window = create(w!("OffNetVault.DisplayTest"), false)?;
     let dir = tempfile::Builder::new()
         .prefix("ov-display-test-")
         .tempdir()?;
@@ -164,7 +164,7 @@ fn desktop_interrupted() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.ExitTest"), false)?;
+    let window = create(w!("OffNetVault.ExitTest"), false)?;
     if let Ok(mode) = std::env::var(CHILD) {
         return interrupted_child(window.0, mode.parse()?);
     }

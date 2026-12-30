@@ -22,7 +22,7 @@ from browser_access import credential
 from desktop_session import local_client
 
 VERSION = tomllib.loads((PROJECT/'Cargo.toml').read_text())['package']['version']
-KIT = PROJECT/'dist'/f'Offline-Vault-{VERSION}-Windows-x64'
+KIT = PROJECT/'dist'/f'OffNet-Vault-{VERSION}-Windows-x64'
 DLLS = [row.split()[1] for row in (PROJECT/'native/runtime.sha256').read_text().splitlines()]
 OPEN, PREVIEW = 'Open Vault.cmd', 'Preview offline.cmd'
 READER, EXPORT = 'Temporary reader.cmd', 'Export old favorites.cmd'
@@ -160,12 +160,12 @@ def exercise(directory, script, temp, root):
             assert not catalog['ui'].get('saved')
             # A different requested profile and a second installation of the
             # same release must both be refused. Neither may create state.
-            other = root/('App' if directory!=root else 'Project/App')/'OfflineVault.exe'
-            refused_reopen(directory/'App/OfflineVault.exe',temp,port,'--state',temp/'other')
+            other = root/('App' if directory!=root else 'Project/App')/'OffNetVault.exe'
+            refused_reopen(directory/'App/OffNetVault.exe',temp,port,'--state',temp/'other')
             refused_reopen(other,temp,port,'--preview','--state',directory/'App/PreviewState')
             assert not (temp/'other').exists()
             # A second writer cannot replace the checked service or libraries.
-            for name in ['OfflineVault.exe',*DLLS]:
+            for name in ['OffNetVault.exe',*DLLS]:
                 try:
                     with (directory/'App'/name).open('r+b'):
                         raise AssertionError('Unlocked '+name)
@@ -201,9 +201,9 @@ def check(root, project, kit, staged):
     app.mkdir(parents=True)
     scripts = [OPEN,PREVIEW]
     src = KIT if kit else PROJECT/'desktop'
-    launcher = root/'Offline Vault.exe'
+    launcher = root/'OffNet Vault.exe'
     shutil.copyfile(KIT/launcher.name if kit else PROJECT/'desktop/target/release/vault-desktop.exe',launcher)
-    binary = app/'OfflineVault.exe'
+    binary = app/'OffNetVault.exe'
     shutil.copyfile(KIT/'App'/binary.name if kit else EXE,binary)
     for name in DLLS:
         shutil.copyfile((KIT/'App' if kit else EXE.parent)/name,app/name)
@@ -212,8 +212,8 @@ def check(root, project, kit, staged):
         src=PROJECT/'local'/f'browser-{VERSION.replace(".","")}' if staged else PROJECT
     for name in scripts:
         data=(src/name).read_bytes()
-        assert b'App\\OfflineVault.exe' not in data and b'%*' not in data
-        assert b'Offline Vault.exe" --' in data
+        assert b'App\\OffNetVault.exe' not in data and b'%*' not in data
+        assert b'OffNet Vault.exe" --' in data
         (directory/name).write_bytes(data)
     # Plant a disposable catalog before any invocation, even the refusal cases.
     (root/'Kit').mkdir()
@@ -224,10 +224,10 @@ def check(root, project, kit, staged):
     held = root/'held'
     binary.rename(held)
     for name in scripts:
-        rejected(directory,name,temp,b'OfflineVault.exe')
+        rejected(directory,name,temp,b'OffNetVault.exe')
     held.rename(binary)
     launcher.rename(held)
-    rejected(directory,OPEN,temp,b'Offline Vault.exe is missing')
+    rejected(directory,OPEN,temp,b'OffNet Vault.exe is missing')
     held.rename(launcher)
     for name in [binary.name,*DLLS]:
         path=app/name

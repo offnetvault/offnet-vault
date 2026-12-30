@@ -69,7 +69,7 @@ impl Profile {
     }
 
     fn name(&self, port: u16, pid: u32) -> String {
-        format!(r"\\.\pipe\OfflineVault-Reopen-{pid}-{port}-{}", self.0)
+        format!(r"\\.\pipe\OffNetVault-Reopen-{pid}-{port}-{}", self.0)
     }
 
     pub(super) fn register(&self, port: u16) -> Result<Registration> {
@@ -248,7 +248,7 @@ mod tests {
     async fn matching_process_and_profile_only() -> Result<()> {
         let state = Path::new("sample state");
         let profile = Profile::new(state, None, false, false)?;
-        const CHILD: &str = "OFFLINE_VAULT_TEST_RECONNECT_PORT";
+        const CHILD: &str = "OFFNET_VAULT_TEST_RECONNECT_PORT";
         if let Ok(port) = std::env::var(CHILD) {
             let port = port.parse()?;
             assert_ne!(listener_pid(port)?, process::id());

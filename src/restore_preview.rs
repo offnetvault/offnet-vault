@@ -130,7 +130,7 @@ fn read_small(file: &mut fs::File, max: u64) -> Result<Vec<u8>> {
 }
 impl Source {
     fn open(vol: &Volume) -> Result<Option<Self>> {
-        let root = vol.base.join(DEST);
+        let root = vol.root();
         let kit = root.join("Kit");
         let sets = kit.join("Sets");
         let mut guards = vec![];
@@ -191,7 +191,7 @@ fn list(cat: &Catalog, v: &Volume) -> Result<Value> {
     }
     sets.sort_by_key(|x| std::cmp::Reverse(x["time"].as_u64()));
     Ok(
-        json!({"path":v.base.join(DEST),"serial":v.serial,"label":v.label,"sets":sets,"skipped":skipped,"limited":limited}),
+        json!({"path":v.root(),"serial":v.serial,"label":v.label,"sets":sets,"skipped":skipped,"limited":limited}),
     )
 }
 

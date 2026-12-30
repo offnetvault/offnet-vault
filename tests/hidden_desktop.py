@@ -191,7 +191,7 @@ class Window:
 class Desktop:
     """Belongs to one thread. Use run() instead of creating it yourself."""
     def __init__(self):
-        self.name = f'OfflineVaultTest-{os.getpid()}-{next(numbers)}'
+        self.name = f'OffNetVaultTest-{os.getpid()}-{next(numbers)}'
         self.handle = check(user.CreateDesktopW(self.name, None, None, 0, 0x10000000, None))
         check(user.SetThreadDesktop(self.handle))
         self.processes = []
@@ -234,7 +234,7 @@ class Desktop:
 
     def end(self):
         # Only programs on this invisible desktop, so never the person's own.
-        for kind in (DIALOG, 'OfflineVault.Desktop', 'OfflineVault.Preview'):
+        for kind in (DIALOG, 'OffNetVault.Desktop', 'OffNetVault.Preview'):
             for w in self.windows(kind):
                 Process(w.pid).stop()
         for process in self.processes:

@@ -44,7 +44,7 @@ fn browser_approval() -> Result<()> {
         .parent()
         .unwrap();
     let mut child = Fixture(
-        Command::new(project.join("target/release/offline-vault.exe"))
+        Command::new(project.join("target/release/offnet-vault.exe"))
             .creation_flags(0x08000000)
             .current_dir(temp.path())
             .arg("--root")
@@ -59,7 +59,7 @@ fn browser_approval() -> Result<()> {
     let mut lines = BufReader::new(child.0.stdout.take().context("Missing test output")?).lines();
     let intro = lines.next().context("Missing test address")??;
     let port = intro
-        .strip_prefix("Offline Vault - browser edition - http://127.0.0.1:")
+        .strip_prefix("OffNet Vault - browser edition - http://127.0.0.1:")
         .context("Unexpected test address")?
         .parse::<u16>()?;
     ensure!(port > 0);
@@ -74,7 +74,7 @@ fn browser_approval() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.BrowserApprovalTest"), false)?;
+    let window = create(w!("OffNetVault.BrowserApprovalTest"), false)?;
     let browser = Browser::create(window.0, &temp.path().join("WebView"))?;
     let count = Rc::new(Cell::new(0u32));
     let observed = count.clone();

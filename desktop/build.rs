@@ -1,7 +1,7 @@
 use sha2::{Digest, Sha256};
 use std::{env, fs, path::PathBuf, process::Command};
 
-// Draw the three orange layers of the Vault mark at native icon sizes.
+// Draw the ring from the logo on a dark tile at native icon sizes.
 fn icon() -> Vec<u8> {
     let sizes = [16u32, 32, 48, 64, 128];
     let mut data = vec![0, 0, 1, 0, sizes.len() as u8, 0];
@@ -17,24 +17,23 @@ fn icon() -> Vec<u8> {
                 let mut solid = 0;
                 for sub in 0..16 {
                     let dx = ((x * 4 + sub % 4) as f64 + 0.5) * 10.0 / n as f64 - 20.0;
-                    let dy = ((y * 4 + sub / 4) as f64 + 0.5) * 10.0 / n as f64;
-                    let h = dx.abs() * 0.53;
-                    let on = h + (dy - 11.).abs() <= 10.
-                        || [20., 29.].iter().any(|c| {
-                            h <= 10. && dy >= c - 10. + h && dy >= c + 4.5 - h && dy <= c + 10. - h
-                        });
+                    let dy = ((y * 4 + sub / 4) as f64 + 0.5) * 10.0 / n as f64 - 20.0;
+                    // The cut leans like the one in the logo. It gets wider on
+                    // the smallest icon, or nobody would see it.
+                    let cut = (dx * 0.8545 + dy * 0.5195).abs();
+                    let on = (7.6..=13.4).contains(&dx.hypot(dy))
+                        && cut > if n < 32 { 1.7 } else { 1.25 };
                     if on {
                         mark += 1
                     }
                     if on
-                        || (dx.abs() - 13.).max(0.).powi(2)
-                            + ((dy - 20.).abs() - 13.).max(0.).powi(2)
+                        || (dx.abs() - 13.).max(0.).powi(2) + (dy.abs() - 13.).max(0.).powi(2)
                             <= 42.
                     {
                         solid += 1
                     }
                 }
-                for (base, accent) in [(31, 80), (26, 139), (23, 255)] {
+                for (base, accent) in [(17, 109), (19, 178), (21, 243)] {
                     layer.push((base + (accent - base) * mark / solid.max(1)) as u8);
                 }
                 layer.push((solid * 255 / 16) as u8)
@@ -54,7 +53,7 @@ fn main() {
     if env::var("CARGO_CFG_TARGET_OS").unwrap() != "windows" {
         return;
     }
-    let engine = "../target/release/offline-vault.exe";
+    let engine = "../target/release/offnet-vault.exe";
     println!("cargo:rerun-if-changed={engine}");
     let bytes = fs::read(engine).expect("Build the release service before the desktop app");
     println!(
@@ -80,7 +79,7 @@ fn main() {
         env!("CARGO_PKG_VERSION_PATCH")
     );
     let resource = format!(
-        "1 ICON \"vault.ico\"\n1 VERSIONINFO\nFILEVERSION {numeric},0\nPRODUCTVERSION {numeric},0\nBEGIN\nBLOCK \"StringFileInfo\"\nBEGIN\nBLOCK \"040904B0\"\nBEGIN\nVALUE \"FileDescription\", \"Offline Vault\"\nVALUE \"ProductName\", \"Offline Vault\"\nVALUE \"FileVersion\", \"{version}\"\nVALUE \"ProductVersion\", \"{version}\"\nEND\nEND\nBLOCK \"VarFileInfo\"\nBEGIN\nVALUE \"Translation\", 0x0409, 1200\nEND\nEND\n"
+        "1 ICON \"vault.ico\"\n1 VERSIONINFO\nFILEVERSION {numeric},0\nPRODUCTVERSION {numeric},0\nBEGIN\nBLOCK \"StringFileInfo\"\nBEGIN\nBLOCK \"040904B0\"\nBEGIN\nVALUE \"FileDescription\", \"OffNet Vault\"\nVALUE \"ProductName\", \"OffNet Vault\"\nVALUE \"FileVersion\", \"{version}\"\nVALUE \"ProductVersion\", \"{version}\"\nEND\nEND\nBLOCK \"VarFileInfo\"\nBEGIN\nVALUE \"Translation\", 0x0409, 1200\nEND\nEND\n"
     );
     let resource = if cfg!(feature = "private-setup") {
         fs::write(out.join("setup.manifest"), include_bytes!("setup.manifest")).unwrap();
@@ -88,7 +87,7 @@ fn main() {
         println!("cargo:rustc-link-arg-bin=vault-setup=/MANIFEST:NO");
         format!(
             "1 24 \"setup.manifest\"\n{}",
-            resource.replace("Offline Vault", "Offline Vault Setup")
+            resource.replace("OffNet Vault", "OffNet Vault Setup")
         )
     } else {
         resource

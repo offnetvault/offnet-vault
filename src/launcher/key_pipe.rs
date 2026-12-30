@@ -26,7 +26,7 @@ pub(super) struct KeyPipe {
 impl KeyPipe {
     pub(super) fn new() -> Result<Self> {
         let nonce = hex::encode(rand::random::<[u8; 24]>());
-        let name = format!(r"\\.\pipe\OfflineVault-{nonce}");
+        let name = format!(r"\\.\pipe\OffNetVault-{nonce}");
         let wide: Vec<_> = name.encode_utf16().chain([0]).collect();
         // SAFETY: wide is nul terminated. No inheritable handle or asynchronous
         // I/O. The worker owns the only writer until it returns, even on error.

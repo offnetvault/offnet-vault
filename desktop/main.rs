@@ -26,7 +26,7 @@ fn main() -> std::process::ExitCode {
         window::launch(preview || test, test, reader)
     } else {
         Err(anyhow::anyhow!(
-            "Use Offline Vault.exe, --setup, --preview or --self-test."
+            "Use OffNet Vault.exe, --setup, --preview or --self-test."
         ))
     };
     match result {
@@ -42,5 +42,5 @@ fn main() -> std::process::ExitCode {
 }
 #[cfg(not(windows))]
 fn main() {
-    eprintln!("The Offline Vault desktop window currently requires Windows.")
+    eprintln!("The OffNet Vault desktop window currently requires Windows.")
 }

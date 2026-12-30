@@ -48,17 +48,17 @@ fn ago(seconds: u64) -> String {
     }
 }
 
-// Only the plain names Setup gives its folders, such as Offline Vault 0.46.9.
+// Only the plain names Setup gives its folders, such as OffNet Vault 0.47.0.
+// The app was called Offline Vault up to 0.46.34.
 fn number(name: &str) -> Option<[u32; 3]> {
-    let parts: Vec<u32> = name
-        .strip_prefix("Offline Vault ")?
-        .split('.')
-        .map_while(|n| n.parse().ok())
-        .collect();
+    let version = ["OffNet Vault ", "Offline Vault "]
+        .iter()
+        .find_map(|title| name.strip_prefix(title))?;
+    let parts: Vec<u32> = version.split('.').map_while(|n| n.parse().ok()).collect();
     let [a, b, c] = parts[..] else {
         return None;
     };
-    (name == format!("Offline Vault {a}.{b}.{c}")).then_some([a, b, c])
+    (version == format!("{a}.{b}.{c}")).then_some([a, b, c])
 }
 
 // Every file that holds settings, by fixed name below the program folder.
@@ -274,6 +274,8 @@ pub(super) fn self_test(dir: &Path) -> Result<()> {
             b"no",
         )?;
     }
+    write("OffNet Vault/App/State/vault.sqlite".into(), b"no")?;
+    write("Other Vault 0.46.18/App/State/vault.sqlite".into(), b"no")?;
     write("Offline Vault 0.46.15/App/OfflineVault.exe".into(), b"no")?;
     write(
         "Offline Vault 0.46.17/App/PreviewState/vault.sqlite".into(),
@@ -282,10 +284,14 @@ pub(super) fn self_test(dir: &Path) -> Result<()> {
     write("Offline Vault 0.46.16/App/State/instance.lock".into(), b"")?;
     ensure!(find(&base).is_empty());
     // The newest comes first, by number and not by its letters. The three
-    // newest are enough.
-    for old in ["0.46.9", "0.46.8", "0.46.7"] {
+    // newest are enough. Both names of the app count.
+    for old in [
+        "Offline Vault 0.46.9",
+        "OffNet Vault 0.46.8",
+        "Offline Vault 0.46.7",
+    ] {
         write(
-            format!("Offline Vault {old}/App/State/Vaults/{first}/vault.sqlite"),
+            format!("{old}/App/State/Vaults/{first}/vault.sqlite"),
             b"older",
         )?;
     }
@@ -324,7 +330,7 @@ pub(super) fn self_test(dir: &Path) -> Result<()> {
         write(format!("{name}/{file}"), data.as_bytes())?;
     }
     for file in [
-        "App/OfflineVault.exe".to_owned(),
+        "App/OffNetVault.exe".to_owned(),
         "App/PreviewState/instance.lock".to_owned(),
         "App/State/instance.lock".to_owned(),
         "App/State/notes.txt".to_owned(),
@@ -338,7 +344,7 @@ pub(super) fn self_test(dir: &Path) -> Result<()> {
     let found = find(&base);
     ensure!(
         found.iter().map(|o| o.name.as_str()).collect::<Vec<_>>()
-            == [name, "Offline Vault 0.46.9", "Offline Vault 0.46.8"]
+            == [name, "Offline Vault 0.46.9", "OffNet Vault 0.46.8"]
             && offered(&found).len() == 3
             && found[0].bytes == settings.iter().map(|(_, d)| d.len() as u64).sum::<u64>()
     );

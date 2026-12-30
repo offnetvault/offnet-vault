@@ -1,5 +1,5 @@
 /* Reviewed additions. Every status has a symbol and visible text. */
-body{--checkAmber:#ffc56c;--checkRed:#ff8e93;--checkGreen:#68deb0}
+body{--checkAmber:#ffd45c;--checkRed:#ff8e93;--checkGreen:#68deb0}
 body.light{--checkAmber:#895006;--checkRed:#ae2433;--checkGreen:#086844}
 .additionList{container-type:inline-size}
 .checkHeading,.checkFilters,.checkName>div,.checkSignal,.checkPanel>div{display:flex;align-items:center}
@@ -19,11 +19,11 @@ body.light{--checkAmber:#895006;--checkRed:#ae2433;--checkGreen:#086844}
 .checkEntry small{margin-top:4px;font-size:12.5px;line-height:1.45}
 .checkEntry>button{flex-direction:row-reverse;justify-self:end}
 .checkEntry>button svg{width:16px}
-.checkArt{display:grid;place-items:center;border-radius:12px;width:42px;height:42px;color:#b09afa;background:color-mix(in srgb,currentColor 12%,transparent)}
-.checkArt.weights{color:#64cce1}
+.checkArt{display:grid;place-items:center;border-radius:12px;width:42px;height:42px;color:#f3b26d;background:color-mix(in srgb,currentColor 12%,transparent)}
+.checkArt.weights{color:#c9ab8f}
 .checkArt.software{color:var(--accent)}
-.light .checkArt.ai{color:#724ac0}
-.light .checkArt.weights{color:#106e88}
+.light .checkArt.ai{color:#8a4f14}
+.light .checkArt.weights{color:#6d5847}
 .checkName{min-width:0;overflow-wrap:anywhere}
 .checkName>div{gap:4px 10px;flex-wrap:wrap}
 .checkName strong{font-size:15px;letter-spacing:-.015em;line-height:1.35}
@@ -79,7 +79,7 @@ body.light{--checkAmber:#895006;--checkRed:#ae2433;--checkGreen:#086844}
  .checkDetail .label{padding-right:36px}
 }
 @media(forced-colors:active){.checkFilters [aria-pressed=true]{outline:2px solid Highlight}}
-body{--checkBlue:#87caff}body.light{--checkBlue:#115d9f}
+body{--checkBlue:#e3cfb6}body.light{--checkBlue:#6b4a2e}
 .checkSignal.ready,.checkPanel.ready{--signal:var(--checkBlue)}
 .marketInfo{background:var(--bg);padding:12px 15px;border:1px solid var(--line);border-radius:12px;margin:13px 0}
 .marketInfo>div{display:flex;justify-content:space-between;flex-wrap:wrap;gap:3px 12px;font-size:13px}

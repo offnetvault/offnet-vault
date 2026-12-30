@@ -54,7 +54,7 @@ function uniquePages(list){
  return [...map.values()]
 }
 function parsePrefs(v){
- if(!v||!['offline-vault/1','offline-vault/2','offline-vault/3'].includes(v.format)||v.catalog!==undefined&&v.catalog!==catalog.fingerprint)throw Error('Choose an Offline Vault export for this catalog.');
+ if(!v||!['offline-vault/1','offline-vault/2','offline-vault/3'].includes(v.format)||v.catalog!==undefined&&v.catalog!==catalog.fingerprint)throw Error('Choose an OffNet Vault export for this catalog.');
  const valid=a=>{
     if(!Array.isArray(a)||!a.every(k=>typeof k==='string'&&Object.hasOwn(by,k)))throw Error('Unknown library item. No changes made.');
     return [...new Set(a)]

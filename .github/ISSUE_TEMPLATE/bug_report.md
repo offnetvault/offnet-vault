@@ -1,6 +1,6 @@
 ---
 name: Something went wrong
-about: Tell us about a problem in Offline Vault
+about: Tell us about a problem in OffNet Vault
 title: ""
 labels: bug
 ---
@@ -15,7 +15,7 @@ This page is public. Please leave out names, passwords, private file names and f
 
 **Details**
 
-- Offline Vault version (Manage → App updates):
+- OffNet Vault version (Manage → App updates):
 - Windows 10 or 11:
 - ZIP or Setup:
 - Exact message, if there was one:

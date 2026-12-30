@@ -41,11 +41,11 @@ PARTS = [
      '76b570a9e6b2a8c3b69b38cbc73c9a02a86ff595e23c319e9fe8298038c3e98f',
      'https://codeload.github.com/kiwix/kiwix-build/tar.gz/'+KIWIX),
 ]
-README = '''SOURCE CODE OF THE BOOK READER IN OFFLINE VAULT
+README = '''SOURCE CODE OF THE BOOK READER IN OFFNET VAULT
 
 You do not need this file to use the app.
 
-Offline Vault reads books with zim-9.dll and five ICU files. They are the
+OffNet Vault reads books with zim-9.dll and five ICU files. They are the
 official Windows builds from the libzim 4.1.0 Python package. This ZIP holds
 the source code of those files, unchanged from the official projects:
 
@@ -58,7 +58,7 @@ Zstandard patch is kiwixbuild/patches/zstd_qsort.patch.
 The Kiwix and Xapian copies are the newest ones from before libzim 9.8.2 was
 released on August 13, 2026.
 
-The source of Offline Vault itself is on the project page, under the same
+The source of OffNet Vault itself is on the project page, under the same
 version tag as the download. Its Cargo.lock files name every Rust package.
 '''
 

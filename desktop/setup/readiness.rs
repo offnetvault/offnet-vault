@@ -201,7 +201,7 @@ impl Report {
         );
         if let Some(problem) = self.runtime.problem() {
             text.push_str(&format!(
-                "\n\n{problem} You can still install Offline Vault and use it in your browser."
+                "\n\n{problem} You can still install OffNet Vault and use it in your browser."
             ));
         }
         let sources = offered(&self.others);
@@ -281,14 +281,14 @@ impl Report {
         let problem = self.runtime.problem();
         let mut text = match (problem, link) {
             (Some(problem), _) => format!(
-                "{problem} You can use Offline Vault in your browser. Run Open Vault.cmd in this folder:\n{folder}"
+                "{problem} You can use OffNet Vault in your browser. Run Open Vault.cmd in this folder:\n{folder}"
             ),
             (None, true) => {
                 "Open it from the Start menu any time. You do not need this Setup file for that."
                     .into()
             }
             (None, false) => format!(
-                "The Start menu shortcut could not be made. Open Offline Vault.exe in this folder:\n{folder}"
+                "The Start menu shortcut could not be made. Open OffNet Vault.exe in this folder:\n{folder}"
             ),
         };
         text.push_str("\n\n");

@@ -69,7 +69,7 @@ impl Mode {
         let app = match self.verify() {
             Ok(app) => app,
             Err(e) => {
-                eprintln!("Offline Vault: {e:#}");
+                eprintln!("OffNet Vault: {e:#}");
                 if e.is::<crate::prerequisites::Unavailable>() {
                     // cmd can hide stderr for a GUI launcher. Show the same
                     // dependency diagnosis for both original and ZIP scripts.
@@ -82,7 +82,7 @@ impl Mode {
         match self.start(app) {
             Ok(code) => code,
             Err(e) => {
-                eprintln!("Offline Vault: {e:#}");
+                eprintln!("OffNet Vault: {e:#}");
                 ExitCode::FAILURE
             }
         }

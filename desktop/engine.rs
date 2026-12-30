@@ -44,8 +44,8 @@ fn verify(dir: &Path, name: &str, digest: &str) -> Result<fs::File> {
 pub fn copy_sample(dir: &Path) -> Result<()> {
     const PATH: &str = "Library/devdocs_en_python_2026-10.zim";
     let vault =
-        PathBuf::from(std::env::var_os("OFFLINE_VAULT_TEST_ROOT").context(
-            "Set OFFLINE_VAULT_TEST_ROOT to the local test library for the reader check.",
+        PathBuf::from(std::env::var_os("OFFNET_VAULT_TEST_ROOT").context(
+            "Set OFFNET_VAULT_TEST_ROOT to the local test library for the reader check.",
         )?);
     ensure!(
         matches!(vault.components().next(), Some(std::path::Component::Prefix(p)) if matches!(p.kind(), std::path::Prefix::Disk(_)))
@@ -75,10 +75,10 @@ fn locate() -> Result<VerifiedApp> {
         base.to_path_buf(),
     ]
     .into_iter()
-    .find(|p| p.join("OfflineVault.exe").is_file())
+    .find(|p| p.join("OffNetVault.exe").is_file())
     .context(
         // Opening the program inside a ZIP copies only that one file.
-        "Vault cannot find its App folder.\n\nDid you open it inside the ZIP? Extract the whole ZIP first, then open Offline Vault.exe in the extracted folder. Keep the App folder beside it.",
+        "Vault cannot find its App folder.\n\nDid you open it inside the ZIP? Extract the whole ZIP first, then open OffNet Vault.exe in the extracted folder. Keep the App folder beside it.",
     )?;
     checked_folder(folder)
 }
@@ -91,7 +91,7 @@ pub(super) struct VerifiedApp {
 }
 impl VerifiedApp {
     pub(super) fn command(&self) -> Command {
-        let mut cmd = Command::new(self.folder.join("OfflineVault.exe"));
+        let mut cmd = Command::new(self.folder.join("OffNetVault.exe"));
         cmd.current_dir(&self.folder);
         cmd
     }
@@ -122,7 +122,7 @@ pub(super) fn checked_folder(folder: PathBuf) -> Result<VerifiedApp> {
     }
     locks.push(verify(
         &folder,
-        "OfflineVault.exe",
+        "OffNetVault.exe",
         env!("VAULT_SERVICE_SHA"),
     )?);
     for entry in include_str!("../native/runtime.sha256").lines() {
@@ -159,8 +159,8 @@ impl Service {
         let folder = dir.path().join("App");
         fs::create_dir(&folder)?;
         fs::copy(
-            build.join("offline-vault.exe"),
-            folder.join("OfflineVault.exe"),
+            build.join("offnet-vault.exe"),
+            folder.join("OffNetVault.exe"),
         )?;
         for entry in include_str!("../native/runtime.sha256").lines() {
             let (_, name) = entry.split_once(' ').context("Invalid runtime list")?;
@@ -186,7 +186,7 @@ impl Service {
     pub fn ensure_running(&mut self) -> Result<()> {
         ensure!(
             self.child.try_wait()?.is_none(),
-            "The local service stopped. Reopen Offline Vault to check your library."
+            "The local service stopped. Reopen OffNet Vault to check your library."
         );
         Ok(())
     }
@@ -275,7 +275,7 @@ impl Service {
             return "This library is already open. Switch to the existing Vault window or stop its server in Library guide before reopening.".into();
         }
         if message.contains("--root") {
-            return "The archive drive is unavailable. Reconnect the drive containing OfflineVault and try again.".into();
+            return "The archive drive is unavailable. Reconnect the drive that holds your library and try again.".into();
         }
         format!("The local service stopped. {message}")
     }

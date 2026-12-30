@@ -40,13 +40,13 @@ fn desktop_retention() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.RetentionTest"), false)?;
+    let window = create(w!("OffNetVault.RetentionTest"), false)?;
     let regular = browser_folder(dir.path(), false);
     let preview = browser_folder(dir.path(), true);
     ensure!(regular != preview);
     for old in ["DesktopWebView", "PreviewWebView"] {
-        ensure!(regular != dir.path().join("OfflineVault").join(old));
-        ensure!(preview != dir.path().join("OfflineVault").join(old));
+        ensure!(regular != dir.path().join("OffNetVault").join(old));
+        ensure!(preview != dir.path().join("OffNetVault").join(old));
     }
     let mut previous_key = String::new();
     for (profile, is_preview) in [(regular, false), (preview, true)] {

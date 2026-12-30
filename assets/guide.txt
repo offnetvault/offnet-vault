@@ -2,7 +2,7 @@ OFFLINE AI LIBRARY  /  BACKUPS DRIVE
 ====================================
 
 These notes describe the original Python archive. The desktop app does
-not include the old launchers or require Python. In Offline Vault use
+not include the old launchers or require Python. In OffNet Vault use
 Download & Store to choose files, then review the destination and size.
 You can keep a model without running it. Verify the publisher and files
 before choosing to run any downloaded software.

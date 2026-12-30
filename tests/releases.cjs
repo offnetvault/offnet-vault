@@ -26,7 +26,7 @@ function setup(spki){
  const review=setup(encode(await webcrypto.subtle.exportKey('spki',keys.publicKey)));
  const version='1.10.3',name=review.releaseName(version),payload=Buffer.from('PK\x03\x04synthetic only');
  const now=Math.floor(Date.now()/1000);
- const base={product:'Offline Vault',version,platform:'Windows-x64',channel:'private',issued:now-5,expires:now+600,
+ const base={product:'OffNet Vault',version,platform:'Windows-x64',channel:'private',issued:now-5,expires:now+600,
     bytes:payload.length,sha256:sha(payload),source:directory+name,notes:'This test never extracts or runs the sample.'};
  const sign=async(m,key=keys.privateKey)=>{
     const text=typeof m==='string'?m:JSON.stringify(m);

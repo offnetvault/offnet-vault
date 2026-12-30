@@ -7,9 +7,9 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from browser_access import browser_client
 
 project = pathlib.Path(__file__).resolve().parents[1]
-binpath = project / "target" / ("debug" if "--debug" in sys.argv else "release") / "offline-vault.exe"
+binpath = project / "target" / ("debug" if "--debug" in sys.argv else "release") / "offnet-vault.exe"
 live = "--live" in sys.argv
-with tempfile.TemporaryDirectory(prefix="offline-vault-smoke-") as folder:
+with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
     tmp = pathlib.Path(folder)
     root = tmp / "test"; kit = root / "Kit"
     kit.mkdir(parents=True)
@@ -653,7 +653,7 @@ with tempfile.TemporaryDirectory(prefix="offline-vault-smoke-") as folder:
         blocked(lambda:post('backupReview',selection=invalid),400)
         blocked(lambda:post('backupReview',selection=dict(invalid,drive=root.drive[0].upper())),400)
         blocked(lambda:post('backupStart',selection=invalid,token='blocked'),400)
-        assert not (root/"OfflineVault-Backup").exists()
+        assert not (root/"OffNetVault-Backup").exists()
         print('Backup preview rejects arbitrary paths, same-volume destinations and writes',flush=True)
         art=request('/art.js')
         assert art==(project/'frontend'/'art.js').read_bytes()

@@ -40,7 +40,8 @@ def unpack(kit, home):
 
 
 def session(program, version, *args):
-    return service(program, *args, exe=program/'App/OfflineVault.exe', default=True, expected=version)
+    exe, = (program/'App').glob('Off*Vault.exe')  # called OfflineVault.exe up to 0.46.34
+    return service(program, *args, exe=exe, default=True, expected=version)
 
 
 def create(program, version, library):

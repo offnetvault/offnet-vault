@@ -1,6 +1,6 @@
 /* The personal summary covers every source. Catalog controls have a separate scope. */
 .overviewGrid .personalDash,.savedHealth{
- background:radial-gradient(ellipse at top right,#ff792212,transparent 68%),var(--panel);
+ background:radial-gradient(ellipse at top right,#f3b26d17,transparent 68%),var(--panel);
  font-variant-numeric:tabular-nums;
 }
 .personalDash .label,.savedHealth .label,.personalNote,.personalProgress,.savedHeadline,.catalogSummary{

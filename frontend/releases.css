@@ -1,7 +1,7 @@
 .relPage{container-type:inline-size;max-width:1190px;overflow-wrap:anywhere}
 .relHero,.relBox{background:var(--panel);border:1px solid var(--line);border-radius:19px;padding:clamp(18px,2.6cqw,32px);min-width:0}
 .relHero,.relBrand,.relCheck,.relHeading,.relButtons,.relFoot,.relResult h3{display:flex;align-items:center;gap:12px}
-.relHero{justify-content:space-between;gap:20px;flex-wrap:wrap;background:radial-gradient(ellipse at 9% -65%,#ff8b5030,transparent 65%),linear-gradient(105deg,#ff8b500c,transparent),var(--panel)}
+.relHero{justify-content:space-between;gap:20px;flex-wrap:wrap;background:radial-gradient(ellipse at 9% -65%,#f3b26d30,transparent 65%),linear-gradient(105deg,#f3b26d0f,transparent),var(--panel)}
 .relBrand{gap:21px;min-width:0}
 .relBrand .label{color:var(--accent);font-size:11px;letter-spacing:.12em}
 .relBrand h2{margin:5px 0 4px;font-size:clamp(24px,3cqw,36px);letter-spacing:-.04em;line-height:1.14}

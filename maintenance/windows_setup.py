@@ -18,7 +18,7 @@ import runtime_imports
 version = tomllib.loads((project/'Cargo.toml').read_text())['package']['version']
 require(re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', version), 'Review setup version')
 dist = project/'dist'
-prefix = 'Offline-Vault-'+version+'-Windows-x64'
+prefix = 'OffNet-Vault-'+version+'-Windows-x64'
 output = dist/(prefix+'-Setup.exe')
 record = output.with_suffix('.exe.sha256')
 source = project/'local'/('setup-'+version+'.rs')
@@ -89,7 +89,7 @@ def main():
     else:
         require(set(release(dist, version)) == NAMES, 'Unexpected package layout')
     runtime_imports.check_programs({n: dist/prefix/n for n in NAMES if n.endswith(('.exe','.dll'))})
-    for name in ('Offline Vault.exe','App/OfflineVault.exe'):
+    for name in ('OffNet Vault.exe','App/OffNetVault.exe'):
         private_exe((dist/prefix/name).read_bytes())
     if args.stage:
         require(not output.exists() and not record.exists(), 'Keep the existing setup files')

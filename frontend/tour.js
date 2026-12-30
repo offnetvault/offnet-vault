@@ -112,11 +112,11 @@ function openTour(invite){
  }
  function draw(){
     const stop=currentStop(),n=tourStops.length;
-    const count=stop?'Step '+(index+1)+' of '+n:'Offline Vault';
+    const count=stop?'Step '+(index+1)+' of '+n:'OffNet Vault';
     const title=stop?stop[2]:'Take a quick tour?';
     const copy=stop?stop[3]:'See how to find a model, save it for later and check your files. The tour won’t start a download or run anything. You can replay it from Library guide.';
     const next=!stop?'Start tour':index===n-1?'Finish':'Next';
-    card.innerHTML='<div class="tourTop"><span>'+(stop?icon(stop[1],21):'<img width="25" height="25" src="'+esc($('.brand img').src)+'" alt="">')+
+    card.innerHTML='<div class="tourTop"><span>'+(stop?icon(stop[1],21):appMark(25))+
       count+'</span><button type="button" class="icon" data-tour="skip" aria-label="Close tour">'+icon('close',18)+'</button></div>'+
       (stop?'<div class="tourProgress" aria-hidden="true">'+tourStops.map((_,i)=>'<i class="'+(i<=index?'filled':'')+'"></i>').join('')+'</div>':'')+
       '<div class="tourWords" tabindex="0"><h2 id="tourTitle">'+esc(title)+'</h2><p id="tourText">'+esc(copy)+'</p></div>'+

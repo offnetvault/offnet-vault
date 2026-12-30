@@ -158,7 +158,7 @@ impl Catalog {
         ensure!(
             p.metadata()?.len() == MANIFEST.len() as u64
                 && hex::encode(Sha256::digest(fs::read(p)?)) == ID,
-            "Expected the original Offline Vault drive. Check --root."
+            "Expected the original OffNet Vault drive. Check --root."
         );
         Ok(())
     }

@@ -79,7 +79,7 @@ impl Alert {
         data.dwInfoFlags = NIIF_NOSOUND
             | NIIF_RESPECT_QUIET_TIME
             | if self.error { NIIF_WARNING } else { NIIF_INFO };
-        write_label(&mut data.szInfoTitle, "Offline Vault");
+        write_label(&mut data.szInfoTitle, "OffNet Vault");
         write_label(&mut data.szInfo, self.text());
         data
     }
@@ -114,7 +114,7 @@ impl Alert {
                 data.uFlags = NIF_ICON | NIF_MESSAGE | NIF_TIP;
                 data.hIcon = icon;
                 data.uCallbackMessage = TRAY;
-                write_label(&mut data.szTip, "Offline Vault");
+                write_label(&mut data.szTip, "OffNet Vault");
                 let _ = Shell_NotifyIconW(NIM_ADD, &data);
                 if !Shell_NotifyIconW(NIM_MODIFY, &self.banner_data(hwnd)).as_bool()
                     || SetTimer(Some(hwnd), EXPIRE, 45000, None) == 0

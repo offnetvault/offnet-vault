@@ -172,7 +172,7 @@ document.addEventListener('keydown',e=>{
 });
 task(async()=>{
  const resp=await browserSession.request('/api/setup');
- if(!resp.ok)throw Error('Close Offline Vault and open it again.');
+ if(!resp.ok)throw Error('Close OffNet Vault and open it again.');
  config=await resp.json();
  if(!config.desktop)browserSession.mount({
    label:'Browser setup',quit:()=>call('quit'),status:()=>'ready',

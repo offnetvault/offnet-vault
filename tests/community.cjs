@@ -28,9 +28,9 @@ for(const value of ['My library froze at 12:31:04.','I have a 2070/2080 and 64 G
  assert.equal(screenReport(value).text,value.trim());
 assert.throws(()=>screenReport('a'.repeat(4001)));assert.throws(()=>screenReport(null));
 assert.throws(()=>prepareReport('__proto__','x'));assert.throws(()=>prepareReport('missing','x'));
-assert.equal(prepareReport('security','Sample').text,'Offline Vault · Security concern\n\nSample');
-assert.equal(prepareReport('bug','Failed','1.2.3').text,'Offline Vault · Report a bug\nVersion 1.2.3\n\nFailed');
-assert.equal(prepareReport('idea','Example','1.2.3\nprivate').text,'Offline Vault · Suggest a feature\n\nExample');
+assert.equal(prepareReport('security','Sample').text,'OffNet Vault · Security concern\n\nSample');
+assert.equal(prepareReport('bug','Failed','1.2.3').text,'OffNet Vault · Report a bug\nVersion 1.2.3\n\nFailed');
+assert.equal(prepareReport('idea','Example','1.2.3\nprivate').text,'OffNet Vault · Suggest a feature\n\nExample');
 const url='https://support.example.invalid/help';
 for(const page of ['http://example.invalid/','mailto:sample@example.invalid','javascript:alert(1)','https://localhost/',
  url+'?example',url+'#test','https://user@example.invalid/','https://example.invalid:3443/'])
@@ -77,8 +77,8 @@ for(const failure of ['none','click','create']){
    timers.shift().fn()
  }
  assert.equal(timers.length,0);
- assert.deepEqual(blobs,[['Offline Vault · Report a bug\n\nCafé 🌲\n[hidden]','text/plain;charset=utf-8']]);
- assert.deepEqual(clicks,failure==='create'?[]:[['Offline-Vault-bug.txt',objectURL]]);
+ assert.deepEqual(blobs,[['OffNet Vault · Report a bug\n\nCafé 🌲\n[hidden]','text/plain;charset=utf-8']]);
+ assert.deepEqual(clicks,failure==='create'?[]:[['OffNet-Vault-bug.txt',objectURL]]);
  assert.deepEqual(revoked,failure==='create'?[]:[objectURL])
 }
 console.log('Feedback content, privacy, version opt-in, support mode and export cleanup passed');

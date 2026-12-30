@@ -17,7 +17,7 @@ def main():
     version, desktop = (tomllib.loads(text(n))['package']['version'] for n in ('Cargo.toml', 'desktop/Cargo.toml'))
     if version != desktop or not re.fullmatch(r'\d+\.\d+\.\d+', version):
         raise SystemExit(f'Cargo.toml says {version} and desktop/Cargo.toml says {desktop}. Make them match first.')
-    for name, package in [('Cargo.lock', 'offline-vault'), ('desktop/Cargo.lock', 'vault-desktop')]:
+    for name, package in [('Cargo.lock', 'offnet-vault'), ('desktop/Cargo.lock', 'vault-desktop')]:
         body, found = re.subn(rf'(name = "{package}"\nversion = ")[^"]+', rf'\g<1>{version}', text(name))
         if found != 1:
             raise SystemExit('Review '+name)

@@ -10,7 +10,7 @@ int main(int argc, char** argv) {
         return 1;
     }
     if (argc != 3 || std::string(argv[1]) != "--api-key-file") return 2;
-    if (std::string(argv[2]).find(R"(\\.\pipe\OfflineVault-)") != 0) return 3;
+    if (std::string(argv[2]).find(R"(\\.\pipe\OffNetVault-)") != 0) return 3;
     std::ifstream input(argv[2]);
     if (!input.is_open()) return 4;
     std::string line;

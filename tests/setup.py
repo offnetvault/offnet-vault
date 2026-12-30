@@ -10,14 +10,14 @@ from contextlib import contextmanager
 from pathlib import Path
 
 PROJECT = Path(__file__).resolve().parents[1]
-EXE = PROJECT / "target/release/offline-vault.exe"
+EXE = PROJECT / "target/release/offnet-vault.exe"
 if str(PROJECT/"tests") not in sys.path:
     sys.path.insert(0, str(PROJECT/"tests"))
 from desktop_session import begin, local_client
 
 
 @contextmanager
-def service(temp, *extra, exe=EXE, default=False, errors=None, expected="0.46.34"):
+def service(temp, *extra, exe=EXE, default=False, errors=None, expected="0.47.0"):
     state=[] if default else ["--state",temp/"profiles"]
     with subprocess.Popen([exe, "--desktop-host", *state, *extra],
             cwd=temp, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True,
@@ -80,7 +80,7 @@ def run(temp,exe=EXE):
         call("setup",choice(first),status=403)
         assert not first.exists()
         assert other.name in call("setup",dict(action="browse",path=str(temp)),key)["folders"]
-        for path in [other, temp/"profiles"/"new",temp/"OfflineVault-Backup",
+        for path in [other, temp/"profiles"/"new",temp/"OffNetVault-Backup",temp/"OfflineVault-Backup",
                      temp/".."/"unsafe",temp.drive+"\\",r"\\invalid\share\bad",str(temp)+"\\bad.",
                      temp/"nonexistent"/"new",temp/"nested:stream"]:
             call("setup",choice(path),key,400)
@@ -196,10 +196,10 @@ if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="vault-first-") as folder:
         temp=Path(folder).resolve()
         if "--kit" in sys.argv:
-            folder=PROJECT/"dist/Offline-Vault-0.46.34-Windows-x64/App"
+            folder=PROJECT/"dist/OffNet-Vault-0.47.0-Windows-x64/App"
             shutil.copytree(folder,temp/"App")
-            exe=temp/"App/OfflineVault.exe"
-            vault=temp/"OfflineVault"
+            exe=temp/"App/OffNetVault.exe"
+            vault=temp/"OffNetVault"
             with service(temp,exe=exe,default=True) as (call,_):
                 key=call("setup")["key"]
                 review=call("setup",choice(vault),key)

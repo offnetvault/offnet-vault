@@ -1,6 +1,6 @@
 [package]
-name = "offline-vault"
-version = "0.46.34"
+name = "offnet-vault"
+version = "0.47.0"
 edition = "2024"
 license = "GPL-3.0-or-later"
 publish = false

@@ -27,7 +27,7 @@ fn desktop_quick_close() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.QuickClose"), false)?;
+    let window = create(w!("OffNetVault.QuickClose"), false)?;
     for guide in [false, true] {
         let dir = tempfile::Builder::new().prefix("ov-quick-").tempdir()?;
         let child = Service::fixture(&dir, false, !guide)?;
@@ -87,7 +87,7 @@ fn desktop_save_warning() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.SaveWarning"), false)?;
+    let window = create(w!("OffNetVault.SaveWarning"), false)?;
     let hwnd = window.0;
     let dir = tempfile::Builder::new()
         .prefix("ov-save-warning-")

@@ -1,6 +1,6 @@
 # Privacy
 
-Offline Vault has no accounts, ads, analytics or usage reports. The project does not receive any information about you or your library.
+OffNet Vault has no accounts, ads, analytics or usage reports. The project does not receive any information about you or your library.
 
 **What stays on your PC.** Your library is in the folder you choose. Settings, favorites, reading positions, history and the download queue are in the program's `App\State` folder. Neither is encrypted. If you ask Setup to copy your settings from an older version, that copy stays on your PC too.
 

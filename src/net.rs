@@ -75,7 +75,7 @@ fn permitted(u: &Url) -> bool {
 pub fn client() -> Result<Client> {
     Ok(Client::builder()
         .https_only(true)
-        .user_agent("OfflineVault/2.0")
+        .user_agent("OffNetVault/2.0")
         .redirect(Policy::none())
         .connect_timeout(Duration::from_secs(10))
         .pool_idle_timeout(Duration::from_secs(25))

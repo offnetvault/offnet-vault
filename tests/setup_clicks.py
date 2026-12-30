@@ -20,7 +20,7 @@ import update
 
 project = Path(__file__).resolve().parents[1]
 version = tomllib.loads((project/'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
-name = f'Offline Vault {version}'
+name = f'OffNet Vault {version}'
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('--kit', action='store_true', help='test the Setup file in dist')
 parser.add_argument('--setup', type=Path, help='test this Setup file')
@@ -28,7 +28,7 @@ parser.add_argument('--older', type=Path, nargs='+', metavar='SETUP',
                     help='install these earlier Setup files first, then move the settings of the first one')
 parser.add_argument('--pictures', type=Path, help='save a picture of every window here')
 args = parser.parse_args()
-setup = (args.setup or project/'dist'/f'Offline-Vault-{version}-Windows-x64-Setup.exe').resolve()
+setup = (args.setup or project/'dist'/f'OffNet-Vault-{version}-Windows-x64-Setup.exe').resolve()
 # Ask Windows for the same two folders as Setup: local app data and Programs.
 FOLDERS = '''
 import ctypes, uuid
@@ -97,7 +97,7 @@ class Person:
 
     def app(self, picture=None):
         """The app window, once its own service has opened the settings."""
-        window = self.desktop.window(kind='OfflineVault.Desktop', seconds=60)
+        window = self.desktop.window(kind='OffNetVault.Desktop', seconds=60)
         if args.pictures and picture:
             time.sleep(3)
             window.picture(args.pictures/f'{self.label}-{picture}.png')
@@ -105,7 +105,7 @@ class Person:
 
 
 FIRST = dict(buttons=('Install', 'Cancel'), enter='Install')
-AGAIN = dict(buttons=('Open Offline Vault', 'Remove it from this PC', 'Cancel'), enter='Open Offline Vault')
+AGAIN = dict(buttons=('Open OffNet Vault', 'Remove it from this PC', 'Cancel'), enter='Open OffNet Vault')
 REMOVE = dict(buttons=('Remove', 'Cancel'), enter='Cancel')
 OPEN_NOW = dict(buttons=('Open now', 'Close'), enter='Open now')
 COPY, WITHOUT = 'Install and copy my settings', 'Install without my settings'
@@ -129,7 +129,7 @@ def install(person):
     sees(person, FIRST)
     person.press('Install')
     sees(person, OPEN_NOW)
-    expect((person.program/'App/OfflineVault.exe').is_file() and person.shortcut.is_file())
+    expect((person.program/'App/OffNetVault.exe').is_file() and person.shortcut.is_file())
 
 
 def same_file_three_times(desktop, folder):
@@ -170,7 +170,7 @@ def same_file_three_times(desktop, folder):
     person.sees('Close', enter='Close')
     person.press('Close')
     person.setup_ends()
-    expect(not person.shortcut.exists() and not (person.program/'Offline Vault.exe').exists())
+    expect(not person.shortcut.exists() and not (person.program/'OffNet Vault.exe').exists())
     # The same file puts it back exactly as it was.
     person.open_setup()
     sees(person, FIRST)
@@ -202,10 +202,10 @@ def open_and_close(desktop, folder):
         until((state/'instance.lock').exists, 'The app did not start')
         person.open_setup()
         sees(person, AGAIN)
-        person.press('Open Offline Vault')
+        person.press('Open OffNet Vault')
         person.setup_ends()
         time.sleep(1)
-        expect(app.running() and len(desktop.windows('OfflineVault.Desktop')) == 1, 'Opened twice')
+        expect(app.running() and len(desktop.windows('OffNetVault.Desktop')) == 1, 'Opened twice')
         person.open_setup()
         sees(person, AGAIN)
         person.press('Remove it from this PC')
@@ -287,15 +287,15 @@ def unusual(desktop, folder):
     # changed launcher does not.
     aside = person.shortcut.with_suffix('.aside')
     person.shortcut.rename(aside)
-    launcher = person.program/'Offline Vault.exe'
+    launcher = person.program/'OffNet Vault.exe'
     original = launcher.read_bytes()
     launcher.write_bytes(original[:-1]+b'x')
     person.open_setup()
     sees(person, AGAIN)
-    person.press('Open Offline Vault')
+    person.press('Open OffNet Vault')
     person.sees('Close', enter='Close')
     person.press('Close')
-    expect(person.setup.wait() == 1 and not desktop.windows('OfflineVault.Desktop'))
+    expect(person.setup.wait() == 1 and not desktop.windows('OffNetVault.Desktop'))
     launcher.write_bytes(original)
     aside.rename(person.shortcut)
     expect(person.files() == before)
@@ -308,15 +308,15 @@ def settings_come_along(desktop, folder):
     versions, libraries = {}, [folder/'My library', folder/'Tried once & left']
     if args.older:
         for file, library in zip(args.older, libraries, strict=False):
-            before = set(person.local.glob('Offline Vault *'))
+            before = set(person.local.glob('Off* Vault *'))
             person.open_setup(file.resolve())
             person.looks()  # earlier Setup files used other words, so go by position
             person.window.press(person.window.buttons[0])
             person.looks()
             person.window.press(person.window.buttons[-1])
             person.setup_ends()
-            program, = set(person.local.glob('Offline Vault *'))-before
-            versions[program] = program.name.removeprefix('Offline Vault ')
+            program, = set(person.local.glob('Off* Vault *'))-before
+            versions[program] = program.name.split()[-1]
             expect(versions[program] != version, 'Choose earlier Setup files')
             update.create(program, versions[program], library)
     else:
@@ -342,7 +342,8 @@ def settings_come_along(desktop, folder):
     # The older version is still open. Setup asks to close it, and Cancel changes nothing.
     database, = (older/'App/State/Vaults').glob('*/vault.sqlite')
     saved = database.read_bytes()
-    desktop.start(older/'Offline Vault.exe', env=person.env)
+    launcher, = older.glob('Off* Vault.exe')  # called Offline Vault up to 0.46.34
+    desktop.start(launcher, env=person.env)
     window, app = person.app()
     until(lambda: database.read_bytes() != saved, 'The older version did not open its library')
     person.open_setup()

@@ -401,7 +401,7 @@ fn already(plan: &Plan) -> Result<Page> {
         details: format!("Program folder\n{}", plan.target.display()),
         note: "",
         buttons: vec![
-            (Choice::Open, "&Open Offline Vault".into()),
+            (Choice::Open, "&Open OffNet Vault".into()),
             (
                 Choice::Remove,
                 "&Remove it from this PC\nYour library, downloads and settings stay. Setup asks once more first.".into(),
@@ -417,7 +417,7 @@ pub(super) fn close_first(name: &str, work: &str, error: &anyhow::Error) -> Page
         look: Look::Warning,
         title: format!("Close {name} first"),
         text: format!(
-            "Setup can’t {work} while they are in use. Close the Offline Vault window, and its command window if you use it in your browser. Then choose Try again."
+            "Setup can’t {work} while they are in use. Close the OffNet Vault window, and its command window if you use it in your browser. Then choose Try again."
         ),
         details: format!("{error:#}"),
         note: "",
@@ -551,7 +551,7 @@ pub(super) fn self_test(plan: &Plan) -> Result<()> {
         busy(plan)?;
         drop(locked);
     }
-    let held_open = File::open(app.join("OfflineVault.exe"))?;
+    let held_open = File::open(app.join("OffNetVault.exe"))?;
     busy(plan)?;
     drop(held_open);
     // Even an exact program with another hard link must not move.

@@ -116,7 +116,7 @@ function withAdapters(rows,ids,include){
  return [...out]
 }
 function deckReason(){
- if(state.preview)return 'Preview is read-only. Open Offline Vault to download.';
+ if(state.preview)return 'Preview is read-only. Open OffNet Vault to download.';
  if(state.job.active)return 'One job is running. Pause it or wait to start another.';
  if(state.summary.blocked)return 'Another downloader is using the drive.';
  if(state.diagnosing)return 'Wait for the local speed test to finish.';

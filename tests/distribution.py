@@ -45,7 +45,7 @@ class KitTests(unittest.TestCase):
 
     def test_unexpected_entries_and_metadata(self):
         for name in ('App/State/vault.sqlite', 'App/PreviewState/vault.sqlite', 'settings.json',
-                     'run.log', 'manual.part', 'test.pdb', 'App/OfflineVault.exe', 'README'):
+                     'run.log', 'manual.part', 'test.pdb', 'App/OffNetVault.exe', 'README'):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 self.check(extra=name)
         with self.assertRaises(ValueError):
@@ -83,7 +83,7 @@ class KitTests(unittest.TestCase):
             for text in [r'C:\Users\Sample\src', 'C:/USERS/Sample/test', 'SQLite format 3\x00',
                          '-----BEGIN PRIVATE KEY-----', str(audit.PROJECT)]:
                 self.assertTrue(audit.markers(text.encode(encoding)))
-        self.assertFalse(audit.markers(b'Offline Vault - choose a folder'))
+        self.assertFalse(audit.markers(b'OffNet Vault - choose a folder'))
 
 
 if __name__ == '__main__':

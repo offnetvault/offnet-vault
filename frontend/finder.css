@@ -27,10 +27,10 @@ header #search{width:min(43vw,520px);padding-right:5px;gap:9px;min-width:0}
 .findRow{padding:14px 9px;border-bottom:1px solid var(--line);gap:15px}
 .findRow:last-child{border-bottom:0}
 .findName{flex:1}
-.findIcon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#35526f,#374274);color:white}
-.findIcon.models{background:linear-gradient(145deg,#7965d8,#433881)}
-.findIcon.books{background:linear-gradient(145deg,#19887b,#195262)}
-.findIcon.github{background:linear-gradient(145deg,#55607b,#2c3348)}
+.findIcon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(145deg,#857868,#2e2a26);color:white}
+.findIcon.models{background:linear-gradient(145deg,#a9764b,#3c2a1f)}
+.findIcon.books{background:linear-gradient(145deg,#977664,#2f2722)}
+.findIcon.github{background:linear-gradient(145deg,#6a645d,#2a2827)}
 .findState{color:var(--sub);font-size:13px;font-weight:550}
 .findState.disk{color:var(--green)}
 .findState.queue{color:var(--accent)}

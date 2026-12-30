@@ -29,9 +29,9 @@ from browser_access import browser_client
 
 PROJECT = Path(__file__).resolve().parents[1]
 BOOK = 'Library/devdocs_en_git_2026-10.zim'
-PROGRAM = PROJECT/'target/release/offline-vault.exe'
+PROGRAM = PROJECT/'target/release/offnet-vault.exe'
 if '--kit' in sys.argv:
-    PROGRAM, = (PROJECT/'dist').glob('Offline-Vault-*-Windows-x64/App/OfflineVault.exe')
+    PROGRAM, = (PROJECT/'dist').glob('OffNet-Vault-*-Windows-x64/App/OffNetVault.exe')
 BROWSER = next(p for p in (Path(folder)/name for folder in (r'C:\Program Files (x86)', r'C:\Program Files')
                            for name in (r'Microsoft\Edge\Application\msedge.exe', r'Google\Chrome\Application\chrome.exe'))
                if p.is_file())
@@ -213,7 +213,7 @@ def show(names, book, fetch):
 
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Front)
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    with tempfile.TemporaryDirectory(prefix='offline-vault-browser-', ignore_cleanup_errors=True) as profile:
+    with tempfile.TemporaryDirectory(prefix='offnet-vault-browser-', ignore_cleanup_errors=True) as profile:
         child = subprocess.Popen(
             f'"{BROWSER}" --headless=new --mute-audio --no-first-run --disable-component-update --disable-sync --disable-default-apps '
             f'--disable-extensions "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1, EXCLUDE 127.0.0.2" "--user-data-dir={profile}" '
@@ -232,7 +232,7 @@ def show(names, book, fetch):
 def main():
     websites, control = defaultdict(Website), Website()
     hostile = tricks(lambda name: websites[name].open())
-    with tempfile.TemporaryDirectory(prefix='offline-vault-book-', ignore_cleanup_errors=True) as folder:
+    with tempfile.TemporaryDirectory(prefix='offnet-vault-book-', ignore_cleanup_errors=True) as folder:
         temp = Path(folder)
         root = temp/'library'
         (root/'Kit').mkdir(parents=True)

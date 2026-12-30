@@ -10,7 +10,7 @@ def fixture(temp):
     root=temp/'root'
     (root/'Kit').mkdir(parents=True)
     shutil.copyfile(p/'assets/catalog.json',root/'Kit/catalog.json')
-    exe=p/'target/release/offline-vault.exe'
+    exe=p/'target/release/offnet-vault.exe'
     child=subprocess.Popen([exe,'--desktop-host','--root',root,'--state',temp/'settings'],
         stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True,cwd=temp,creationflags=subprocess.CREATE_NO_WINDOW)
     try:
@@ -774,7 +774,7 @@ window.addEventListener('load',async()=>{
       try{await data('/api/status')}catch{}
       ok(browserSession.ended&&$('#sessionEnd').innerText.includes('changed'),'stale tab')
    }else if(state.preview){
-      ok(channelStub.name==='offline-vault-'+incoming,'session channel');
+      ok(channelStub.name==='offnet-vault-'+incoming,'session channel');
       channelStub.onmessage({data:'other'});ok(!browserSession.ended,'ignore unknown');
       channelStub.onmessage({data:'stopped'});
       ok(browserSession.ended&&quitCount===1&&channelStub.closed,'stop from another tab')
@@ -913,13 +913,13 @@ window.addEventListener('load',async()=>{
    ok(field.value.startsWith('Button failed for [hidden]'),'manual hide');
    click('#communityVersion');act('preview');fit('preview');
    const text=$('#communityPreview').textContent;
-   ok(text==='Offline Vault · Report a bug\nVersion '+catalog.version+'\n\nButton failed for [hidden]\n[hidden]\n[hidden]\n<img src=x>'&&!$('#community img'),'exact preview '+text);
+   ok(text==='OffNet Vault · Report a bug\nVersion '+catalog.version+'\n\nButton failed for [hidden]\n[hidden]\n[hidden]\n<img src=x>'&&!$('#community img'),'exact preview '+text);
    act('save');ok(!blob,'unconfirmed');
    click('#communityConfirm');act('edit');
    ok($('#communityText').value===field.value&&$('#communityVersion').checked,'edit draft');
    act('preview');ok(!$('#communityConfirm').checked&&$('[data-community="save"]').disabled,'renew consent');
    click('#communityConfirm');act('save');
-   ok(filename==='Offline-Vault-bug.txt'&&blob.type.startsWith('text/plain')&&await blob.text()===text,'export');
+   ok(filename==='OffNet-Vault-bug.txt'&&blob.type.startsWith('text/plain')&&await blob.text()===text,'export');
    ok(!$('#communityConfirm').checked&&$('[data-community="save"]').disabled,'reset consent');
    escape();ok(!!$('[data-community="discard"]'),'protect draft');escape();
    ok($('#communityText').value===field.value,'restore on Escape');
@@ -933,7 +933,7 @@ window.addEventListener('load',async()=>{
    ok(!$('#modal').open&&$('.communityCaution').innerText.includes('unencrypted'),'private warning');
    ok($('.communityCaution').innerText.includes('On '+projectPage+', open Security, then Report a vulnerability.'),'private route');
    const concern='Sample concern\nC:\\Samples\\private.txt\nperson@example.invalid';
-   const reviewed='Offline Vault · Security concern\n\nSample concern\n[hidden]\n[hidden]';
+   const reviewed='OffNet Vault · Security concern\n\nSample concern\n[hidden]\n[hidden]';
    type(concern);act('preview');fit('security preview');
    ok($('#communityPreview').textContent===reviewed&&$('.communityCaution').innerText.includes('unencrypted'),'private preview without version');
    blob=null;filename='';
@@ -949,11 +949,11 @@ window.addEventListener('load',async()=>{
    ok($('#communityPreview').textContent===reviewed,'fallback keeps only reviewed text visible');
    act('save');ok(!blob&&!filename,'no retry without consent');
    click('#communityConfirm');act('save');
-   ok(filename==='Offline-Vault-security.txt'&&await blob.text()===reviewed&&retryReady(),'retry from the same preview');
+   ok(filename==='OffNet-Vault-security.txt'&&await blob.text()===reviewed&&retryReady(),'retry from the same preview');
    act('edit');ok($('#communityText').value===concern,'recover local draft');
    act('preview');ok(!$('#communityConfirm').checked,'renew consent after edit');
    click('#communityConfirm');act('save');
-   ok(filename==='Offline-Vault-security.txt'&&blob.type.startsWith('text/plain')&&await blob.text()===reviewed,'private export matches redacted preview');
+   ok(filename==='OffNet-Vault-security.txt'&&blob.type.startsWith('text/plain')&&await blob.text()===reviewed,'private export matches redacted preview');
    const savedBlob=blob;
    act('save');ok(blob===savedBlob&&!$('#communityConfirm').checked,'no repeated save after success');
    act('close');act('discard');
@@ -1045,7 +1045,7 @@ window.addEventListener('load',async()=>{
       click('[data-act="release-verify"]');
       for(let i=0;i<55&&$('[data-act="release-verify"]').disabled;i++)await wait()
    };
-   const file='Offline-Vault-1.0.0-Windows-x64.zip';
+   const file='OffNet-Vault-1.0.0-Windows-x64.zip';
    const bytes=new Uint8Array([80,75,3,4,0,23,34,56,44]);
    const zip=new File([bytes],file);
    const sum=new File(['HASH  '+file+'\r\n'],file+'.sha256');

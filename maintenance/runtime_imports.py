@@ -10,8 +10,8 @@ from functools import lru_cache
 CRT = frozenset({'vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll'})
 EXPECTED = {
     'Setup': frozenset(),
-    'Offline Vault.exe': frozenset(),
-    'App/OfflineVault.exe': CRT,
+    'OffNet Vault.exe': frozenset(),
+    'App/OffNetVault.exe': CRT,
     'App/icudt74.dll': frozenset(),  # data only
     'App/icuin74.dll': CRT - {'msvcp140.dll'},
     'App/icuio74.dll': CRT,
@@ -45,7 +45,7 @@ def check_names(name, output):
                if n.startswith((b'vcruntime', b'msvcp', b'concrt', b'vcomp', b'vccorlib', b'msvcr1'))}
     if runtime != EXPECTED[name]:
         raise ValueError(f'Review changed Visual C++ imports in {name}: {sorted(runtime)}')
-    if name in ('Setup', 'Offline Vault.exe') and b'webview2loader.dll' in names:
+    if name in ('Setup', 'OffNet Vault.exe') and b'webview2loader.dll' in names:
         raise ValueError('External WebView2 loader required by '+name)
     return sorted(runtime)
 

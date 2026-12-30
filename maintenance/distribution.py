@@ -12,12 +12,12 @@ PROJECT = Path(__file__).resolve().parents[1]
 RUNTIME = {name: digest.lower() for digest, name in (
     row.split() for row in (PROJECT/'native/runtime.sha256').read_text().splitlines()
 )}
-SERVICE = 'App/OfflineVault.exe'
-LAUNCHER = 'Offline Vault.exe'
+SERVICE = 'App/OffNetVault.exe'
+LAUNCHER = 'OffNet Vault.exe'
 MANIFEST = 'App/SHA256SUMS.txt'
 INPUTS = {
     LAUNCHER: 'desktop/target/release/vault-desktop.exe',
-    SERVICE: 'target/release/offline-vault.exe',
+    SERVICE: 'target/release/offnet-vault.exe',
     'Open Vault.cmd': 'desktop/Open Vault.cmd',
     'Preview offline.cmd': 'desktop/Preview offline.cmd',
     'Preview desktop.cmd': 'desktop/Preview desktop.cmd',
@@ -137,5 +137,5 @@ if __name__ == '__main__':
     print('Checked build inputs for pinned DLLs and known path and key markers.')
     if args.kit:
         version = tomllib.loads((PROJECT/'Cargo.toml').read_text())['package']['version']
-        check_kit(PROJECT/'dist', 'Offline-Vault-'+version+'-Windows-x64', pins)
+        check_kit(PROJECT/'dist', 'OffNet-Vault-'+version+'-Windows-x64', pins)
     print('These checks do not certify privacy, licensing, signing or malware status.')

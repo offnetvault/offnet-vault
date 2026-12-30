@@ -242,8 +242,8 @@ async function mountRestore(seq){
  if(seq!==activePanel||page!=='restore')return;
  const host=$('#panel');
  host.innerHTML='<section class="section backupIntro restoreIntro"><div class="label">'+icon('verify',15)+' Compare first</div><h2>Compare a backup with your library</h2>'+
-   '<p>Connect a drive that holds an OfflineVault-Backup folder. Comparing is read-only. Select missing files and review the exact destinations before restoring. Existing files stay in place.</p>'+
-   '<div class="restoreControls"><label><b>Backup drive</b><select id="restoreDrive"><option value="">Choose a drive</option>'+data.drives.map(d=>'<option value="'+esc(d)+'">'+esc(d)+':&#92;OfflineVault-Backup</option>').join('')+'</select></label>'+
+   '<p>Connect a drive that holds an OffNetVault-Backup folder. Older backups are in OfflineVault-Backup. Comparing is read-only. Select missing files and review the exact destinations before restoring. Existing files stay in place.</p>'+
+   '<div class="restoreControls"><label><b>Backup drive</b><select id="restoreDrive"><option value="">Choose a drive</option>'+data.drives.map(d=>'<option value="'+esc(d)+'">Drive '+esc(d)+':</option>').join('')+'</select></label>'+
    '<button class="primary" id="findSets" disabled>'+icon('search',16)+'Find backups</button>'+btn('page','Refresh drives','drive','soft','restore')+'</div>'+
    (!data.drives.length?'<p class="warning">No other local drives found. Connect a backup drive, then refresh.</p>':'')+
    '<div id="restoreSets"></div></section><div id="restoreOutput"></div>'+

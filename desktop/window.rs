@@ -48,7 +48,7 @@ pub fn alert(parent: Option<HWND>, text: &str) {
         MessageBoxW(
             parent,
             &HSTRING::from(text),
-            w!("Offline Vault"),
+            w!("OffNet Vault"),
             MB_OK | MB_ICONINFORMATION,
         );
     }
@@ -172,9 +172,9 @@ fn create(class: PCWSTR, preview: bool) -> Result<Window> {
         let width = (1350 * scale / 96).min(sx * 94 / 100);
         let height = (930 * scale / 96).min(sy * 88 / 100);
         let title = if preview {
-            w!("Offline Vault  ·  Offline preview")
+            w!("OffNet Vault  ·  Offline preview")
         } else {
-            w!("Offline Vault")
+            w!("OffNet Vault")
         };
         let hwnd = CreateWindowExW(
             WINDOW_EX_STYLE::default(),
@@ -379,7 +379,7 @@ fn event_loop(
                     }
                     Signal::Closing => {
                         // Keep input disabled until the service has actually exited.
-                        let _ = SetWindowTextW(hwnd, w!("Closing Offline Vault…"));
+                        let _ = SetWindowTextW(hwnd, w!("Closing OffNet Vault…"));
                     }
                     Signal::Running => {}
                 }
@@ -387,11 +387,11 @@ fn event_loop(
                     close_check = None;
                     ensure!(
                         !recovered,
-                        "The desktop display stopped twice. Reopen Offline Vault and check Downloads. Unsaved changes may be lost."
+                        "The desktop display stopped twice. Reopen OffNet Vault and check Downloads. Unsaved changes may be lost."
                     );
                     recovered = true;
                     browser = restore_display(hwnd, browser, &mut child, test)
-                        .context("The display could not reopen. Restart Offline Vault and check Downloads. Unsaved changes may be lost.")?;
+                        .context("The display could not reopen. Restart OffNet Vault and check Downloads. Unsaved changes may be lost.")?;
                     continue;
                 }
                 if !closing && let Some(check) = close_check.as_mut() {
@@ -442,7 +442,7 @@ fn event_loop(
 // Leave the pre-0.46.7 browser folders alone, including on rollback.
 // WebView2 still needs a writable runtime folder even in private mode.
 fn browser_folder(local: &std::path::Path, preview: bool) -> PathBuf {
-    local.join("OfflineVault").join(if preview {
+    local.join("OffNetVault").join(if preview {
         "PrivatePreviewWebView"
     } else {
         "PrivateDesktopWebView"
@@ -451,11 +451,11 @@ fn browser_folder(local: &std::path::Path, preview: bool) -> PathBuf {
 
 pub fn launch(preview: bool, test: bool, reader: bool) -> Result<()> {
     let class = if test {
-        w!("OfflineVault.Check")
+        w!("OffNetVault.Check")
     } else if preview {
-        w!("OfflineVault.Preview")
+        w!("OffNetVault.Preview")
     } else {
-        w!("OfflineVault.Desktop")
+        w!("OffNetVault.Desktop")
     };
     unsafe {
         let _ = SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
@@ -511,9 +511,9 @@ fn interactive_acceptance() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.Acceptance"), false)?;
+    let window = create(w!("OffNetVault.Acceptance"), false)?;
     let hwnd = window.0;
-    unsafe { SetWindowTextW(hwnd, w!("Offline Vault - Disposable offline test"))? };
+    unsafe { SetWindowTextW(hwnd, w!("OffNet Vault - Disposable offline test"))? };
     let browser = Browser::create(hwnd, &dir.path().join("WebView"))?;
     CONTROL.with(|slot| *slot.borrow_mut() = Some(browser.controller.clone()));
     let child = Service::fixture(&dir, false, false)?;
@@ -543,9 +543,9 @@ fn first_run(restore: bool) -> Result<()> {
     let _apartment = Apartment;
     let window = create(
         if restore {
-            w!("OfflineVault.RestoreTest")
+            w!("OffNetVault.RestoreTest")
         } else {
-            w!("OfflineVault.WelcomeTest")
+            w!("OffNetVault.WelcomeTest")
         },
         false,
     )?;

@@ -13,7 +13,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from browser_access import browser_client
 
 project=pathlib.Path(__file__).resolve().parents[1]
-exe=project/'target'/'release'/'offline-vault.exe'
+exe=project/'target'/'release'/'offnet-vault.exe'
 client=None
 
 def run(folder, check):

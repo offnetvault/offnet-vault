@@ -4,6 +4,7 @@
 const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.47.0','New name, new look','Offline Vault is now called OffNet Vault. It has a new logo and icon, and near black, amber and ivory colors on every page. Your library, settings and backups work as before.'],
  ['0.46.34','Green only for versions you can get','A test version no longer turns a title green in Newer versions. If yours is still the newest normal version, it gets a thumbs up, and a small line names the test version.'],
  ['0.46.33','Storage shows what you saved','The bottom of Storage now lists only what you have saved, sorted by topic, with the space it takes. The things you added yourself are included.'],
  ['0.46.32','See what is newer','Project updates is now called Newer versions. After a check, green means there is a newer version, and a thumbs up means yours is up to date. Get new version opens it in Download & Store. You review the source, size and folder first, and your old copy stays.'],
@@ -48,7 +49,7 @@ const releaseHistory=[
 ];
 function releaseVersion(value){
  if(typeof value!=='string'||!/^(?:0|[1-9]\d{0,5})(?:\.(?:0|[1-9]\d{0,5})){2}$/.test(value))
-    throw Error('Expected a three-part Offline Vault version.');
+    throw Error('Expected a three-part OffNet Vault version.');
  const [major,minor,patch]=value.split('.').map(Number);
  // Compare components separately so large values cannot round into one another.
  return [major,minor,patch]
@@ -57,7 +58,7 @@ function releaseOrder(candidate,installed){
  const a=releaseVersion(candidate),b=releaseVersion(installed);
  return Math.sign(a[0]-b[0]||a[1]-b[1]||a[2]-b[2])
 }
-const releaseName=version=>'Offline-Vault-'+version+'-'+releasePolicy.platform+'.zip';
+const releaseName=version=>'OffNet-Vault-'+version+'-'+releasePolicy.platform+'.zip';
 function releaseBase64(text){
  try{
     const bytes=atob(text);
@@ -84,7 +85,7 @@ async function signedRelease(bytes,installed,now){
  try{m=JSON.parse(text)}catch{throw Error('Invalid release information.')}
  const fields=['product','version','platform','channel','issued','expires','bytes','sha256','source','notes'];
  if(!m||JSON.stringify(m)!==text||Object.keys(m).length!==fields.length||!fields.every(k=>Object.hasOwn(m,k))||
-    m.product!=='Offline Vault'||m.platform!==releasePolicy.platform||m.channel!==releasePolicy.channel)
+    m.product!=='OffNet Vault'||m.platform!==releasePolicy.platform||m.channel!==releasePolicy.channel)
     throw Error('This record does not match the expected format, product, channel or platform.');
  if(releaseOrder(m.version,installed)<=0)throw Error('This signed release is the same version or older.');
  if(!Number.isSafeInteger(now)||!Number.isSafeInteger(m.issued)||!Number.isSafeInteger(m.expires)||
@@ -108,8 +109,8 @@ async function inspectRelease(files,installed){
  if(files.length!==2)throw Error('Choose one Windows ZIP and its matching .sha256 or .ovrelease file together.');
  const zip=files.find(f=>f.name.endsWith('.zip')),record=files.find(f=>f!==zip);
  if(!zip||!record)throw Error('Choose the original Windows x64 ZIP and its matching record.');
- const match=/^Offline-Vault-([0-9.]{5,20})-Windows-x64\.zip$/.exec(zip.name);
- if(!match)throw Error('Expected an Offline Vault ZIP for Windows x64. Keep the original file name.');
+ const match=/^OffNet-Vault-([0-9.]{5,20})-Windows-x64\.zip$/.exec(zip.name);
+ if(!match)throw Error('Expected an OffNet Vault ZIP for Windows x64. Keep the original file name.');
  const version=match[1],order=releaseOrder(version,installed);
  if(!globalThis.crypto?.subtle)throw Error('Local file verification is unavailable in this browser.');
  const bytes=await releaseBytes(record,16*1024);
@@ -180,8 +181,8 @@ function windowsSignatureRows(report,version){
 function mountReleases(host){
  const current=esc(catalog.version),installed=releaseHistory.find(row=>row[0]===catalog.version);
  host.innerHTML='<div class="relPage">'+
-   '<section class="relHero"><div class="relBrand"><img src="'+esc($('.brand img').src)+'" width="56" height="56" alt="">'+
-   '<div><div class="label">Installed version</div><h2>Offline Vault '+current+'</h2>'+
+   '<section class="relHero"><div class="relBrand">'+appMark(56)+
+   '<div><div class="label">Installed version</div><h2>OffNet Vault '+current+'</h2>'+
    '<p>Windows x64 <i>·</i> Early version <i>·</i> Not signed yet</p></div></div>'+
    '<div class="relCheck">'+btn('release-check','Check for updates','recover','primary')+'<small>Checks files on this PC only</small></div></section>'+
    '<div class="relColumns"><section class="relBox"><div class="relHeading">'+icon('down',23)+'<h2>Check a local update</h2></div>'+
@@ -195,7 +196,7 @@ function mountReleases(host){
    '<details class="relExplain"><summary>What does this check?</summary><p>The ZIP stays on this PC. Vault compares its SHA-256 checksum and file name with the record you selected. The ZIP can be up to 128 MiB.</p>'+
    '<p>A match shows that the ZIP arrived intact. It cannot show who made it, so get both files from '+projectPage+'. Nothing is uploaded or installed.</p></details>'+
    '<details class="relExplain relPc"><summary>Install or update on Windows</summary>'+
-   '<b>On a new PC</b><p>Use the Setup file or extract the whole ZIP into a new writable folder. Open Offline Vault.exe. Keep App beside it. The desktop needs Microsoft Edge WebView2.</p>'+
+   '<b>On a new PC</b><p>Use the Setup file or extract the whole ZIP into a new writable folder. Open OffNet Vault.exe. Keep App beside it. The desktop needs Microsoft Edge WebView2.</p>'+
    '<b>Before changing versions</b><p>Finish or pause work. Check for schedules and recovery, then close Vault and preview. Back up the whole program folder, including App\\State and App\\PreviewState. Keep a separate backup of your library.</p>'+
    '<b>Keep your library</b><p>Your library stays where it is. Setup can copy your settings from an older version, and it leaves that version alone. With the ZIP, or to remove Vault, follow START HERE.txt. Keep your previous copy until you have checked the new one.</p></details></section>'+
    '<div class="relSide"><section class="relBox"><div class="relHeading">'+icon('list',23)+'<h2>What’s new</h2></div>'+
@@ -281,7 +282,7 @@ async function releaseAction(key,button){
     try{
        const report=await call('appFiles');
        if(!button.isConnected)return;
-       if(report.version!==catalog.version||report.files.length!==7)throw Error('Unexpected component list. Restart Offline Vault and try again.');
+       if(report.version!==catalog.version||report.files.length!==7)throw Error('Unexpected component list. Restart OffNet Vault and try again.');
        const count=report.files.filter(x=>x.status==='match').length;
        target.innerHTML='<div class="relResult"><h3 class="'+(count===7?'relGood':'relWarn')+'">'+count+' of 7 checksums match</h3>'+
          '<small>This check leaves your library untouched. It does not verify the launcher or publisher.</small>'+

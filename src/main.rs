@@ -839,7 +839,7 @@ async fn main() -> Result<ExitCode> {
             "--port" => port = args.next().context("Missing port")?.parse()?,
             "--help" => {
                 println!(
-                    "offline-vault [--root PATH | --setup] [--state DIR] [--port 8747] [--open] [--preview [--temporary]] [--audit] | --export-legacy"
+                    "offnet-vault [--root PATH | --setup] [--state DIR] [--port 8747] [--open] [--preview [--temporary]] [--audit] | --export-legacy"
                 );
                 return Ok(ExitCode::SUCCESS);
             }

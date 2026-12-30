@@ -146,9 +146,9 @@ impl Browser {
                 .cast::<ICoreWebView2Controller2>()?
                 .SetDefaultBackgroundColor(COREWEBVIEW2_COLOR {
                     A: 255,
-                    R: 16,
-                    G: 17,
-                    B: 21,
+                    R: 5,
+                    G: 6,
+                    B: 7,
                 })?;
             controller
                 .cast::<ICoreWebView2Controller4>()?
@@ -232,7 +232,7 @@ impl Browser {
                             a.SetResponse(&env.CreateWebResourceResponse(
                                 None,
                                 403,
-                                w!("Offline Vault"),
+                                w!("OffNet Vault"),
                                 w!("Content-Type: text/plain"),
                             )?)?;
                         }

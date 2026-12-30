@@ -23,7 +23,7 @@ assert '</script' not in scripts and 'fetch(' not in scripts
 html="""<!doctype html><html lang="en"><meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Offline Vault · Download checks preview</title>
+<title>OffNet Vault · Download checks preview</title>
 <style>"""+styles+"""
 .demoWrap{width:min(1150px,95%);margin:28px auto 42px}
 .demoHead{display:flex;gap:16px;align-items:center;justify-content:space-between}
@@ -32,7 +32,7 @@ html="""<!doctype html><html lang="en"><meta charset="utf-8">
 .demoHead button{flex-shrink:0}
 @media(max-width:510px){.demoWrap{margin-top:12px}.demoHead h1{font-size:20px}.demoHead button{padding:0 7px}}
 </style>
-<div class="demoWrap"><div class="demoHead"><div><h1>Offline Vault <b>· Preview</b></h1><small>Sample files only. Try the filters and Review buttons. No downloads or disk checks.</small></div>
+<div class="demoWrap"><div class="demoHead"><div><h1>OffNet Vault <b>· Preview</b></h1><small>Sample files only. Try the filters and Review buttons. No downloads or disk checks.</small></div>
 <button data-act="theme">Theme</button></div><div id="checks"></div></div>
 <dialog id="modal"></dialog><script>"""+scripts+"""
 const feed={extras:[],checks:{}},state={mode:'online',summary:{},job:{},planner:{},last:{}};

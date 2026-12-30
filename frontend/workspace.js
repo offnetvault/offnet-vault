@@ -416,7 +416,7 @@ function renderInbox(entries){
  }
 }
 function showInbox(){
- show('<div class="inside review inbox"><div class="label">Offline Vault</div><h2>Notifications</h2>'+
+ show('<div class="inside review inbox"><div class="label">OffNet Vault</div><h2>Notifications</h2>'+
     '<div class="inboxHead"></div>'+notificationStrip()+'<div class="inboxList" aria-live="polite"></div>'+
     '<div class="actions spaced">'+btn('jobLog','Job history','clock','soft')+btn('close','Close')+'</div></div>');
  renderInbox(inboxEntries())

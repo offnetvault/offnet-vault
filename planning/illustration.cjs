@@ -15,7 +15,7 @@ function illustration(index,row) {
     const tag=radial?'radialGradient':'linearGradient';
     return '<'+tag+' id="'+n+id+'" '+(radial?'':'x2="0" y2="1"')+'>'+colors.map((v,i)=>'<stop offset="'+i/(colors.length-1)+'" stop-color="'+v[0]+'" stop-opacity="'+(v[1]??1)+'"/>').join('')+'</'+tag+'>'
   };
-  const base='#0b1027', snow='#fffdf4';
+  const base='#0a0807', snow='#fff8ea';
   let svg='<symbol id="cover'+index+'" viewBox="0 0 800 300" preserveAspectRatio="xMidYMid slice">'+
     gradient('bg',[[a],[b],[c]])+gradient('light',[[d,.85],[c,.34],[c,0]],true)+
     gradient('planet',[[d],[c],[b],[a]])+gradient('sun',[[snow],[d],[c]])+

@@ -147,7 +147,7 @@ impl Page {
                 .eq(buttons.iter().copied())
                 && self.start == start
                 && (start == Choice::Stop || buttons.contains(&start))
-                && self.title.contains("Offline Vault ")
+                && self.title.contains("OffNet Vault ")
                 && !self.text.is_empty(),
             "Unexpected window: {}",
             self.title

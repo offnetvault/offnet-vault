@@ -17,7 +17,7 @@ def read_prompt(proc):
             line = proc.stdout.readline()
             if not line:
                 break
-            if line.startswith(b"Offline Vault - browser edition - "):
+            if line.startswith(b"OffNet Vault - browser edition - "):
                 address = line.split()[-1].decode("ascii")
             if line.startswith(b"Closing a browser tab leaves Vault running"):
                 notice = True

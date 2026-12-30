@@ -15,7 +15,7 @@ import urllib.request
 
 project=pathlib.Path(__file__).resolve().parents[1]
 release=project/'target/release'
-exe=release/'offline-vault.exe'
+exe=release/'offnet-vault.exe'
 desktop=project/'desktop/target/release/vault-desktop.exe'
 flags=subprocess.CREATE_NO_WINDOW
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -153,9 +153,9 @@ def window_test(path):
     package=path/'Desktop test - portable'
     app=package/'App'
     app.mkdir(parents=True)
-    target=package/'Offline Vault.exe'
+    target=package/'OffNet Vault.exe'
     shutil.copyfile(desktop,target)
-    shutil.copyfile(exe,app/'OfflineVault.exe')
+    shutil.copyfile(exe,app/'OffNetVault.exe')
     for row in (project/'native/runtime.sha256').read_text().splitlines():
         digest,name=row.split()
         shutil.copyfile(release/name,app/name)
@@ -163,12 +163,12 @@ def window_test(path):
     flag='--self-test-reader' if '--book' in sys.argv else '--self-test'
     env=os.environ.copy()
     if '--book' in sys.argv:
-        env.setdefault('OFFLINE_VAULT_TEST_ROOT',r'X:\OfflineVault')
+        env.setdefault('OFFNET_VAULT_TEST_ROOT',r'X:\OfflineVault')
     result=subprocess.run([target,flag],capture_output=True,text=True,timeout=70,creationflags=flags,env=env)
     print(result.stdout,result.stderr,flush=True)
     assert result.returncode==0 and 'Vault desktop passed' in result.stdout
     assert not any((app/n).exists() for n in ['State','PreviewState'])
-    with (app/'OfflineVault.exe').open('ab') as f:
+    with (app/'OffNetVault.exe').open('ab') as f:
         f.write(b'fixture')
     result=subprocess.run([target,'--self-test'],capture_output=True,text=True,timeout=40,creationflags=flags)
     assert result.returncode!=0 and 'does not match' in result.stderr,result

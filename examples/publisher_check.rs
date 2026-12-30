@@ -12,7 +12,7 @@ use std::{
     path::Path,
 };
 
-const KIT: &str = concat!("Offline-Vault-", env!("CARGO_PKG_VERSION"), "-Windows-x64");
+const KIT: &str = concat!("OffNet-Vault-", env!("CARGO_PKG_VERSION"), "-Windows-x64");
 
 #[derive(Default)]
 struct Options {
@@ -94,10 +94,10 @@ fn linked(service: &[u8], launcher: &[u8], setup: &[u8], manifest: &str) -> Resu
     let mut rows = manifest.lines().filter(|line| {
         line.split_whitespace()
             .last()
-            .is_some_and(|s| s.eq_ignore_ascii_case("OfflineVault.exe"))
+            .is_some_and(|s| s.eq_ignore_ascii_case("OffNetVault.exe"))
     });
     ensure!(
-        rows.next() == Some(format!("{sha} OfflineVault.exe").as_str()) && rows.next().is_none(),
+        rows.next() == Some(format!("{sha} OffNetVault.exe").as_str()) && rows.next().is_none(),
         "Service manifest entry missing, duplicated or stale"
     );
     ensure!(
@@ -157,8 +157,8 @@ fn main() -> Result<()> {
         println!("No publisher certificate pin supplied. Reporting only.");
     }
     for (role, relative) in [
-        ("Service", format!("{kit}/App/OfflineVault.exe")),
-        ("Launcher", format!("{kit}/Offline Vault.exe")),
+        ("Service", format!("{kit}/App/OffNetVault.exe")),
+        ("Launcher", format!("{kit}/OffNet Vault.exe")),
         ("Setup", format!("{kit}-Setup.exe")),
     ] {
         let input = read_input(root, &relative, 96 * 1024 * 1024)
@@ -259,7 +259,7 @@ mod tests {
         let new = b"after";
         let launcher = format!("window-{}", digest(new));
         let old_launcher = format!("window-{}", digest(old));
-        let row = format!("{} OfflineVault.exe\r\n", digest(new));
+        let row = format!("{} OffNetVault.exe\r\n", digest(new));
         let setup = format!("setup-after-{launcher}");
         let check = |l: &str, s: &str, m: &str| linked(new, l.as_bytes(), s.as_bytes(), m);
         assert!(check(&launcher, &setup, &row).is_ok());

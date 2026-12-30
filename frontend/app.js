@@ -48,6 +48,8 @@ function cacheSetting(k,v){
 }
 function save(k,v){cacheSetting(k,v);if(catalog)persist(k,v)}
 let catalog, state, items, by, page='home', filter='all', sort='top', view='grid', slide=0, favorites=new Set(), picked=new Set(), last='', review=[], request=0, timer;
+// The ring from the logo.
+const appMark=n=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 40 40"><rect width="40" height="40" rx="9.5" fill="#151311"/><path fill="#f3b26d" d="M28.00 9.25A13.4 13.4 0 0 1 14.14 32.05L17.17 27.05A7.6 7.6 0 0 0 24.96 14.24zM25.86 7.95A13.4 13.4 0 0 0 12.00 30.75L15.04 25.76A7.6 7.6 0 0 1 22.83 12.95z"/></svg>';
 const names={home:'My library',ai:'AI models',read:'Reading room',software:'Software',weights:'Original weights',fav:'Favorites',down:'Downloads'};
 const featured=['wiki','repair-0','travel'], prioritized=['q38','repair-0','gem26','travel','wiki','oss20','devdocs-6','coder','llama-win','practical-0','books','q9b','education-0','turbo','ocr'];
 const stat=id=>state.stats[id], ready=id=>stat(id).state==='ready', legacy=()=>items.find(x=>stat(x.id).busy&&(!state.job.active||state.job.verify||state.job.current!==x.id));
@@ -506,7 +508,7 @@ async function updateStatus(full){
     if(!d.job.error)toast(d.job.message);
     if(document.hidden){
       const normal=document.title;
-      document.title=(d.job.error?'Needs attention':d.last?.state==='paused'?'Paused':'Finished')+' · Offline Vault';
+      document.title=(d.job.error?'Needs attention':d.last?.state==='paused'?'Paused':'Finished')+' · OffNet Vault';
       document.addEventListener('visibilitychange',()=>{document.title=normal},{once:true})
     }
  }
@@ -567,7 +569,7 @@ async function init(){
  if(state.temporary){
     $('#panel').insertAdjacentHTML('beforebegin','<p class="section">Temporary Vault settings · Use Save sources to keep notes. Your browser may remember site data.</p>')
  }
- document.title='Offline Vault '+catalog.version+(state.preview?' · Preview':'');
+ document.title='OffNet Vault '+catalog.version+(state.preview?' · Preview':'');
  // The original recovery catalog is immutable. Project neutral device
  // guidance into this view without changing archive records or downloads.
  const first=catalog.groups.find(group=>group.id==='first');

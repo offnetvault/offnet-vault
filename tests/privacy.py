@@ -255,7 +255,7 @@ def legacy_location(temp, exe):
     shutil.copyfile(PROJECT/'assets/catalog.json', library/'Kit/catalog.json')
     app = library/'App'
     app.mkdir()
-    binary = app/'OfflineVault.exe'
+    binary = app/'OffNetVault.exe'
     shutil.copyfile(exe, binary)
     for line in (PROJECT/'native/runtime.sha256').read_text().splitlines():
         name = line.split()[1]
@@ -292,7 +292,7 @@ if __name__ == '__main__':
     if sys.argv[1:] == ['--kit']:
         import tomllib
         version = tomllib.loads((PROJECT/'Cargo.toml').read_text())['package']['version']
-        source = PROJECT/'dist'/f'Offline-Vault-{version}-Windows-x64/App/OfflineVault.exe'
+        source = PROJECT/'dist'/f'OffNet-Vault-{version}-Windows-x64/App/OffNetVault.exe'
     with tempfile.TemporaryDirectory(prefix='vault-privacy-') as folder:
         root = Path(folder).resolve()
         first_start(root, source)

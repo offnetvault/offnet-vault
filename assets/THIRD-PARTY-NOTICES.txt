@@ -1,6 +1,6 @@
-OFFLINE VAULT  /  THIRD-PARTY NOTICES
+OFFNET VAULT  /  THIRD-PARTY NOTICES
 
-Offline Vault includes the software below. Each project belongs to its authors
+OffNet Vault includes the software below. Each project belongs to its authors
 and keeps its own license. The numbers point to the full texts at the end.
 Some packages are build tools and may not be part of the finished program.
 
@@ -28,7 +28,7 @@ ICU 74
   Five icu*74.dll files. See text 158.
 Microsoft WebView2 loader 1.0.3800.47
   License: BSD-3-Clause
-  Inside Offline Vault.exe. See text 159, text 160.
+  Inside OffNet Vault.exe. See text 159, text 160.
 
 SQLite is included through the libsqlite3-sys package. Its authors have placed it
 in the public domain. See https://sqlite.org/copyright.html

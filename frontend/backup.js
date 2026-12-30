@@ -92,7 +92,7 @@ function backupCards(){
  '<div class="row copyActions"><label class="search">'+icon('search')+'<input id="backupFilter" type="search" placeholder="File or location" aria-label="Filter saved files" value="'+esc(v.filter)+'"></label>'+btn('pickVisible','Select shown','','soft')+btn('pickNone','Clear','','soft')+'</div><div id="backupFiles"></div></section>'+
  '<section class="section copyTarget"><div class="label">'+(state.preview?'Preview · No writes':'2. Review your selection')+'</div><div id="backupSummary"></div>'+
  '<div class="row"><label for="backupDrive"><b>Destination drive</b></label>'+ic('backupRefresh','drive','Refresh drive list')+'</div>'+
- '<select id="backupDrive"><option value="">Select a different drive</option>'+v.drives.map(d=>'<option value="'+d+'" '+(d===v.drive?'selected':'')+'>'+d+':\\OfflineVault-Backup</option>').join('')+'</select>'+
+ '<select id="backupDrive"><option value="">Select a different drive</option>'+v.drives.map(d=>'<option value="'+d+'" '+(d===v.drive?'selected':'')+'>Drive '+d+':</option>').join('')+'</select>'+
  '<p>Use a separate physical disk for protection against drive failure. Two drive letters can share one disk.</p>'+
  '<label class="readerOption"><input type="checkbox" id="includeReader" '+(v.reader?'checked':'')+'><span><b>Include Windows reader</b><small>Browse the original catalog offline. Added files are saved in Additions with a separate list in Kit/Sets.</small></span></label>'+
  '<label class="readerOption"><input type="checkbox" id="reuseChecks" '+(v.incremental?'checked':'')+'><span><b>Reuse previous checks</b><small>Faster for repeat backups. Skip rereading unchanged files on this drive. Leave off to detect hidden damage.</small></span></label>'+
@@ -159,7 +159,7 @@ async function backupAction(a,id,b){
  case 'backupExport':{
    const all=items.filter(x=>!x.added).flatMap(x=>x.files);
    const additions=availableFiles().filter(x=>extraBackup(x)&&backup.chosen.has(x.index)).map(({id,name,files})=>({id,name,files}));
-   downloadJSON('offline-vault-file-list',{catalog:catalog.fingerprint,reader:backup.reader,additions,files:backupSelection().map(index=>{
+   downloadJSON('offnet-vault-file-list',{catalog:catalog.fingerprint,reader:backup.reader,additions,files:backupSelection().map(index=>{
       const {path,size,method,digest}=all[index];return {index,path,size,method,digest}
    })});break
  }
@@ -256,7 +256,7 @@ function portableDialog(read){
        }else{
           const record={format:portableFormat,catalog:catalog.fingerprint,settings};
           if(new Blob([JSON.stringify(record,null,2)]).size>2097152)throw Error('Save fewer categories per file. The limit is 2 MiB.');
-          downloadJSON('offline-vault-portable-settings',record);$('#modal').close()
+          downloadJSON('offnet-vault-portable-settings',record);$('#modal').close()
        }
      }catch(e){note.textContent=e.message;controls.forEach(f=>f.disabled=false)}
    }

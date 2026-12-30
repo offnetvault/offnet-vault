@@ -40,8 +40,8 @@ mod removal;
 #[path = "setup/settings.rs"]
 mod settings;
 
-const NAME: &str = concat!("Offline Vault ", env!("CARGO_PKG_VERSION"));
-const LAUNCHER: &str = "Offline Vault.exe";
+const NAME: &str = concat!("OffNet Vault ", env!("CARGO_PKG_VERSION"));
+const LAUNCHER: &str = "OffNet Vault.exe";
 // Generated from the checksum-verified kit. Every entry is a fixed
 // relative name, embedded file contents and an independently recorded SHA-256.
 include!(concat!(
@@ -306,7 +306,7 @@ fn self_test() -> Result<()> {
     settings::self_test(tmp.path())?;
     removal::self_test(&plan)?;
     println!(
-        "Offline Vault Setup self-test passed. All {} files, shortcut and existing data checked.",
+        "OffNet Vault Setup self-test passed. All {} files, shortcut and existing data checked.",
         FILES.len()
     );
     Ok(())

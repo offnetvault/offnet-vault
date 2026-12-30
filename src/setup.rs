@@ -154,9 +154,7 @@ impl Session {
         let lower = |p: &Path| PathBuf::from(p.to_string_lossy().to_lowercase());
         let target = lower(&resolved);
         ensure!(
-            !target
-                .components()
-                .any(|c| c.as_os_str() == "offlinevault-backup"),
+            !crate::backup::inside_backup(&target),
             "Choose a destination outside the backup folder."
         );
         let exe = std::env::current_exe()?;
@@ -231,7 +229,7 @@ impl Session {
         let lock = if marker.try_exists()? {
             let f = fs::File::open(&marker)?;
             fs2::FileExt::try_lock_exclusive(&f)
-                .context("This library is already open in another copy of Offline Vault.")?;
+                .context("This library is already open in another copy of OffNet Vault.")?;
             Some(f)
         } else {
             None

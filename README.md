@@ -1,6 +1,8 @@
-# Offline Vault
+<img src="docs/images/logo.svg" alt="OffNet Vault. Disconnected by design." width="440">
 
-Find, save and use AI models, books and tools without the internet. Offline Vault is a Windows app that keeps your library in one folder on your own drive.
+# OffNet Vault
+
+Find, save and use AI models, books and tools without the internet. OffNet Vault is a Windows app that keeps your library in one folder on your own drive.
 
 ![My library, empty and ready](docs/images/library.png)
 
@@ -32,7 +34,7 @@ Get the newest version from the [Releases page](../../releases). You need Window
 
 ## First steps
 
-1. Extract the whole ZIP, then open **Offline Vault.exe**. With the Setup file, choose **Install**, then **Open now**.
+1. Extract the whole ZIP, then open **OffNet Vault.exe**. With the Setup file, choose **Install**, then **Open now**.
 2. Choose **Create a Vault** and pick a new folder for your library.
 3. Open **Help me choose** and start with something small.
 
@@ -48,7 +50,7 @@ The [quick start](docs/QUICK-START.md) covers this on one page, including how to
 
 ## License
 
-Offline Vault is free software under the [GNU General Public License](LICENSE), version 3 or any later version. Anyone may use, share and change it. If you share a changed version, share its source code too. It comes with no warranty.
+OffNet Vault is free software under the [GNU General Public License](LICENSE), version 3 or any later version. Anyone may use, share and change it. If you share a changed version, share its source code too. It comes with no warranty.
 
 Using the app does not require you to accept or sign anything. The software it includes keeps its own licenses, listed in the [third-party notices](assets/THIRD-PARTY-NOTICES.txt). Models, books and tools you download have their own licenses as well.
 

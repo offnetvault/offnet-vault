@@ -116,7 +116,7 @@ def preview(base, source):
     program=base/('Preview test '+'x'*110)
     app=program/'App'
     app.mkdir(parents=True)
-    target=app/'OfflineVault.exe'
+    target=app/'OffNetVault.exe'
     shutil.copyfile(source,target)
     for row in (PROJECT/'native/runtime.sha256').read_text().splitlines():
         name=row.split()[1]
@@ -160,7 +160,7 @@ if __name__ == '__main__':
     args=parser.parse_args()
     assert os.name=='nt'
     version=tomllib.loads((PROJECT/'Cargo.toml').read_text())['package']['version']
-    exe=PROJECT/'dist'/f'Offline-Vault-{version}-Windows-x64/App/OfflineVault.exe' if args.kit else EXE
+    exe=PROJECT/'dist'/f'OffNet-Vault-{version}-Windows-x64/App/OffNetVault.exe' if args.kit else EXE
     local=PROJECT/'local'
     local.mkdir(exist_ok=True)
     # Python cleanup also needs extended paths. Supply ordinary paths to Vault.

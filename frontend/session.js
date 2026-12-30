@@ -24,7 +24,7 @@ const browserSession=(()=>{
    message.setAttribute('role','status');
    const changed=reason==='changed';
    document.title=changed?'Vault session changed':'Vault stop requested';
-   message.append(element('small','Offline Vault'),
+   message.append(element('small','OffNet Vault'),
      element('h2',changed?'This session has changed':'Stop requested'),
      element('p',changed?'This tab will not load a different library. Close it and use your Vault launcher to reopen.':
      'Close all Vault tabs. Wait for the Vault command window to close before unplugging your drive.'));
@@ -108,7 +108,7 @@ const browserSession=(()=>{
      }
    };
    try{
-     channel=new BroadcastChannel('offline-vault-'+marker);
+     channel=new BroadcastChannel('offnet-vault-'+marker);
      channel.onmessage=event=>{if(event.data==='stopped')end('other')}
    }catch{/* Other tabs still check their marker on every API response. */}
  }

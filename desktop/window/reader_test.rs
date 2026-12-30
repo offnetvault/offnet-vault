@@ -109,7 +109,7 @@ fn desktop_reader() -> Result<()> {
         CoInitializeEx(None, COINIT_APARTMENTTHREADED).ok()?;
     }
     let _apartment = Apartment;
-    let window = create(w!("OfflineVault.ReaderTest"), false)?;
+    let window = create(w!("OffNetVault.ReaderTest"), false)?;
     let dir = tempfile::Builder::new()
         .prefix("ov-reader-window-")
         .tempdir()?;

@@ -17,7 +17,7 @@ def digest(data):
 
 
 def release(folder, version):
-    prefix = 'Offline-Vault-' + version + '-Windows-x64'
+    prefix = 'OffNet-Vault-' + version + '-Windows-x64'
     kit = folder / (prefix+'.zip')
     record = (folder / (prefix+'.zip.sha256')).read_text(encoding='ascii').split()
     check(record == [digest(kit.read_bytes()), kit.name], 'ZIP differs from its checksum file')
