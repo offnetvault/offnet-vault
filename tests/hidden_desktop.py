@@ -234,7 +234,7 @@ class Desktop:
 
     def end(self):
         # Only programs on this invisible desktop, so never the person's own.
-        for kind in (DIALOG, 'OffNetVault.Desktop', 'OffNetVault.Preview'):
+        for kind in (DIALOG, 'OffNetVault.Desktop', 'OffNetVault.Preview', 'OfflineVault.Desktop'):
             for w in self.windows(kind):
                 Process(w.pid).stop()
         for process in self.processes:

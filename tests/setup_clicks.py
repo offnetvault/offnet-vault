@@ -95,9 +95,9 @@ class Person:
         expect(self.setup.wait() == 0)
         expect(not self.desktop.windows(), 'A window stayed open')
 
-    def app(self, picture=None):
+    def app(self, picture=None, kind='OffNetVault.Desktop'):
         """The app window, once its own service has opened the settings."""
-        window = self.desktop.window(kind='OffNetVault.Desktop', seconds=60)
+        window = self.desktop.window(kind=kind, seconds=60)
         if args.pictures and picture:
             time.sleep(3)
             window.picture(args.pictures/f'{self.label}-{picture}.png')
@@ -344,7 +344,7 @@ def settings_come_along(desktop, folder):
     saved = database.read_bytes()
     launcher, = older.glob('Off* Vault.exe')  # called Offline Vault up to 0.46.34
     desktop.start(launcher, env=person.env)
-    window, app = person.app()
+    window, app = person.app(kind=launcher.stem.replace(' ', '')+'.Desktop')
     until(lambda: database.read_bytes() != saved, 'The older version did not open its library')
     person.open_setup()
     sees(person, page)
