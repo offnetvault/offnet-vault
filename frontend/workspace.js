@@ -127,6 +127,7 @@ async function refreshShelf(){
  workspaceBar();nav();if(finderTerm())drawFinder();
  drawNewerShelf();
  if(page==='dashboard')$('#panel').innerHTML=dashboard();
+ if(page==='storage'&&$('#savedTopics'))$('#savedTopics').outerHTML=savedTopics();
  if(page==='machines'&&$('#pcResults'))$('#pcResults').innerHTML=pcTable(computerList());
  if(page==='health'&&$('#securityOverview')){
     $('#securityOverview').innerHTML=securityOverview();

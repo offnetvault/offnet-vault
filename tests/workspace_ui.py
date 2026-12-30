@@ -529,6 +529,21 @@ window.addEventListener('load',async()=>{
   ok($('.locSummary').innerText.includes('H:\\Local models')&&pendingDownload.token==='review-models','approval refreshed');
   click('#modal .exit');
   await go('storage');fit('storage');
+  {
+   const box=()=>$('#savedTopics'),words=()=>box().innerText,saved=[...items.filter(x=>ready(x.id)),...shelfData.cards];
+   ok(saved.length>1&&shelfData.cards.length,'sample has catalog and added items');
+   ok(!$('#futureSize')&&!$('#panel').innerText.includes('Original collection'),'no personal collection');
+   ok(box().querySelectorAll('.groupRow').length===savedTopicRows(saved).length&&words().includes(saved.length+' items')&&words().includes('you added'),'saved topics '+words());
+   ok(!/\/ [\d.]+ [KMGT]B/.test(words()),'no "of so much" for things nobody asked for');
+   const kept=state,shelf={...shelfData};
+   const nobody={...state,stats:Object.fromEntries(items.map(x=>[x.id,{state:'missing',n:0,done:0}])),summary:{...state.summary,library:{bytes:0,verified:0,unchecked:0,partial:0,conflicts:0,offline:0,missing:0}}};
+   state=nobody;Object.assign(shelfData,{cards:[],entries:[],loaded:true,error:false});box().outerHTML=savedTopics();fit('nothing saved');
+   ok(words().includes('Nothing saved yet')&&!box().querySelector('.groupRow')&&box().querySelector('[data-act="page"][data-id="store"]'),'new user '+words());
+   shelfData.loaded=false;box().outerHTML=savedTopics();ok(words().includes('Reading')&&!words().includes('Nothing saved'),'still reading');
+   state={...nobody,summary:{...nobody.summary,library:{...nobody.summary.library,offline:3}}};shelfData.loaded=true;box().outerHTML=savedTopics();
+   ok(words().includes('isn’t connected')&&!words().includes('Nothing saved'),'unplugged drive');
+   state=kept;Object.assign(shelfData,shelf);box().outerHTML=savedTopics();
+  }
   ok($$('#locations > .locEntry').length===3&&$('.locEntry .locOffline'),'offline drive');
   click('[data-act="loc-link"]');fit('reconnect');ok($('#locPath').value==='Travel drive','reconnect path');click('#modal .exit');
   click('[data-act="loc-add"]');fit('new folder');

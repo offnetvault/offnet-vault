@@ -7,7 +7,7 @@ const read=name=>fs.readFileSync(path.join(base,name),'utf8');
 const {items}=JSON.parse(read('assets/catalog.json'));
 const {readers}=JSON.parse(read('assets/display.json'));
 const data=vm.runInNewContext(read('frontend/picks.js')+'\n;({pickGroups,pickEdition,pickLicenses,pickLicense,guideGoals})');
-const {aisles,aisleIndex,originalsLine}=vm.runInNewContext(read('frontend/aisles.js')+'\n;({aisles,aisleIndex,originalsLine})');
+const {aisles,aisleIndex,originalsLine,savedTopicRows}=vm.runInNewContext(read('frontend/aisles.js')+'\n;({aisles,aisleIndex,originalsLine,savedTopicRows})');
 const ids=new Set(),groups=new Set(),cards=new Set();
 const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB';
 const sheet=['# Suggestions · '+data.pickEdition,'',
@@ -73,6 +73,17 @@ for(const [tab,id,original] of placed){
  assert.equal(aisleIndex.get(id).tab,tab);
 }
 assert.equal(aisleIndex.get('src9').line,originalsLine);
+// Storage sorts what is saved with the same words. Nothing saved means no rows.
+const topics=rows=>JSON.parse(JSON.stringify(savedTopicRows(rows)));
+assert.deepEqual(topics([]),[]);
+assert.deepEqual(topics([{id:'q9b',bytes:5},{id:'oss20',bytes:9},{id:'src9',bytes:40},{id:'flux',bytes:3},{id:'wiki',bytes:100},{id:'zip',bytes:1},{id:'python',bytes:1},
+ {id:'extra-1',added:true,type:'ai',bytes:6,vision:{bytes:2}},{id:'extra-2',added:true,type:'software',bytes:2}]),
+ [['Encyclopedias',1,100],['Original model files',1,40],['Chat models',2,14],['AI models you added',1,8],['Speech, pictures and more',1,3],['Programs',2,2],['Programs you added',1,2]].
+  map(([name,count,bytes])=>({name,count,bytes})));
+// The whole list has a place, and no name is there twice.
+const full=topics(every.map(x=>({id:x.id,bytes:1})));
+assert.equal(full.reduce((n,r)=>n+r.count,0),91);
+assert.equal(full.length,10);
 const doc='SUGGESTIONS.md';
 if(process.argv.includes('--write'))fs.writeFileSync(path.join(base,doc),sheet.join('\n'));
 assert.equal(read(doc),sheet.join('\n'),'Review the changes and regenerate with node tests/picks.cjs --write');

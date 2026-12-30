@@ -309,9 +309,20 @@ function readiness(){
    return '<div class="pack"><h3>'+name+'</h3><p class="'+(conflicts?'warning':checked?'positive':'')+'">'+complete+' of '+ks.length+' on disk'+(status?' · '+status:'')+'</p><div class="actions">'+ks.map(k=>btn('detail',by[k].name,ready(k)?'ok':'cloud','soft',k)).join('')+'</div><div class="actions spaced">'+(remaining.length?btn('review','Review downloads','down','soft',remaining.join(',')):btn('verifySet','Verify kit','verify','soft',ks.join(','))+btn('backupSet','Copy kit','drive','soft',kitIndex))+'</div></div>'
  }).join('')+'</div><div class="section"><h2>Potential duplicates</h2><p>Expected hashes of files in complete items. Identical files may be required in different folders. No copies are removed.</p>'+ (dup.map(g=>'<details><summary>'+g.length+' paths · '+size(g[0].size)+' each</summary>'+g.map(f=>'<p class="filepath">'+esc(f.path)+'</p>').join('')+'</details>').join('')||'<small>No matching catalog hashes.</small>')+'</div>'
 }
+// Everything saved, with the words from Download & Store. The same items as in My library.
+function savedTopics(){
+ const saved=[...items.filter(x=>ready(x.id)),...shelfData.cards],rows=savedTopicRows(saved),p=personalSummary();
+ const total=rows.reduce((n,r)=>n+r.bytes,0),count=n=>n+(n===1?' item':' items');
+ const notes=[p.error?'The items you added could not be read, so they may be missing here.':p.loaded?'':'Reading the items you added…',
+   p.offline?'Files on a drive that isn’t connected are not counted.':'',p.partial||p.conflicts?'Unfinished or changed files are not counted.':''].filter(Boolean);
+ const empty=!rows.length&&p.loaded&&!p.error&&!p.offline;
+ return '<section class="section" id="savedTopics"><h2>Saved by topic</h2>'+
+   (rows.length?'<p>'+count(saved.length)+' · '+size(total)+' in your library. Each bar shows its share.</p>':empty?'<p>Nothing saved yet. Finished downloads appear here, sorted by topic.</p>':'')+
+   rows.map(r=>'<div class="groupRow"><div class="row"><b>'+esc(r.name)+'</b><small>'+count(r.count)+' · '+size(r.bytes)+'</small></div>'+bar(r.bytes,total)+'</div>').join('')+
+   notes.map(t=>'<p><small>'+t+'</small></p>').join('')+(empty?btn('page','Open Download & Store','folder','soft','store'):'')+'</section>'
+}
 function storage(){
- const totals=catalog.groups.map(g=>{const a=items.filter(x=>x.group===g.id);return [g,a.reduce((n,x)=>n+x.bytes,0),a.reduce((n,x)=>n+stat(x.id).n,0)]});
- return '<div id="locations" class="section" aria-live="polite">Checking storage locations…</div><div class="section driveTarget"><span class="dashGlyph">'+icon('drive',23)+'</span><div class="grow"><div class="label">Original archive</div><strong class="canCopy">'+esc(state.root)+'</strong><small>Titles from the catalog stay here. New folders apply to additions from other sources.</small></div>'+btn('page','Back up to another drive','drive','soft','backup')+'</div><div class="metrics">'+pill(size(state.total),'Drive capacity')+pill(size(state.free),'Free now')+pill(size(Math.max(0,state.total-state.free)),'Used on this drive')+'</div>'+driveCard()+'<div class="section"><div class="label">Manual checklist</div><h2>Optional extras</h2><p>Plan space for 30 optional entries including installers, maps and creative tools. Check what overlaps the original collection.</p>'+btn('extraList','Review extras','list','soft')+'</div><div class="section"><h2>Drive capacity calculator</h2><p>This estimates how many copies of the original collection fit on an empty drive. Manage download folders at the top of this page.</p><div class="row"><input aria-label="New drive capacity in terabytes" type="number" id="futureSize" min="0.1" max="1000" step="0.1" value="4"> TB <strong class="grow" id="capacityEstimate" aria-live="polite"></strong></div></div><div class="section"><h2>Original collection</h2>'+totals.map(([g,sum,n])=>'<div class="groupRow"><div class="row"><b>'+esc(g.title)+'</b><small>'+size(n)+' / '+size(sum)+'</small></div>'+bar(n,sum)+'</div>').join('')+'</div>'
+ return '<div id="locations" class="section" aria-live="polite">Checking storage locations…</div><div class="section driveTarget"><span class="dashGlyph">'+icon('drive',23)+'</span><div class="grow"><div class="label">Original archive</div><strong class="canCopy">'+esc(state.root)+'</strong><small>Titles from the catalog stay here. New folders apply to additions from other sources.</small></div>'+btn('page','Back up to another drive','drive','soft','backup')+'</div><div class="metrics">'+pill(size(state.total),'Drive capacity')+pill(size(state.free),'Free now')+pill(size(Math.max(0,state.total-state.free)),'Used on this drive')+'</div>'+driveCard()+'<div class="section"><div class="label">Manual checklist</div><h2>Optional extras</h2><p>Plan space for 30 optional entries including installers, maps and creative tools. Check what you already have first.</p>'+btn('extraList','Review extras','list','soft')+'</div>'+savedTopics()
 }
 function detailExtra(x){
  $('#modal .inside h3').insertAdjacentHTML('beforebegin','<p>'+btn('inspectLocal','File security','verify','soft',x.id)+'</p>');
@@ -335,7 +346,7 @@ async function panel(){
        el.innerHTML=k==='health'?health(archiveReport):'<div class="section"><h2>Activity history</h2><p>Rust application events on this drive.</p>'+ (archiveReport.events.map(e=>'<div class="line"><small>'+new Date(e.ts*1000).toLocaleString()+'</small><span>'+esc(e.msg)+'</span></div>').join('')||'<p>No events yet.</p>')+'</div>';
        if(k==='health'){bindInventory();refreshDrive()}
     }else if(k==='readiness')el.innerHTML=readiness();
-    else if(k==='storage'){el.innerHTML=storage();loadLocations();$('#futureSize').oninput=updateCapacity;updateCapacity();refreshDrive()}
+    else if(k==='storage'){el.innerHTML=storage();loadLocations();refreshDrive()}
     else if(k==='machines')mountComputers(el);
     else if(k==='localAI')mountLocal(el);
     else if(k==='study')mountLibrary(el);
@@ -417,14 +428,6 @@ function checkHistory(checks){
  const rows=checks?.recent||[];
  if(!rows.length)return '';
  return '<details class="section"><summary>Recent checksums · '+rows.length+'</summary><p>Only newly calculated checksums are recorded here. Reusing a check keeps its original date.</p>'+rows.map(r=>'<div class="line"><span class="filepath">'+esc(r.path)+'</span><small class="'+(r.ok?'positive':'warning')+'">'+(r.ok?'Passed':'Failed')+' · '+esc(new Date(r.at*1000).toLocaleString())+'</small></div>').join('')+'</details>'
-}
-function capacityText(tb,bytes){
- if(!Number.isFinite(tb)||tb<0.1||tb>1000)return 'Enter 0.1 to 1,000 TB.';
- const spare=Math.round(tb*1e12)-bytes;
- return spare<0?size(-spare)+' short':size(spare)+' left before formatting · '+Math.floor(tb*1e12/bytes)+' full '+(tb*1e12<bytes*2?'copy':'copies')+' fit'
-}
-function updateCapacity(){
- $('#capacityEstimate').textContent=capacityText($('#futureSize').valueAsNumber,state.size)
 }
 let driveSnapshot=null,drivePending=false,driveAt=0;
 function driveCard(){

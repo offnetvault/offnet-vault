@@ -21,6 +21,8 @@ aside{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 .overview .row,.groupRow .row,.inspector{justify-content:space-between}
 .overview .bar{height:7px;margin-top:18px}
 .groupRow{margin-top:22px}
+#savedTopics .bar i{min-width:3px}
+#savedTopics .row small{white-space:nowrap}
 .overview .row strong{color:var(--sub);font-weight:500}
 .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(146px,100%),1fr));gap:12px;margin:14px 0}
 .metric{padding:15px 19px;background:var(--panel);border:1px solid var(--line);border-radius:13px}

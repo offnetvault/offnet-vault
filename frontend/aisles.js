@@ -142,6 +142,21 @@ const aisleWords={ai:['model','AI models'],read:['title','books or guides'],soft
 const aisleIndex=new Map(Object.entries(aisles).flatMap(([tab,groups])=>groups.flatMap(group=>
  [...group.titles,...(group.originals||[]).map(id=>[id,originalsLine])].map(([id,line])=>[id,{tab,group,line}]))));
 
+// Storage sorts what is saved with the same words as the lists above.
+function savedTopic(x){
+ if(x.added)return x.type==='ai'?'AI models you added':'Programs you added';
+ const {tab,group}=aisleIndex.get(x.id);
+ return group.originals?.includes(x.id)?'Original model files':tab==='ai'?group.part:tab==='software'?'Programs':group.name
+}
+function savedTopicRows(saved){
+ const rows=new Map();
+ for(const x of saved){
+   const name=savedTopic(x),row=rows.get(name)||{name,count:0,bytes:0};
+   ++row.count;row.bytes+=x.bytes+(x.vision?.bytes||0);rows.set(name,row)
+ }
+ return [...rows.values()].sort((a,b)=>b.bytes-a.bytes||a.name.localeCompare(b.name))
+}
+
 function aisleMatches(tab,term){
  const hit=id=>{
    const {group,line}=aisleIndex.get(id);

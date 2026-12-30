@@ -224,12 +224,10 @@ const HEALTH_TEST: &str = r#"(()=>{
  return true;
 })()"#;
 const STORAGE_TEST: &str = r#"(()=>{
- const field=document.querySelector('#futureSize');
- if(!field)return false;
- field.value=1; field.dispatchEvent(new Event('input'));
- if(!document.querySelector('#capacityEstimate').textContent.includes('short'))return false;
- field.value=4; field.dispatchEvent(new Event('input'));
- if(!document.querySelector('#capacityEstimate').textContent.includes('2 full copies'))return false;
+ const topics=document.querySelector('#savedTopics');
+ if(!topics||!shelfData.loaded)return false;
+ const saved=[...items.filter(x=>ready(x.id)),...shelfData.cards];
+ if(topics.querySelectorAll('.groupRow').length!==savedTopicRows(saved).length)return false;
  document.querySelector('#nav [data-id="ai"]').click();
  if(!document.querySelector('#workspace [data-id="weights"]')||!document.querySelector('#workspace [data-id="media"]'))return false;
  document.querySelector('#workspace [data-id="models"]').click();
@@ -436,7 +434,7 @@ fn event_loop(
             println!("Python article opened and bookmark survived reload in temporary settings.")
         }
         println!(
-            "Vault desktop passed: 91 cards, 325 inventory rows, capacity estimates, eight generations, import dialog, offline preview and close."
+            "Vault desktop passed: 91 cards, 325 inventory rows, saved topics, eight generations, import dialog, offline preview and close."
         )
     }
     Ok(())

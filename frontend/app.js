@@ -186,7 +186,7 @@ function navigate(k,clear=true,scope=null){
  $('#search').hidden=k==='store';
  $('#query').placeholder=k==='down'?'Filter downloads…':k==='github'?'Find projects or tools…':k==='ai'||k==='models'?'Find models or publishers…':k==='read'?'Find books or topics…':'Search your Vault…';
  workspaceBar();nav();feature();transfer();if(k==='down')downloads();else if(!$('#panel').hidden)panel();else toolbar();
- if(['home','store','ai','dashboard','health','fav','software','machines','localAI'].includes(k))refreshShelf();
+ if(['home','store','ai','dashboard','health','fav','software','machines','localAI','storage'].includes(k))refreshShelf();
  window.scrollTo(0,0)
 }
 function transfer(){drawActivity();dashboardPulse();releaseLock()}
