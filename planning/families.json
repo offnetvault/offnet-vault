@@ -1,25 +1,25 @@
 [
   [
     "Qwen",
-    "Ringed orbit",
+    "Linked rings",
     "q38 q9b q4b coder embed q8b tiny qwen4 q38-8bit next qwen4-8bit src9 src4 src27 src35 srccode srcembed",
     "17110c 8a5c39 f3b26d f8ead8"
   ],
   [
     "gpt-oss",
-    "Solar grid",
+    "Glowing sphere",
     "oss20 oss120",
     "1c0f09 9a5227 ffb866 fff0dc"
   ],
   [
     "Gemma",
-    "Glacial prism",
+    "Glass sail",
     "gem26 translate gem12 gem31 gem26-8bit srcgem",
     "121110 6b5142 cfa27f f8ead8"
   ],
   [
     "Llama",
-    "Andean sunrise",
+    "Terraced mountain",
     "llama3b",
     "1a120d 85492a eb9f62 ffe8cf"
   ],
@@ -31,7 +31,7 @@
   ],
   [
     "Whisper",
-    "Sound waves",
+    "Studio microphone",
     "turbo base-en whisper-v3",
     "15100d 74523b dba877 faeddc"
   ],
@@ -55,13 +55,13 @@
   ],
   [
     "Piper",
-    "Paper flight",
+    "Organ pipes",
     "piper",
     "14110e 6f5a48 d8b896 fff3e2"
   ],
   [
     "Kokoro",
-    "Lotus lake",
+    "Metal lotus",
     "kokoro",
     "1b100d 8b4c3a e8a17c ffe9d8"
   ],
@@ -85,7 +85,7 @@
   ],
   [
     "Wan",
-    "Cinema strip",
+    "Film projector",
     "wan",
     "1c110b 8f5433 f0ab74 ffecd6"
   ]

@@ -1,11 +1,8 @@
 Pictures in OffNet Vault
 
 The project owner made these pictures for OffNet Vault with an image
-generator (OpenAI Codex): library-header, background-titanium and every
-file whose name starts with model-, book-, software- or fallback-.
-A file ending in -small is a smaller copy of the same picture.
-
-background-titanium-light was drawn with code for this project.
+generator (OpenAI Codex). A file ending in -small is a smaller copy of
+the same picture.
 
 No picture was taken from a website or from another product. The shapes
 stand for a topic. They are not logos, and no publisher made or approved

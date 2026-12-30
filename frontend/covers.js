@@ -5,7 +5,11 @@ const coverState=()=>catalog?.covers||{choices:{},revision:0,bytes:0};
 const familyKey=f=>'family:'+f.name;
 function effectiveCover(id,scope='item'){
  const map=coverState().choices,f=coverIndex.get(id);
- return (scope==='item'&&map[id])||(f&&map[familyKey(f)])||{choice:'original',x:50,y:50}
+ const own=scope==='item'&&map[id],family=f&&map[familyKey(f)];
+ if(own)return own;
+ // A family that keeps its own cover may still have a title with its own picture.
+ if(family&&!(scope==='item'&&family.choice==='art:'+f.name))return family;
+ return {choice:'original',x:50,y:50}
 }
 function coverPicture(x,option,preview=''){
  const name=option.choice,art=coverFamilies.findIndex(row=>'art:'+row[0]===name);

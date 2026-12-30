@@ -14,7 +14,7 @@ body.light::before{background-image:url(/pictures/background-titanium-light.webp
 body.scene::before{background:none}
 
 /* Start screen, until the library is there */
-body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:url(/mark.svg) 50% 46%/96px no-repeat,url(/pictures/background-titanium.webp) center/cover no-repeat,#050607;transition:opacity .3s,visibility .3s;animation:startEnd 0s 12s forwards}
+body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 28 28'%3E%3Cpath fill='%23f3b26d' d='M28.00 9.25A13.4 13.4 0 0 1 14.14 32.05L17.17 27.05A7.6 7.6 0 0 0 24.96 14.24zM25.86 7.95A13.4 13.4 0 0 0 12.00 30.75L15.04 25.76A7.6 7.6 0 0 1 22.83 12.95z'/%3E%3C/svg%3E") 50% 49.9%/max(9vw,16vh) no-repeat,url(/pictures/splash.webp) center/cover no-repeat,#050607;transition:opacity .3s,visibility .3s;animation:startEnd 0s 12s forwards}
 @keyframes startEnd{to{opacity:0;visibility:hidden}}
 body.ready::after{opacity:0;visibility:hidden}
 
@@ -152,7 +152,7 @@ body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{col
 }
 /* Drawn covers stand in until a picture exists. Keep them as dark as the rest. */
 .grid :is(canvas,.familyScene:not(.photo),.dlArt){filter:brightness(.66) saturate(.85)}
-.familyScene.photo{background-image:var(--small)}
+.familyScene.photo{background-image:var(--small);background-position:50% 20%}
 /* These pictures are dark at the bottom already, so the sculpture keeps its light. */
 .grid .cover:has(.photo)::after{background:linear-gradient(0deg,#070707e6,#070707b3 20%,#07070733 36%,transparent 48%)}
 .banner .familyScene.photo,.coverStage .familyScene.photo{background-image:var(--large)}
@@ -161,6 +161,8 @@ body.scene header :is(#menu,#supportBtn,#mode,#helpBtn,#notifications):hover{col
 .banner:has(.photo){height:clamp(170px,min(58vw,36vh),340px)}
 .banner .familyScene{background-position:50% 40%}
 .banner .familyScene.photo{background-position:50% 5%}
+.coverStage:has(.photo){height:clamp(150px,26vh,280px);max-height:none;aspect-ratio:auto}
+.coverStage .familyScene.photo{background-position:50% 14%}
 
 /* Panels sit on the titanium like dark glass */
 .section,.pack,.activity,.archiveMeasures>div,#finder{background-color:var(--glass);border-color:var(--rim)}
