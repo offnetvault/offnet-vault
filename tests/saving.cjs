@@ -3,6 +3,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const assert=require('node:assert/strict');
 const source=name=>fs.readFileSync(path.join(__dirname,'../frontend',name+'.js'),'utf8');
+const {helpers,root}=require('./page_system.cjs');
 const library=source('library');
 const reading=library.slice(library.indexOf('let recentShelf='),library.indexOf('function recentSubtitle('));
 const calls=[];
@@ -16,8 +17,9 @@ const context=vm.createContext({
     if(fail)throw Error('Fixture write failed');
     return {ok:true}
  },
- rejectWrites(value){fail=value}
+ rejectWrites(value){fail=value},document:{documentElement:root('windows')}
 });
+vm.runInContext(helpers,context);
 for(const name of ['vault','tour'])vm.runInContext(source(name),context);
 vm.runInContext(reading,context);
 vm.runInContext(`

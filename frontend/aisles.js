@@ -104,7 +104,38 @@ const aisles={
    ['stack','Programming questions and answers. Very large.']
   ]}
  ],
- software:[
+ // Most programs in the catalog are for Windows, so Linux gets its own order.
+ software:onLinux?[
+  {key:'run',name:'Run AI models',about:'The program that opens the models you save.',titles:[
+   ['ubuntu','Runs GGUF models, with or without a graphics card.']
+  ]},
+  {key:'backup',name:'Rescue disk',about:'Recover a PC that doesn’t start.',titles:[
+   ['rescue','Starts a PC from USB to back up or restore whole drives.']
+  ]},
+  {key:'windows',cover:'zip',name:'For Windows PCs',about:'Keep them for a Windows PC. They don’t run on Linux.',titles:[
+   ['ollama','A program that runs models. It isn’t a model itself.'],
+   ['llama-win','Runs GGUF models, with or without a graphics card.'],
+   ['whisper-win','Turns recordings into text. Needs a Whisper model.'],
+   ['sd-win','Makes pictures. Needs a picture model.'],
+   ['kobold','Runs GGUF models and opens its own chat page.'],
+   ['zip','Opens ZIP, 7z and other packed files.'],
+   ['naps','Scans paper and saves it as PDF.'],
+   ['kiwix','Opens saved books and guides outside Vault.'],
+   ['pandoc','Turns documents into other formats. You type commands to use it.'],
+   ['restic','Backs up your own files. You type commands to use it.'],
+   ['rufus','Makes a bootable USB drive. This erases the USB drive.'],
+   ['python','The Python programming language, as an installer.'],
+   ['git','Keeps track of changes in code projects.'],
+   ['uv','Sets up Python projects and their packages.'],
+   ['zeal','Reads programming manuals offline.'],
+   ['rg','Finds text in files quickly. You type commands to use it.']
+  ]},
+  {key:'other',name:'For other computers',about:'Run models on a Mac or a computer with an Arm chip.',titles:[
+   ['mac','Runs GGUF models on Macs with Apple chips.'],
+   ['arm','Runs GGUF models on Arm computers with Ubuntu Linux.'],
+   ['winarm','Runs GGUF models on Windows PCs with Arm chips.']
+  ]}
+ ]:[
   {key:'run',name:'Run AI models',about:'Programs that open the models you save, such as Ollama.',titles:[
    ['ollama','A program that runs models. It isn’t a model itself.'],
    ['llama-win','Runs GGUF models, with or without a graphics card.'],
@@ -215,7 +246,7 @@ function drawAisle(tab,term){
    const heading=row.group.part&&row.group.part!==part?'<h3 class="aislePart">'+esc(part=row.group.part)+'</h3>':'';
    return heading+aisleGroup(tab,row,term)
  }).join('')||'<div class="storeEmpty">'+icon('search',26)+'<b>No '+many+' here match “'+esc(term)+'”</b><div class="actions">'+aisleElsewhere(tab,term)+storeMore(tab)+btn('store-reset-search','Clear search','close','soft')+'</div></div>';
- if(tab==='ai'&&!term)host.insertAdjacentHTML('beforeend','<p class="aisleNote">Ollama and other programs that run models are in Software. '+btn('store-tab','Open Software','right','soft','software')+'</p>');
+ if(tab==='ai'&&!term)host.insertAdjacentHTML('beforeend','<p class="aisleNote">'+(onLinux?'The program that runs models is':'Ollama and other programs that run models are')+' in Software. '+btn('store-tab','Open Software','right','soft','software')+'</p>');
  if(spot)host.querySelector('[data-aisle="'+spot+'"]>summary')?.focus({preventScroll:true})
 }
 // Toggle events don't bubble, so the list listens while they travel down.

@@ -477,7 +477,7 @@ async fn command(State(session): State<Arc<Session>>, Json(input): Json<Value>) 
 }
 
 pub fn welcome(session: Arc<Session>, force: bool) -> Result<Router> {
-    use crate::content;
+    use crate::{content, page};
     if !force
         && let Ok(record) = Record::read(&session.state, false)
         && record.entry.automatic
@@ -493,12 +493,7 @@ pub fn welcome(session: Arc<Session>, force: bool) -> Result<Router> {
     let setup = Router::new()
         .route(
             "/",
-            get(|| async {
-                content(
-                    include_str!("../frontend/welcome.html"),
-                    "text/html; charset=utf-8",
-                )
-            }),
+            get(|| async { page(include_str!("../frontend/welcome.html")) }),
         )
         .route(
             "/welcome.css",

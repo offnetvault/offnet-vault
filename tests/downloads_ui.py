@@ -11,6 +11,7 @@ def section(name,start,stop):
     return s[s.index(start):s.index(stop,s.index(start))]
 styles='\n'.join(read(f) for f in re.findall(r'href="/([a-z]+\.css)"',read('index.html')))
 scripts='\n'.join([
+    section('session','const onLinux=','// Only the browser fallback'),
     section('app','const $=', 'const transientUI'),
     section('app','function show(content)', 'function detail('),
     section('vault','function blockReason(', 'function drawActivity('),

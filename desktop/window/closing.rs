@@ -1,7 +1,7 @@
 //! Ask the top-level view about preference writes before sending CLOSE.
 //! Never wait for JavaScript on the window thread. A late callback belongs
 //! only to its original attempt, even if the user cancels and closes again.
-use crate::browser::Browser;
+use crate::{browser::Browser, checks};
 use anyhow::{Result, ensure};
 use std::{
     sync::mpsc::{self, Receiver, TryRecvError},
@@ -17,9 +17,6 @@ use windows::{
 };
 
 const LIMIT: Duration = Duration::from_secs(5);
-const FAILED: &str = "Vault could not save all your changes.";
-const SLOW: &str = "Vault is still waiting for your changes to be saved.";
-const UNKNOWN: &str = "Vault could not check whether your changes were saved.";
 
 #[derive(Debug, PartialEq)]
 pub(super) enum Decision {
@@ -36,9 +33,7 @@ pub(super) struct Check {
 }
 
 fn query(browser: &Browser) -> Receiver<String> {
-    // Setup has no library preference queue. Its writes are guarded separately
-    // by the service session lock. Never expose a web message or host object.
-    let script = w!("typeof vaultCloseStatus === 'function' ? vaultCloseStatus() : 'ready'");
+    let script = HSTRING::from(checks::CLOSE_STATUS);
     let (send, reply) = mpsc::channel();
     let callback = ExecuteScriptCompletedHandler::create(Box::new(move |hr, json| {
         if hr.is_ok() {
@@ -48,7 +43,7 @@ fn query(browser: &Browser) -> Receiver<String> {
     }));
     // An immediate error drops the sole sender and is treated as unconfirmed.
     unsafe {
-        let _ = browser.web.ExecuteScript(script, &callback);
+        let _ = browser.web.ExecuteScript(&script, &callback);
     }
     reply
 }
@@ -72,14 +67,17 @@ impl Check {
 
     pub(super) fn poll(&mut self, browser: &Browser, test: bool) -> Result<Decision> {
         self.advance(browser, |hwnd, reason| {
-            ensure!(!test, "Unexpected save warning during desktop test: {reason}");
-            let message = HSTRING::from(format!(
-                "{reason}\n\nClose anyway? Unsaved bookmarks or settings may be lost.\n\nChoose No to return to Vault."
-            ));
+            ensure!(
+                !test,
+                "Unexpected save warning during desktop test: {reason}"
+            );
+            let message = HSTRING::from(checks::close_question(reason));
             unsafe {
                 let _ = EnableWindow(hwnd, true);
                 let answer = MessageBoxW(
-                    Some(hwnd), &message, w!("OffNet Vault"),
+                    Some(hwnd),
+                    &message,
+                    w!("OffNet Vault"),
                     MB_ICONWARNING | MB_YESNO | MB_DEFBUTTON2,
                 );
                 let _ = EnableWindow(hwnd, false);
@@ -95,16 +93,16 @@ impl Check {
     ) -> Result<Decision> {
         let warning = match self.reply.try_recv() {
             Ok(json) if json == r#""ready""# => return Ok(Decision::Close),
-            Ok(json) if json == r#""failed""# => FAILED,
+            Ok(json) if json == r#""failed""# => checks::SAVE_FAILED,
             Ok(json) if json == r#""waiting""# => {
                 if self.started.elapsed() < LIMIT {
                     self.reply = query(browser);
                     return Ok(self.wait());
                 }
-                SLOW
+                checks::SAVE_SLOW
             }
             Err(TryRecvError::Empty) if self.started.elapsed() < LIMIT => return Ok(self.wait()),
-            _ => UNKNOWN,
+            _ => checks::SAVE_UNKNOWN,
         };
         Ok(if confirm(self.hwnd, warning)? {
             Decision::Close

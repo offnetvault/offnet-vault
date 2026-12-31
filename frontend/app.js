@@ -57,7 +57,7 @@ let catalog, state, items, by, page='home', filter='all', sort='top', view='grid
 // The ring from the logo.
 const appMark=n=>'<svg aria-hidden="true" width="'+n+'" height="'+n+'" viewBox="0 0 40 40"><rect width="40" height="40" rx="9.5" fill="#151311"/><path fill="#f3b26d" d="M28.00 9.25A13.4 13.4 0 0 1 14.14 32.05L17.17 27.05A7.6 7.6 0 0 0 24.96 14.24zM25.86 7.95A13.4 13.4 0 0 0 12.00 30.75L15.04 25.76A7.6 7.6 0 0 1 22.83 12.95z"/></svg>';
 const names={home:'My library',ai:'AI models',read:'Reading room',software:'Software',weights:'Original weights',fav:'Favorites',down:'Downloads'};
-const featured=['wiki','repair-0','travel'], prioritized=['q38','repair-0','gem26','travel','wiki','oss20','devdocs-6','coder','llama-win','practical-0','books','q9b','education-0','turbo','ocr'];
+const featured=['wiki','repair-0','travel'], prioritized=['q38','repair-0','gem26','travel','wiki','oss20','devdocs-6','coder',onLinux?'ubuntu':'llama-win','practical-0','books','q9b','education-0','turbo','ocr'];
 const stat=id=>state.stats[id], ready=id=>stat(id).state==='ready', legacy=()=>items.find(x=>stat(x.id).busy&&(!state.job.active||state.job.verify||state.job.current!==x.id));
 const toast=t=>{let el=$('#toast');el.textContent=t;el.hidden=false;clearTimeout(timer);timer=setTimeout(()=>el.hidden=true,5000)};
 const data=async(url,opts)=>{const r=await browserSession.request(url,opts),j=await r.json();if(!r.ok)throw Error(j.error||'Reload this page and try again.');return j};
@@ -71,7 +71,7 @@ function nav(){
  const drive=$('#capacity'),key=[state.root,state.free,state.total].join('/');
  if(drive.dataset.key===key)return;
  drive.dataset.key=key;
- drive.innerHTML='<button data-act="page" data-id="storage" title="'+esc(size(state.free)+' free of '+size(state.total))+'">'+icon('drive',23)+'<b>Drive '+esc(state.root.slice(0,2))+'</b><span>'+(state.total?Math.round(used*100/state.total)+'% used':'')+'</span>'+bar(used,state.total)+'</button>';
+ drive.innerHTML='<button data-act="page" data-id="storage" title="'+esc(size(state.free)+' free of '+size(state.total))+'">'+icon('drive',23)+'<b>'+(onLinux?'Vault drive':'Drive '+esc(state.root.slice(0,2)))+'</b><span>'+(state.total?Math.round(used*100/state.total)+'% used':'')+'</span>'+bar(used,state.total)+'</button>';
 }
 function feature(){
  let hero=$('#hero'),x=by[featured[slide]];
@@ -246,7 +246,7 @@ function show(content){
 }
 function detail(id){
  const x=by[id],s=stat(id),ok=ready(id);
- show('<div class="banner">'+coverArt(x)+btn('editCover','Edit cover','ai','soft editCover',id)+'</div><div class="inside"><div class="row">'+badge(id)+'<small>'+size(x.bytes)+' · '+x.files.length+' file'+(x.files.length===1?'':'s')+'</small></div><h2>'+esc(x.name)+'</h2><div class="eyebrow">'+esc(x.role)+' · '+esc(names[x.type])+'</div>'+newerNote(id)+modelFacts(x)+'<p>'+esc(x.note)+'</p>'+(s.state==='partial'?bar(s.n,x.bytes)+'<p>'+size(s.n)+' saved</p>':'')+securityGlance(x,s)+'<div class="actions">'+(ok&&x.type==='read'&&state.reader?btn('read','Read offline','read','primary',id):'')+(ok?btn('folder','Open folder','folder',x.type==='read'?'':'primary',id)+btn('verify','Verify','verify','',id):s.busy?btn('goto','View download','down','primary','down'):btn('review',s.state==='partial'&&s.n?'Resume':'Download','down','primary',id)+btn('pick',picked.has(id)?'Remove from queue':'Add to queue',picked.has(id)?'ok':'plus','',id)+(picked.has(id)?btn('viewDownload','View in Downloads','right','soft',id):''))+bookmark(id)+btn('addToGroup','Organize','folder','soft',id)+'</div><h3>Files &amp; checksums</h3>'+x.files.map((f,i)=>'<details><summary>'+esc(f.path.split('/').pop())+'</summary><div class="filepath">'+esc(state.root+'\\'+f.path.replaceAll('/','\\'))+'</div><div class="hash">'+esc(f.method.toUpperCase())+' · '+esc(f.digest)+'</div>'+btn('copy','Copy path','copy','soft',id+','+i)+'</details>').join('')+'<p>'+(state.mode==='online'?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'">Publisher or source ↗</a>':'Source · '+esc(new URL(x.link).hostname))+'</p></div>');
+ show('<div class="banner">'+coverArt(x)+btn('editCover','Edit cover','ai','soft editCover',id)+'</div><div class="inside"><div class="row">'+badge(id)+'<small>'+size(x.bytes)+' · '+x.files.length+' file'+(x.files.length===1?'':'s')+'</small></div><h2>'+esc(x.name)+'</h2><div class="eyebrow">'+esc(x.role)+' · '+esc(names[x.type])+'</div>'+newerNote(id)+modelFacts(x)+'<p>'+esc(x.note)+'</p>'+(s.state==='partial'?bar(s.n,x.bytes)+'<p>'+size(s.n)+' saved</p>':'')+securityGlance(x,s)+'<div class="actions">'+(ok&&x.type==='read'&&state.reader?btn('read','Read offline','read','primary',id):'')+(ok?btn('folder','Open folder','folder',x.type==='read'?'':'primary',id)+btn('verify','Verify','verify','',id):s.busy?btn('goto','View download','down','primary','down'):btn('review',s.state==='partial'&&s.n?'Resume':'Download','down','primary',id)+btn('pick',picked.has(id)?'Remove from queue':'Add to queue',picked.has(id)?'ok':'plus','',id)+(picked.has(id)?btn('viewDownload','View in Downloads','right','soft',id):''))+bookmark(id)+btn('addToGroup','Organize','folder','soft',id)+'</div><h3>Files &amp; checksums</h3>'+x.files.map((f,i)=>'<details><summary>'+esc(f.path.split('/').pop())+'</summary><div class="filepath">'+esc(joinPath(state.root,localPath(f.path)))+'</div><div class="hash">'+esc(f.method.toUpperCase())+' · '+esc(f.digest)+'</div>'+btn('copy','Copy path','copy','soft',id+','+i)+'</details>').join('')+'<p>'+(state.mode==='online'?'<a target="_blank" rel="noopener noreferrer" href="'+esc(x.link)+'">Publisher or source ↗</a>':'Source · '+esc(new URL(x.link).hostname))+'</p></div>');
  if($('#modal canvas'))paint($('#modal canvas'));
  detailExtra(x);rememberItem(id);loadSecurityGlance(id)
 }
@@ -425,7 +425,7 @@ document.addEventListener('click',async e=>{
     const cached=cardPool.get(id);if(cached&&cached.node.isConnected)cached.saved=favorites.has(id);
     $$('button.bookmark').filter(el=>el.dataset.id===id).forEach(el=>el.outerHTML=bookmark(id));if(page==='fav')results();break;
    case 'detail':detail(id);break;
-   case 'copy':await navigator.clipboard.writeText(state.root+'\\'+by[ids[0]].files[Number(ids[1])].path.replaceAll('/','\\'));b.textContent='Copied';break;
+   case 'copy':await navigator.clipboard.writeText(joinPath(state.root,localPath(by[ids[0]].files[Number(ids[1])].path)));b.textContent='Copied';break;
    case 'pick':{
     const all=ids.every(k=>picked.has(k));ids.forEach(k=>all?picked.delete(k):picked.add(k));save('pick',[...picked]);nav();
     if($('#modal').open)detail(id);
@@ -611,7 +611,7 @@ async function init(){
  // The original recovery catalog is immutable. Project neutral device
  // guidance into this view without changing archive records or downloads.
  const first=catalog.groups.find(group=>group.id==='first');
- if(first)first.note='Optional Windows tools and models. Includes Vulkan and CPU builds, Qwen3.8 27B, Qwen3.5 9B and a 4B alternative.';
+ if(first)first.note='Optional Windows tools and models.'+(onLinux?' The tools don’t run on Linux.':'')+' Includes Vulkan and CPU builds, Qwen3.8 27B, Qwen3.5 9B and a 4B alternative.';
  const guidance={
     'llama-win':'Keep the two ZIPs separate. Use the CPU build or Vulkan with compatible graphics drivers. Release b13368.',
     q38:'Check your memory budget in Computers before running this model. Include the projector to inspect screenshots.',

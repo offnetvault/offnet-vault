@@ -18,8 +18,9 @@ function fileSecurityBox(f,index){
  r.defender==='inconclusive'?'<strong class="warning">Defender could not confirm the result.</strong>':r.stale?'<strong class="warning">File changed or unavailable. Check it again.</strong>':'')+
  '<div><b>File type</b><small>'+esc(type+date(r.checked))+'</small>'+
  (reason?'':'<p>Reads the first 4 KB or less offline.</p>'+btn('security-type','Check file type','search','soft',String(index)))+'</div>'+
+ (onLinux?'<div><b>Virus scan</b><p>Vault can’t scan files on Linux. Use a scanner you trust, for example ClamAV.</p>':
  '<div><b>Microsoft Defender</b><small>'+esc(av+date(r.scanned))+'</small>'+
- (reason?'<p class="canCopy">'+esc(reason)+'</p>':'<p>'+explanation+'</p>'+(unavailable?'':offline?btn('network','Network settings','cloud','soft'):btn('security-review','Review Defender scan','verify','soft',String(index))))+
+ (reason?'<p class="canCopy">'+esc(reason)+'</p>':'<p>'+explanation+'</p>'+(unavailable?'':offline?btn('network','Network settings','cloud','soft'):btn('security-review','Review Defender scan','verify','soft',String(index)))))+
  '</div><output aria-live="polite"></output></section>'
 }
 function fileProof(f,index,open,readOnly){
@@ -49,7 +50,7 @@ function trustView(view,readOnly,hold=false){
  '<div class="trustHead"><strong>'+(readOnly?esc(files[0].name.split(' / ')[0]):size(bytes)+' remaining')+'</strong><small>'+files.length+' file'+(files.length===1?'':'s')+' · '+programs+' programs or scripts · '+bundles+' archives</small></div>'+
  (readOnly?'':approvalGlance(view,view.storeOnly?'store':'approval'))+
  (checks.length===1?(readOnly?checkPanel(checks[0]):'')+sourceChanges({provider:files[0].role==='GitHub'?'github':'models'},checks[0]):'')+
- (readOnly?(files.length>1?'<p>Expand any file to check its type or review a Defender scan.</p>':''):
+ (readOnly?(files.length>1?'<p>Expand any file to check its type'+(onLinux?'':' or review a Defender scan')+'.</p>':''):
  trustRow('From',hosts.join(', '))+trustRow('Archive',view.root)+trustRow('Limit',view.cap?size(view.cap)+'/s':'No speed cap')+
  (plan?trustRow('Daily window',clockText(plan.from)+' – '+clockText(plan.until)+' local · '+(plan.daily?size(plan.daily)+' target':'unlimited')):'')+
  '<p>'+(plan?'The saved schedule can start now if the window is open. It continues until completion, suspension or cancellation. ':'Vault saves this queue and can resume interrupted work on relaunch. ')+
@@ -170,14 +171,15 @@ async function verifyLocalSigner(b,index){
  finally{b.disabled=pin.disabled=day.disabled=false}
 }
 async function componentReport(){
- const {crates,native}=await data('/components.json');
- const rows=crates.map(x=>'<details class="trustFile"><summary><b>'+esc(x.name)+' '+esc(x.version)+'</b><small>'+esc(x.license)+' · '+esc(x.components.join(' + '))+'</small></summary>'+trustRow('Crates.io SHA-256',x.sha256)+'</details>').join('');
+ const list=await data('/components.json'),parts=x=>onLinux?x.linux:x.windows;
+ const {native}=list,crates=list.crates.filter(x=>parts(x).length);
+ const rows=crates.map(x=>'<details class="trustFile"><summary><b>'+esc(x.name)+' '+esc(x.version)+'</b><small>'+esc(x.license)+' · '+esc(parts(x).join(' + '))+'</small></summary>'+trustRow('Crates.io SHA-256',x.sha256)+'</details>').join('');
  show('<div class="inside review trustView"><div class="label">Local build · '+esc(catalog.version)+'</div><h2>Components &amp; licenses</h2>'+
- '<p>Windows x64 build inventory. Desktop needs an installed WebView2 runtime. The browser launcher works without it. Keep the native reader DLLs and their notices beside the service. No Python installation is needed.</p>'+
- '<div class="trustHead"><strong>'+crates.length+' Rust packages · '+native.length+' reader DLLs</strong><small>Windows Cargo lockfiles and bundled file hashes</small></div>'+
- '<p>Includes transitive and build dependencies. The license labels come from package metadata. License texts are in App\\THIRD-PARTY-NOTICES.txt, which also lists any that are still missing. No current vulnerability feed was queried.</p>'+
+ '<p>'+(onLinux?'Linux x64 build inventory. The window uses WebKitGTK from your system. The browser edition works without it. The reader is part of the service. No Python installation is needed.':'Windows x64 build inventory. Desktop needs an installed WebView2 runtime. The browser launcher works without it. Keep the native reader DLLs and their notices beside the service. No Python installation is needed.')+'</p>'+
+ '<div class="trustHead"><strong>'+crates.length+' Rust packages'+(onLinux?'':' · '+native.length+' reader DLLs')+'</strong><small>'+(onLinux?'Linux Cargo lockfiles':'Windows Cargo lockfiles and bundled file hashes')+'</small></div>'+
+ '<p>Includes transitive and build dependencies. The license labels come from package metadata. License texts are in '+joinPath('App','THIRD-PARTY-NOTICES.txt')+', which also lists any that are still missing. No current vulnerability feed was queried.</p>'+
  '<div class="trustList"><details class="trustFile"><summary><b>Reader runtime</b><small>libzim 9.8.2 · GPL · ICU 74 · Unicode license</small></summary>'+
- native.map(x=>trustRow(x.name,x.sha256)).join('')+'</details>'+rows+'</div><p>Downloaded tools and models have separate requirements. Review their source and license before use.</p>'+btn('close','Close')+'</div>')
+ (onLinux?trustRow('Also inside','Xapian, Zstandard, xz, zlib'):native.map(x=>trustRow(x.name,x.sha256)).join(''))+'</details>'+rows+'</div><p>Downloaded tools and models have separate requirements. Review their source and license before use.</p>'+btn('close','Close')+'</div>')
 }
 function pinnedControls(f,index){
  if(!f.githubPin)return '';

@@ -75,10 +75,10 @@ function downloadFolder(r){
  const root=r.original?state.root:feed?.roots?.[r.id];
  if(!root)return 'See destination in review';
  // Show the common folder, including the assigned volume for additions.
- const paths=r.x.files.map(f=>(f.path||'').replaceAll('/','\\').split('\\').slice(0,-1));
+ const paths=r.x.files.map(f=>localPath(f.path||'').split(slash).slice(0,-1));
  const common=paths[0]||[];
  while(common.length&&paths.some(parts=>common.some((v,i)=>parts[i]!==v)))common.pop();
- return [root.replace(/\\$/,''),...common].join('\\')+(common.length?'':'\\')
+ return joinPath(root,...common)+(common.length?'':slash)
 }
 function viewDownload(id){
  $('#modal').close();
@@ -282,7 +282,7 @@ function batchScreen(v,rows,option,listing=null){
  }).join('');
  const warning=state.last?.scan?'<p class="warning">Starting this job replaces your paused scan. Choose Not now to keep that scan.</p>':'';
  const note=v.mode==='restricted'?'Only these files and their approved file hosts can transfer. Restricted mode stays on.':v.onlySelected?'Vault will return to Restricted when this batch stops.':'Online mode will stay on.';
- const places=v.storage?batchLocations(v.storage,rows.length-(v.unsaved?.length||0)):trustRow('Save to',v.root+'\\Additions\\'+(hosts.length===1?rows[0].x.role+'\\':''));
+ const places=v.storage?batchLocations(v.storage,rows.length-(v.unsaved?.length||0)):trustRow('Save to',joinPath(v.root,'Additions',...(hosts.length===1?[rows[0].x.role]:[]),''));
  const parts=r=>r.info.kind==='Vision adapter'?'1 image support file':r.info.kind==='Helper file'?'1 helper file':r.x.files.length>1?'Complete set of '+r.x.files.length+' files':'1 file';
  return '<div class="inside review trustView dlReview">'+(fresh?'<div class="label">Newer version</div>':listing?modelSteps(3)+btn('mf-back','Choose another version','left','soft'):'<div class="label">Confirm download</div>')+'<h2>'+esc(total)+'</h2>'+
    '<div class="dlReceipt"><strong>'+size(amount)+'</strong><span>'+files.length+(files.length===1?' file':' files')+(v.storage?' · '+Object.keys(v.storage.needed).length+(Object.keys(v.storage.needed).length===1?' folder':' folders'):' · '+size(state.free)+' free')+'</span>'+forecastLine(amount)+'</div>'+
@@ -295,7 +295,7 @@ function batchScreen(v,rows,option,listing=null){
    '<small class="dlHelp">Expand any status to see the source, file checks and antivirus status.</small>'+
    (option?'<div class="dlChoice">'+deckButton(option.on?'Exclude vision file':'Include vision file','adapter',option.id,'','weights')+'</div>':'')+
    (listing?'':trustRow('From',hosts.join(', '))+places)+
-   '<p>'+note+' Checksums verify file integrity. Vault never runs downloads. Defender scans require separate approval. Retrying a transfer can use extra data.</p>'+
+   '<p>'+note+' Checksums verify file integrity. Vault never runs downloads. '+(onLinux?'':'Defender scans require separate approval. ')+'Retrying a transfer can use extra data.</p>'+
    (programs?'<p class="warning">Includes software. A checksum cannot tell you whether code is safe. Check the uploader before proceeding.</p>':'')+
    (v.mode==='online'?deckButton(v.onlySelected?'Keep Online afterward':'Return to Restricted afterward','policy',v.onlySelected?'stay':'return'):'')+
    '<details class="dlTechnical"><summary>Sources, locations and checksums</summary><div class="trustList">'+files.map((f,i)=>fileProof(f,i,false,false)).join('')+'</div></details>'+

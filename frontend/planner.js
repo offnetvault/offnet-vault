@@ -125,8 +125,8 @@ function importDialog(){
  incoming=null;fileTicket++;
  show('<div class="inside review prefReview"><div class="label">'+(state.preview?'Preview settings':'Library settings')+'</div><h2>Import settings</h2>'+
  '<p>Choose a Vault JSON file. Review your choices before saving. Network access, schedules and running jobs stay unchanged.</p>'+
- (state.preview?'<p class="warning">'+(state.temporary?'Changes last only for this temporary reader session.':'This preview has separate settings. Use Open Vault.cmd to import into your regular library.')+'</p>':'')+
- '<input aria-label="Settings export" id="prefsFile" type="file" accept="application/json,.json"><div id="importResult"></div><details class="spaced"><summary>From the original Python library</summary><p>Wait until the old library is idle and stop it from its guide. Open Export old favorites.cmd in the Project folder. In the same browser profile as before, save the JSON copy and choose it here.</p></details></div>');
+ (state.preview?'<p class="warning">'+(state.temporary?'Changes last only for this temporary reader session.':'This preview has separate settings. '+(onLinux?'Open the regular app':'Use Open Vault.cmd')+' to import into your regular library.')+'</p>':'')+
+ '<input aria-label="Settings export" id="prefsFile" type="file" accept="application/json,.json"><div id="importResult"></div>'+(onLinux?'':'<details class="spaced"><summary>From the original Python library</summary><p>Wait until the old library is idle and stop it from its guide. Open Export old favorites.cmd in the Project folder. In the same browser profile as before, save the JSON copy and choose it here.</p></details>')+'</div>');
  $('#prefsFile').onchange=async e=>{
     const out=$('#importResult'),f=e.target.files[0],token=++fileTicket;
     incoming=null;out.innerHTML='';

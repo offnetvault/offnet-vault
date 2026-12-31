@@ -50,7 +50,7 @@ function storeBackup(id){
  const history=storeView.info?.history,indices=storeView.indices.get(id);
  if(!history)return 'Backup history unavailable';
  const last=history.find(row=>indices.every(i=>row.indices?.includes(i)));
- if(last)return 'Backup recorded on '+last.drive+':'+(last.finished?' · '+new Date(last.finished*1000).toLocaleDateString():'');
+ if(last)return 'Backup recorded on '+driveName(last.drive)+(last.finished?' · '+new Date(last.finished*1000).toLocaleDateString():'');
  return history.some(row=>indices.some(i=>row.indices?.includes(i)))?'Some files in backup history':'No recent backup recorded'
 }
 function storeStatus(x){

@@ -160,6 +160,16 @@ fn content(data: impl Into<Body>, mime: &str) -> Response {
         .body(data.into())
         .unwrap_or_else(|_| StatusCode::NOT_FOUND.into_response())
 }
+/// Tells the scripts which system they run on. Without a mark it is Windows.
+fn page(html: &str) -> Response {
+    let mime = "text/html; charset=utf-8";
+    if cfg!(windows) {
+        content(html.to_owned(), mime)
+    } else {
+        let marked = "<html lang=\"en\" data-system=\"linux\">";
+        content(html.replacen("<html lang=\"en\">", marked, 1), mime)
+    }
+}
 async fn status(State(s): State<Shared>) -> Reply {
     result(
         tokio::task::spawn_blocking(move || s.status())
@@ -476,12 +486,7 @@ fn router(s: Shared) -> Router {
     Router::new()
         .route(
             "/",
-            get(|| async {
-                content(
-                    include_str!("../frontend/index.html"),
-                    "text/html; charset=utf-8",
-                )
-            }),
+            get(|| async { page(include_str!("../frontend/index.html")) }),
         )
         .route(
             "/style.css",
@@ -936,6 +941,13 @@ async fn main() -> Result<ExitCode> {
     let window_key = if desktop {
         ensure!(!open && !temporary && !audit_only, "Invalid window options");
         port = 0;
+        // The window starts the file that it has checked, not a path. The
+        // system would show a number as the name of this program.
+        #[cfg(target_os = "linux")]
+        // SAFETY: a fixed name that ends with a zero.
+        unsafe {
+            libc::prctl(libc::PR_SET_NAME, c"OffNetVault".as_ptr());
+        }
         Some(window_host::WindowKey::read(std::io::stdin().lock())?)
     } else {
         None

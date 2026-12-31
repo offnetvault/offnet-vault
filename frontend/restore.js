@@ -243,7 +243,7 @@ async function mountRestore(seq){
  const host=$('#panel');
  host.innerHTML='<section class="section backupIntro restoreIntro"><div class="label">'+icon('verify',15)+' Compare first</div><h2>Compare a backup with your library</h2>'+
    '<p>Connect a drive that holds an OffNetVault-Backup folder. Older backups are in OfflineVault-Backup. Comparing is read-only. Select missing files and review the exact destinations before restoring. Existing files stay in place.</p>'+
-   '<div class="restoreControls"><label><b>Backup drive</b><select id="restoreDrive"><option value="">Choose a drive</option>'+data.drives.map(d=>'<option value="'+esc(d)+'">Drive '+esc(d)+':</option>').join('')+'</select></label>'+
+   '<div class="restoreControls"><label><b>Backup drive</b><select id="restoreDrive"><option value="">Choose a drive</option>'+data.drives.map(d=>'<option value="'+esc(d)+'">Drive '+esc(driveName(d))+'</option>').join('')+'</select></label>'+
    '<button class="primary" id="findSets" disabled>'+icon('search',16)+'Find backups</button>'+btn('page','Refresh drives','drive','soft','restore')+'</div>'+
    (!data.drives.length?'<p class="warning">No other local drives found. Connect a backup drive, then refresh.</p>':'')+
    '<div id="restoreSets"></div></section><div id="restoreOutput"></div>'+
@@ -265,7 +265,7 @@ async function mountRestore(seq){
      if(!v.sets.length){
        sets.innerHTML=alerts+notice('No usable backup lists found in '+v.path+'. Choose another drive or create a backup first.');return
      }
-     sets.innerHTML='<div class="restoreControls"><label><b>Backup list · '+esc(v.label||drive.value+':')+'</b><select id="restoreSet">'+v.sets.map((s,i)=>'<option value="'+i+'">'+esc(restoreWhen(s.time))+' · '+s.files+(s.files===1?' file':' files')+' · '+size(s.bytes)+' · '+esc(s.id.slice(0,8))+'</option>').join('')+'</select></label><button id="compareSet" class="primary">'+icon('list',16)+'Compare files</button></div><p id="restoreMeta"></p>'+alerts;
+     sets.innerHTML='<div class="restoreControls"><label><b>Backup list · '+esc(v.label||driveName(drive.value))+'</b><select id="restoreSet">'+v.sets.map((s,i)=>'<option value="'+i+'">'+esc(restoreWhen(s.time))+' · '+s.files+(s.files===1?' file':' files')+' · '+size(s.bytes)+' · '+esc(s.id.slice(0,8))+'</option>').join('')+'</select></label><button id="compareSet" class="primary">'+icon('list',16)+'Compare files</button></div><p id="restoreMeta"></p>'+alerts;
      const pick=$('#restoreSet'),compare=$('#compareSet');
      pick.onchange=()=>{
        ticket++;out.innerHTML='';compare.disabled=false;

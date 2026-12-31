@@ -3,15 +3,20 @@ use sha2::{Digest, Sha256};
 use std::{
     fs,
     io::{BufRead, BufReader, Write},
-    os::windows::{
-        fs::{MetadataExt, OpenOptionsExt},
-        process::CommandExt,
-    },
     path::{Path, PathBuf},
-    process::{Child, Command, Stdio},
+    process::{Child, Stdio},
     sync::mpsc::{self, Receiver},
     time::Duration,
 };
+use system::PROGRAM;
+pub(super) use system::{VerifiedApp, checked_folder};
+
+#[cfg(not(windows))]
+#[path = "engine/linux.rs"]
+mod system;
+#[cfg(windows)]
+#[path = "engine/windows.rs"]
+mod system;
 
 pub struct Service {
     child: Child,
@@ -20,15 +25,11 @@ pub struct Service {
     pub window_key: String,
 }
 fn verify(dir: &Path, name: &str, digest: &str) -> Result<fs::File> {
-    let mut f = fs::OpenOptions::new()
-        .read(true)
-        .share_mode(1) // FILE_SHARE_READ, deny replacement and writes during startup
-        .custom_flags(0x00200000) // FILE_FLAG_OPEN_REPARSE_POINT
-        .open(dir.join(name))
-        .with_context(|| format!("Missing or unavailable {name}"))?;
+    let mut f =
+        system::open(&dir.join(name)).with_context(|| format!("Missing or unavailable {name}"))?;
     let info = f.metadata()?;
     ensure!(
-        info.is_file() && info.file_attributes() & 0x400 == 0 && info.len() < 128 * 1024 * 1024,
+        info.is_file() && !system::is_link(&info) && info.len() < 128 * 1024 * 1024,
         "Unexpected file or link for {name}"
     );
     let mut h = Sha256::new();
@@ -48,8 +49,7 @@ pub fn copy_sample(dir: &Path) -> Result<()> {
             "Set OFFNET_VAULT_TEST_ROOT to the local test library for the reader check.",
         )?);
     ensure!(
-        matches!(vault.components().next(), Some(std::path::Component::Prefix(p)) if matches!(p.kind(), std::path::Prefix::Disk(_)))
-            && vault.is_absolute(),
+        system::on_a_drive(&vault),
         "The reader test requires a local drive path"
     );
     let input = vault.join(PATH);
@@ -75,65 +75,11 @@ fn locate() -> Result<VerifiedApp> {
         base.to_path_buf(),
     ]
     .into_iter()
-    .find(|p| p.join("OffNetVault.exe").is_file())
-    .context(
-        // Opening the program inside a ZIP copies only that one file.
-        "Vault cannot find its App folder.\n\nDid you open it inside the ZIP? Extract the whole ZIP first, then open OffNet Vault.exe in the extracted folder. Keep the App folder beside it.",
-    )?;
+    .find(|p| p.join(PROGRAM).is_file())
+    .context(system::NO_FOLDER)?;
     checked_folder(folder)
 }
 
-// Keep the checked files open through process creation. Never read a digest
-// supplied beside the service or accept a program path from the caller.
-pub(super) struct VerifiedApp {
-    folder: PathBuf,
-    _locks: Vec<fs::File>,
-}
-impl VerifiedApp {
-    pub(super) fn command(&self) -> Command {
-        let mut cmd = Command::new(self.folder.join("OffNetVault.exe"));
-        cmd.current_dir(&self.folder);
-        cmd
-    }
-}
-
-pub(super) fn checked_folder(folder: PathBuf) -> Result<VerifiedApp> {
-    crate::prerequisites::check()?;
-    let mut locks = Vec::new();
-    let mut dirs = vec![folder.as_path()];
-    if let Some(parent) = folder.parent()
-        && parent.file_name().is_some_and(|n| n == "Project")
-    {
-        dirs.push(parent);
-    }
-    for dir in dirs.into_iter().rev() {
-        let handle = fs::OpenOptions::new()
-            .access_mode(0)
-            .share_mode(3) // deny directory rename
-            .custom_flags(0x02000000 | 0x00200000) // BACKUP_SEMANTICS | OPEN_REPARSE_POINT
-            .open(dir)
-            .context("Missing or unavailable application folder.")?;
-        let meta = handle.metadata()?;
-        ensure!(
-            meta.is_dir() && meta.file_attributes() & 0x400 == 0,
-            "Keep the program in its original folder without links."
-        );
-        locks.push(handle);
-    }
-    locks.push(verify(
-        &folder,
-        "OffNetVault.exe",
-        env!("VAULT_SERVICE_SHA"),
-    )?);
-    for entry in include_str!("../native/runtime.sha256").lines() {
-        let (hash, name) = entry.split_once(' ').context("Invalid runtime list")?;
-        locks.push(verify(&folder, name, hash)?);
-    }
-    Ok(VerifiedApp {
-        folder,
-        _locks: locks,
-    })
-}
 fn ready(line: &str) -> Option<String> {
     let port = line
         .strip_prefix(concat!(
@@ -158,14 +104,7 @@ impl Service {
         let build = project.join("target/release");
         let folder = dir.path().join("App");
         fs::create_dir(&folder)?;
-        fs::copy(
-            build.join("offnet-vault.exe"),
-            folder.join("OffNetVault.exe"),
-        )?;
-        for entry in include_str!("../native/runtime.sha256").lines() {
-            let (_, name) = entry.split_once(' ').context("Invalid runtime list")?;
-            fs::copy(build.join(name), folder.join(name))?;
-        }
+        system::copy_build(&build, &folder)?;
         Self::start(
             checked_folder(folder)?,
             preview,
@@ -178,7 +117,7 @@ impl Service {
         Self::start(checked_folder(dir.join("App"))?, preview, Some(dir))
     }
 
-    #[cfg(test)]
+    #[cfg(all(test, windows))]
     pub fn pid(&self) -> u32 {
         self.child.id()
     }
@@ -192,18 +131,15 @@ impl Service {
     }
 
     fn start(app: VerifiedApp, preview: bool, test: Option<&Path>) -> Result<Self> {
-        let mut cmd = app.command();
+        let mut cmd = app.hidden();
         cmd.arg("--desktop-host")
-            .creation_flags(0x08000000)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
         // Shift only asks for the chooser. Never override Preview or a test root.
-        use windows::Win32::UI::Input::KeyboardAndMouse::{GetAsyncKeyState, VK_SHIFT};
         if !preview
             && test.is_none()
-            && (std::env::args().nth(1).as_deref() == Some("--setup")
-                || unsafe { GetAsyncKeyState(VK_SHIFT.0.into()) } < 0)
+            && (std::env::args().nth(1).as_deref() == Some("--setup") || system::shift_pressed())
         {
             cmd.arg("--setup");
         }

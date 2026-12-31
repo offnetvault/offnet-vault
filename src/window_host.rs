@@ -5,10 +5,11 @@ use crate::runtime::Shared;
 use axum::{
     Router,
     extract::{Request, State},
-    http::{HeaderValue, Method, StatusCode},
+    http::{HeaderValue, Method, StatusCode, header},
     middleware::{self, Next},
     response::{IntoResponse, Response},
 };
+use base64::{Engine, engine::general_purpose::STANDARD};
 use std::{
     io::{self, BufRead, Write},
     sync::atomic::Ordering::SeqCst,
@@ -17,8 +18,15 @@ use std::{
 /// The launcher supplies a new random value through the private input pipe.
 /// Read a fixed length before opening a profile. Never log input or reflect
 /// this value in the readiness line, JavaScript, cookies or URLs.
+///
+/// WebView2 on Windows adds the key to every request of its page. WebKitGTK on
+/// Linux cannot do that, but it can answer a sign-in question. So Linux also
+/// accepts the key as a password. WebKit keeps it in memory for this address.
 #[derive(Clone)]
-pub struct WindowKey(HeaderValue);
+pub struct WindowKey {
+    header: HeaderValue,
+    password: Option<HeaderValue>,
+}
 impl WindowKey {
     pub fn read(mut pipe: impl io::Read) -> io::Result<Self> {
         let mut frame = [0u8; 72];
@@ -35,7 +43,27 @@ impl WindowKey {
         }
         let mut header = HeaderValue::from_bytes(key).expect("ASCII hexadecimal");
         header.set_sensitive(true);
-        Ok(Self(header))
+        let encoded = STANDARD.encode([b"vault:", key].concat());
+        let mut password =
+            HeaderValue::from_str(&format!("Basic {encoded}")).expect("ASCII password");
+        password.set_sensitive(true);
+        Ok(Self {
+            header,
+            password: cfg!(not(windows)).then_some(password),
+        })
+    }
+
+    /// Exactly one key, and the right one.
+    fn matches(&self, headers: &header::HeaderMap) -> bool {
+        let mut values = headers.get_all(NAME).iter();
+        match (values.next(), values.next(), &self.password) {
+            (Some(value), None, _) => value == self.header,
+            (None, None, Some(password)) => {
+                let mut values = headers.get_all(header::AUTHORIZATION).iter();
+                values.next() == Some(password) && values.next().is_none()
+            }
+            _ => false,
+        }
     }
 
     pub fn protect(self, app: Router) -> Router {
@@ -43,18 +71,33 @@ impl WindowKey {
     }
 }
 
+const NAME: &str = "x-vault-window";
+
 async fn authorize(State(key): State<WindowKey>, mut request: Request, next: Next) -> Response {
-    // The Windows shell opens this fixed, plain-text guide in a separate
-    // browser. Only the exact GET is public. The inner Host/Origin guard,
-    // CSP and separate POST token still apply to the regular router.
+    // The desktop opens this fixed, plain-text guide in a separate browser.
+    // Only the exact GET is public. The inner Host/Origin guard, CSP and
+    // separate POST token still apply to the regular router.
     let guide = request.method() == Method::GET
         && request.uri().path() == "/guide"
         && request.uri().query().is_none();
-    let mut values = request.headers().get_all("x-vault-window").iter();
-    if !guide && (values.next() != Some(&key.0) || values.next().is_some()) {
+    let headers = request.headers();
+    if !guide && !key.matches(headers) {
+        // Ask only a caller that has not tried yet. A wrong key gets no hint.
+        if key.password.is_some()
+            && !headers.contains_key(NAME)
+            && !headers.contains_key(header::AUTHORIZATION)
+        {
+            const QUESTION: HeaderValue = HeaderValue::from_static("Basic realm=\"OffNet Vault\"");
+            let mut reply = StatusCode::UNAUTHORIZED.into_response();
+            let headers = reply.headers_mut();
+            headers.insert(header::WWW_AUTHENTICATE, QUESTION);
+            headers.insert(header::CACHE_CONTROL, HeaderValue::from_static("no-store"));
+            return reply;
+        }
         return StatusCode::FORBIDDEN.into_response();
     }
-    request.headers_mut().remove("x-vault-window");
+    request.headers_mut().remove(NAME);
+    request.headers_mut().remove(header::AUTHORIZATION);
     next.run(request).await
 }
 
@@ -153,36 +196,69 @@ mod tests {
         let secret = "ba".repeat(32);
         let key = WindowKey::read(format!("WINDOW {secret}\n").as_bytes()).unwrap();
         let app = key.protect(Router::new().fallback(any(|req: Request| async move {
-            assert!(!req.headers().contains_key("x-vault-window"));
+            assert!(!req.headers().contains_key(NAME));
+            assert!(!req.headers().contains_key(header::AUTHORIZATION));
             StatusCode::OK
         })));
-        for (method, route, copies, ok) in [
-            ("GET", "/", 0, false),
-            ("GET", "/api/setup", 1, true),
-            ("GET", "/book/abc", 2, false),
-            ("POST", "/api/action", 1, true),
-            ("GET", "/guide", 0, true),
-            ("GET", "/guide?x", 0, false),
-            ("POST", "/guide", 0, false),
-            ("HEAD", "/api/catalog", 0, false),
+        // Without any key, Linux asks its window for the password.
+        let missing = if cfg!(windows) { 403 } else { 401 };
+        for (method, route, copies, expected) in [
+            ("GET", "/", 0, missing),
+            ("GET", "/api/setup", 1, 200),
+            ("GET", "/book/abc", 2, 403),
+            ("POST", "/api/action", 1, 200),
+            ("GET", "/guide", 0, 200),
+            ("GET", "/guide?x", 0, missing),
+            ("POST", "/guide", 0, missing),
+            ("HEAD", "/api/catalog", 0, missing),
         ] {
             let mut builder = axum::http::Request::builder().method(method).uri(route);
             for _ in 0..copies {
-                builder = builder.header("x-vault-window", &secret);
+                builder = builder.header(NAME, &secret);
             }
             let response = app
                 .clone()
                 .oneshot(builder.body(axum::body::Body::empty()).unwrap())
                 .await
                 .unwrap();
+            assert_eq!(response.status(), expected);
             assert_eq!(
-                response.status(),
-                if ok {
-                    StatusCode::OK
-                } else {
-                    StatusCode::FORBIDDEN
-                }
+                response.headers().contains_key(header::WWW_AUTHENTICATE),
+                expected == 401
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn password_works_only_on_linux_and_only_alone() {
+        let secret = "ba".repeat(32);
+        let key = WindowKey::read(format!("WINDOW {secret}\n").as_bytes()).unwrap();
+        let app = key.protect(Router::new().fallback(any(|| async { StatusCode::OK })));
+        let password = |user: &str, key: &str| {
+            let encoded = STANDARD.encode(format!("{user}:{key}"));
+            (header::AUTHORIZATION, format!("Basic {encoded}"))
+        };
+        let right = password("vault", &secret);
+        let own = (header::HeaderName::from_static(NAME), secret.clone());
+        let works = if cfg!(windows) { 403 } else { 200 };
+        for (keys, expected) in [
+            (vec![right.clone()], works),
+            (vec![right.clone(), right.clone()], 403),
+            (vec![password("vault", &"ab".repeat(32))], 403),
+            (vec![password("other", &secret)], 403),
+            (vec![(header::AUTHORIZATION, secret.clone())], 403),
+            // The page can never replace the key of the Windows window.
+            (vec![own.clone(), password("other", "x")], 200),
+            (vec![(own.0, "ab".repeat(32)), right], 403),
+        ] {
+            let mut builder = axum::http::Request::builder().uri("/api/catalog");
+            for (name, value) in keys {
+                builder = builder.header(name, value);
+            }
+            let request = builder.body(axum::body::Body::empty()).unwrap();
+            let response = app.clone().oneshot(request).await.unwrap();
+            assert_eq!(response.status(), expected);
+            assert!(!response.headers().contains_key(header::WWW_AUTHENTICATE));
         }
     }
 }

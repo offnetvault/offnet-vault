@@ -1,7 +1,43 @@
 use sha2::{Digest, Sha256};
 use std::{env, fs, path::PathBuf, process::Command};
 
-// Draw the ring from the logo on a dark tile at native icon sizes.
+// Draw the ring from the logo on a dark tile. Rows from the top, each point
+// as red, green, blue and opacity.
+fn ring(n: u32) -> Vec<[u8; 4]> {
+    let mut points = Vec::new();
+    for y in 0..n {
+        for x in 0..n {
+            let mut mark = 0;
+            let mut solid = 0;
+            for sub in 0..16 {
+                let dx = ((x * 4 + sub % 4) as f64 + 0.5) * 10.0 / n as f64 - 20.0;
+                let dy = ((y * 4 + sub / 4) as f64 + 0.5) * 10.0 / n as f64 - 20.0;
+                // The cut leans like the one in the logo. It gets wider on
+                // the smallest icon, or nobody would see it.
+                let cut = (dx * 0.8545 + dy * 0.5195).abs();
+                let on =
+                    (7.6..=13.4).contains(&dx.hypot(dy)) && cut > if n < 32 { 1.7 } else { 1.25 };
+                if on {
+                    mark += 1
+                }
+                if on || (dx.abs() - 13.).max(0.).powi(2) + (dy.abs() - 13.).max(0.).powi(2) <= 42.
+                {
+                    solid += 1
+                }
+            }
+            let mix = |base: i32, accent: i32| (base + (accent - base) * mark / solid.max(1)) as u8;
+            points.push([
+                mix(21, 243),
+                mix(19, 178),
+                mix(17, 109),
+                (solid * 255 / 16) as u8,
+            ])
+        }
+    }
+    points
+}
+
+// The Windows icon with every native size.
 fn icon() -> Vec<u8> {
     let sizes = [16u32, 32, 48, 64, 128];
     let mut data = vec![0, 0, 1, 0, sizes.len() as u8, 0];
@@ -11,32 +47,9 @@ fn icon() -> Vec<u8> {
         for field in [40, n, 2 * n, 0x00200001, 0, 4 * n * n, 0, 0, 0, 0u32] {
             layer.extend(field.to_le_bytes())
         }
-        for y in (0..n).rev() {
-            for x in 0..n {
-                let mut mark = 0;
-                let mut solid = 0;
-                for sub in 0..16 {
-                    let dx = ((x * 4 + sub % 4) as f64 + 0.5) * 10.0 / n as f64 - 20.0;
-                    let dy = ((y * 4 + sub / 4) as f64 + 0.5) * 10.0 / n as f64 - 20.0;
-                    // The cut leans like the one in the logo. It gets wider on
-                    // the smallest icon, or nobody would see it.
-                    let cut = (dx * 0.8545 + dy * 0.5195).abs();
-                    let on = (7.6..=13.4).contains(&dx.hypot(dy))
-                        && cut > if n < 32 { 1.7 } else { 1.25 };
-                    if on {
-                        mark += 1
-                    }
-                    if on
-                        || (dx.abs() - 13.).max(0.).powi(2) + (dy.abs() - 13.).max(0.).powi(2)
-                            <= 42.
-                    {
-                        solid += 1
-                    }
-                }
-                for (base, accent) in [(17, 109), (19, 178), (21, 243)] {
-                    layer.push((base + (accent - base) * mark / solid.max(1)) as u8);
-                }
-                layer.push((solid * 255 / 16) as u8)
+        for row in ring(n).chunks(n as usize).rev() {
+            for [r, g, b, a] in row {
+                layer.extend([b, g, r, a])
             }
         }
         layer.resize(layer.len() + (n.div_ceil(32) * 4 * n) as usize, 0);
@@ -50,17 +63,24 @@ fn icon() -> Vec<u8> {
 }
 
 fn main() {
-    if env::var("CARGO_CFG_TARGET_OS").unwrap() != "windows" {
-        return;
-    }
-    let engine = "../target/release/offnet-vault.exe";
+    let windows = env::var("CARGO_CFG_TARGET_OS").unwrap() == "windows";
+    let engine = if windows {
+        "../target/release/offnet-vault.exe"
+    } else {
+        "../target/release/offnet-vault"
+    };
     println!("cargo:rerun-if-changed={engine}");
+    println!("cargo:rerun-if-changed=build.rs");
     let bytes = fs::read(engine).expect("Build the release service before the desktop app");
     println!(
         "cargo:rustc-env=VAULT_SERVICE_SHA={:X}",
         Sha256::digest(bytes)
     );
     let out = PathBuf::from(env::var_os("OUT_DIR").unwrap());
+    if !windows {
+        // The Linux window takes its icon as plain points.
+        return fs::write(out.join("icon.rgba"), ring(128).concat()).unwrap();
+    }
     let bin = PathBuf::from(env::var_os("ProgramFiles(x86)").unwrap()).join("Windows Kits/10/bin");
     let rc = fs::read_dir(bin)
         .expect("Windows 10 or 11 SDK")

@@ -76,11 +76,11 @@ function mountLauncher(){
  if($('#startBackend'))$('#startBackend').onchange=e=>runner.backend=e.target.value;
 }
 function launchReview(v){
- const files=[['Runtime ZIP',v.runtime],[v.id==='embed'?'Search weights':'Text weights',v.model]].map(([label,f])=>'<div class="fileEvidence"><b>'+label+' · '+size(f.size)+'</b><div class="filepath">'+esc(f.path)+'</div><div class="hash">SHA-256 · '+esc(f.digest)+'</div></div>').join('');
+ const files=[[onLinux?'Runtime archive':'Runtime ZIP',v.runtime],[v.id==='embed'?'Search weights':'Text weights',v.model]].map(([label,f])=>'<div class="fileEvidence"><b>'+label+' · '+size(f.size)+'</b><div class="filepath">'+esc(f.path)+'</div><div class="hash">SHA-256 · '+esc(f.digest)+'</div></div>').join('');
  return '<div class="inside review"><div class="label">Local launch · '+engineName(v.backend)+'</div><h2>'+esc(v.name)+'</h2>'+
    (v.id==='embed'?'<p>For semantic search only. Launching the model does not index any books. Choose a book and review the number of titles separately.</p>':'')+
-   '<p>This runs llama-server.exe from the pinned llama.cpp b13368 ZIP in a temporary folder. Only proceed if you trust the runtime and model.</p>'+files+
-   '<p>Vault checks both catalog hashes. The server uses 127.0.0.1 and receives its session key through a one-use Windows pipe. Vault writes no key file. A crash can leave temporary runtime files.</p>'+
+   '<p>This runs '+(onLinux?'llama-server from the pinned llama.cpp b13368 archive':'llama-server.exe from the pinned llama.cpp b13368 ZIP')+' in a temporary folder. Only proceed if you trust the runtime and model.</p>'+files+
+   '<p>Vault checks both catalog hashes. The server uses 127.0.0.1 and receives its session key through a one-use '+(onLinux?'':'Windows ')+'pipe. Vault writes no key file. A crash can leave temporary runtime files.</p>'+
    '<p>The server handles text only, with 8,192 context tokens. It can use substantial memory. You can stop it from Local AI.</p>'+
    (state.preview?'<p>Launch is disabled in preview.</p>':state.job?.active?'<p>Wait for the current drive task to finish.</p>':btn('approveLaunch','Verify and start','ai','primary'))+
    ' '+btn('close','Cancel')+'</div>'

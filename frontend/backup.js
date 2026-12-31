@@ -46,7 +46,7 @@ function backupSummary(){
  const present=availableFiles().filter(f=>backup.chosen.has(f.index)),lost=backup.chosen.size-present.length;
  const available=backupCount(availableFiles()),have=backupCount(present);
  const verified=backupCount(present.filter(x=>x.state==='verified'));
- const same=backup.drive&&present.some(f=>backupPlace(f).toUpperCase().startsWith(backup.drive+':'));
+ const same=backup.drive&&present.some(f=>driveOf(backupPlace(f),backup.drives)===backup.drive);
  const el=$('#backupSummary');
  el.innerHTML='<div class="copyTotal"><strong>'+size(copyBytes(present))+'</strong><small>selected</small></div>'+bar(have,Math.max(1,available))+'<div class="row"><b>'+(available?have+' of '+backupFileLabel(available)+' selected':'No files ready to copy')+'</b></div>'+(have?'<p>'+verified+' verified here · '+(have-verified)+' awaiting a checksum</p>':'')+
  (lost?'<p class="warning">'+lost+' selected entries are unavailable. Choose a new selection.</p>':'')+
@@ -86,15 +86,15 @@ function backupCards(){
  const v=backup;
  const defaults=[['all','All files ready to copy'],['original','From the catalog only'],['added','Outside the catalog only'],['ai','AI models & original weights'],['read','Knowledge & books'],['github','GitHub releases'],['software','Software'],['verified','Verified files only'],['favorites','Favorites'],['custom','Custom selection']];
  const options=defaults.concat(kitSets.map(([name],i)=>['kit-'+i,name]));
- const history=v.history.map((h,i)=>'<div class="copyEntry"><div class="grow"><b>'+esc(h.label||h.selection.drive+':')+' · '+(h.content??h.selection.indices.length)+' files</b><small>'+esc(new Date(h.started*1000).toLocaleString())+' · '+esc(h.state)+(h.state==='paused'||h.state==='interrupted'?' · incomplete':'')+'</small>'+(h.message?'<small>'+esc(h.message)+'</small>':'')+'</div>'+(h.state==='running'?'':btn('restoreSelection','Load selection','list','soft',i))+'</div>').join('');
+ const history=v.history.map((h,i)=>'<div class="copyEntry"><div class="grow"><b>'+esc(h.label||driveName(h.selection.drive))+' · '+(h.content??h.selection.indices.length)+' files</b><small>'+esc(new Date(h.started*1000).toLocaleString())+' · '+esc(h.state)+(h.state==='paused'||h.state==='interrupted'?' · incomplete':'')+'</small>'+(h.message?'<small>'+esc(h.message)+'</small>':'')+'</div>'+(h.state==='running'?'':btn('restoreSelection','Load selection','list','soft',i))+'</div>').join('');
  return backupOverview()+
  '<div class="backupLayout"><section class="section pickFiles"><h3>1. Choose what to copy</h3><select aria-label="Backup selection" id="backupPreset">'+options.map(([value,label])=>'<option value="'+value+'" '+(value===v.preset?'selected':'')+'>'+esc(label)+'</option>').join('')+'</select><small class="backupHint">Presets change the checkmarks. Search filters the list.</small>'+
  '<div class="row copyActions"><label class="search">'+icon('search')+'<input id="backupFilter" type="search" placeholder="File or location" aria-label="Filter saved files" value="'+esc(v.filter)+'"></label>'+btn('pickVisible','Select shown','','soft')+btn('pickNone','Clear','','soft')+'</div><div id="backupFiles"></div></section>'+
  '<section class="section copyTarget"><div class="label">'+(state.preview?'Preview · No writes':'2. Review your selection')+'</div><div id="backupSummary"></div>'+
  '<div class="row"><label for="backupDrive"><b>Destination drive</b></label>'+ic('backupRefresh','drive','Refresh drive list')+'</div>'+
- '<select id="backupDrive"><option value="">Select a different drive</option>'+v.drives.map(d=>'<option value="'+d+'" '+(d===v.drive?'selected':'')+'>Drive '+d+':</option>').join('')+'</select>'+
- '<p>Use a separate physical disk for protection against drive failure. Two drive letters can share one disk.</p>'+
- '<label class="readerOption"><input type="checkbox" id="includeReader" '+(v.reader?'checked':'')+'><span><b>Include Windows reader</b><small>Browse the original catalog offline. Added files are saved in Additions with a separate list in Kit/Sets.</small></span></label>'+
+ '<select id="backupDrive"><option value="">Select a different drive</option>'+v.drives.map(d=>'<option value="'+esc(d)+'" '+(d===v.drive?'selected':'')+'>Drive '+esc(driveName(d))+'</option>').join('')+'</select>'+
+ '<p>Use a separate physical disk for protection against drive failure. Two '+(onLinux?'partitions':'drive letters')+' can share one disk.</p>'+
+ '<label class="readerOption"><input type="checkbox" id="includeReader" '+(v.reader?'checked':'')+'><span><b>Include '+systemName+' reader</b><small>Browse the original catalog offline. Added files are saved in Additions with a separate list in Kit/Sets.</small></span></label>'+
  '<label class="readerOption"><input type="checkbox" id="reuseChecks" '+(v.incremental?'checked':'')+'><span><b>Reuse previous checks</b><small>Faster for repeat backups. Skip rereading unchanged files on this drive. Leave off to detect hidden damage.</small></span></label>'+
  '<div class="backupButtons"><button class="primary" id="backupReview" data-act="backupReview">'+icon('list')+'Review destination</button><button id="backupExport" data-act="backupExport">'+icon('down')+'Save file list</button></div>'+
  '<small>'+(state.preview?'Preview can inspect the destination. Only the regular app can copy files.':'For recovery on a new PC, use Save file list and keep that JSON separately from the backup. It includes source links and checksums for your selection.')+'</small></section></div>'+

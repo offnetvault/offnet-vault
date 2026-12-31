@@ -26,7 +26,7 @@ const pickGroups=[
    ['coder','Review code and work through bugs with a dedicated text assistant.'],
    ['next','Keep a larger coding model for a workstation with more memory.'],
    ['devdocs-6','The Python manual, for looking up code. Nothing to install.'],
-   ['git','Keep a portable Windows tool for working with repository history.']
+   ...(onLinux?[]:[['git','Keep a portable Windows tool for working with repository history.']])
  ]],
  ['large','High capacity','These need more space. Choose one version of the same model.',[
    ['q38','Save a larger general assistant with support for screenshots.'],
@@ -34,7 +34,10 @@ const pickGroups=[
    ['gem26','Try an alternative for inspecting charts and page images.'],
    ['oss120','Archive a large text reasoning model for a high-memory computer.']
  ]],
- ['tools','Windows tools','Save the utilities you need. Nothing is installed or run here.',[
+ onLinux?['tools','Tools','Save the tools you need. Nothing is installed or run here.',[
+   ['ubuntu','Run the GGUF models you save, with or without a graphics card.'],
+   ['rescue','Start a PC from USB to back up or restore whole drives.']
+ ]]:['tools','Windows tools','Save the utilities you need. Nothing is installed or run here.',[
    ['zip','Unpack ZIP and 7z archives on a Windows x64 PC.'],
    ['llama-win','Run the GGUF models you save, with or without a graphics card.'],
    ['sd-win','Run picture models on a Windows PC with a graphics card.'],
@@ -80,6 +83,8 @@ function pickFormat(x){
 function pickParts(x){
  if(x.type==='read')return 'This ZIM includes the content. Read it in the Vault or with a compatible reader.';
  if(x.id==='llama-win')return 'Includes CPU and Vulkan ZIPs. Use one build with separate model weights.';
+ if(x.id==='ubuntu')return 'Includes CPU and Vulkan builds for Linux x64. Use one build with separate model weights.';
+ if(x.id==='rescue')return 'A disk image for a USB drive. You also need a program that writes it to the drive.';
  if(x.type==='software')return 'Windows x64. Keep the supplied files together. Check the publisher and requirements before running software.';
  if(x.id==='sdxl')return 'Checkpoint, license and guide included. To generate images you also need a compatible app such as stable-diffusion.cpp.';
  if(x.id==='flux')return 'Keep the FLUX model, Qwen text encoder and VAE together. Use a compatible image app such as stable-diffusion.cpp to run them.';

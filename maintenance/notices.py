@@ -15,7 +15,8 @@ CONTENT = ['assets/catalog.json', 'assets/display.json', 'assets/manual.json',
            'assets/kiwix-mirrors.json', 'assets/kiwix-pieces.bin', 'assets/guide.txt',
            'planning/families.json', 'planning/illustration.cjs', 'frontend/mark.svg',
            'frontend/art.js', 'frontend/picks.js', 'frontend/pictures/SOURCE.txt', 'native/libzim/COPYING',
-           'native/libzim/SOURCE.txt', 'native/RUNTIME.txt', 'native/reader.cpp']
+           'native/libzim/SOURCE.txt', 'native/RUNTIME.txt', 'native/RUNTIME-LINUX.txt',
+           'native/reader.cpp', 'maintenance/linux_reader.sh']
 
 
 def stamp(path):

@@ -36,7 +36,7 @@ function hardwareBlock(){
  const focus=profiles[machine.index];
  const head='<div class="row deviceHead"><div><div class="label">This PC · '+esc(h.arch)+' · '+(h.threads||'Unknown')+' logical processors available</div><h2>Memory for local models</h2></div>'+retry+'</div>';
  const ram=h.ram?displayMemory(h.available)+' available of '+displayMemory(h.ram)+' system memory':'RAM reading unavailable';
- const gfx=h.adapters?.length?h.adapters.map(a=>esc(a.name||'Graphics adapter')+' · '+displayMemory(a.dedicated)+' dedicated').join('<br>'):h.gpuScan?'No hardware adapters reported':'Graphics information unavailable';
+ const gfx=h.adapters?.length?h.adapters.map(a=>esc(a.name||'Graphics adapter')+' · '+(Number.isFinite(a.dedicated)?displayMemory(a.dedicated)+' dedicated':'own memory unknown')).join('<br>'):h.gpuScan?'No hardware adapters reported':'Graphics information unavailable';
  const summary='<div class="hardwareNotes"><div>'+icon('software')+'<span>'+ram+'</span></div><div>'+icon('ai')+'<span>'+gfx+'</span></div></div>';
  if(!focus)return '<section class="section">'+head+summary+'<p>Use a manual profile to estimate model sizes.</p></section>';
  const list=fitCandidates(focus,machine.showAll);

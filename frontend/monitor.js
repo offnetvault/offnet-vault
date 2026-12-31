@@ -157,7 +157,7 @@ function driveResult(result){
  '<div class="driveStats"><div><strong>'+rate(r.rate)+' MB/s</strong><small>Sequential read</small></div>'+
  (multi?'<div><strong>'+time+'</strong><small>One read of '+size(state.size)+'</small></div>':'')+'</div>'+
  (multi?'<small>Passes · '+r.passes.map(rate).join(' / ')+' MB/s</small>':'')+
- '<small>'+esc(r.file)+' · '+r.bytes/1048576+' MiB per pass · Windows file cache bypassed</small>'+
+ '<small>'+esc(r.file)+' · '+r.bytes/1048576+' MiB per pass · '+systemName+' file cache bypassed</small>'+
  '<p>'+note+'</p>'+(multi?'<small>The estimate assumes all 325 files are present and the read speed stays constant. Actual verification can take longer.</small>':'')+'</section>'
 }
 function testResults(result){

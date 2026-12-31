@@ -1,7 +1,10 @@
 'use strict';
 // Only a reviewed build can set a signing key and a release directory.
 // No file, web response, profile preference or URL can supply either value.
-const releasePolicy=Object.freeze({channel:'private',platform:'Windows-x64',spki:null,directory:null});
+const releasePolicy=Object.freeze({channel:'private',platform:onLinux?'Linux-x64':'Windows-x64',spki:null,directory:null});
+// Each download with the first bytes such a file has.
+const releaseKinds=onLinux?[['.tar.gz',[31,139]],['.deb',[33,60,97,114,99,104,62]]]:[['.zip',[80,75,3,4]]];
+const releaseWord=onLinux?'file':'ZIP';
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
  ['0.49.1','Report a problem','Report a problem and Donate are now at the bottom of the side menu. Write what went wrong, check the text, then copy it or save it as a file. Vault sends nothing by itself. Donations are not set up yet.'],
@@ -62,7 +65,7 @@ function releaseOrder(candidate,installed){
  const a=releaseVersion(candidate),b=releaseVersion(installed);
  return Math.sign(a[0]-b[0]||a[1]-b[1]||a[2]-b[2])
 }
-const releaseName=version=>'OffNet-Vault-'+version+'-'+releasePolicy.platform+'.zip';
+const releaseName=(version,end=releaseKinds[0][0])=>'OffNet-Vault-'+version+'-'+releasePolicy.platform+end;
 function releaseBase64(text){
  try{
     const bytes=atob(text);
@@ -98,61 +101,62 @@ async function signedRelease(bytes,installed,now){
  if(!Number.isSafeInteger(m.bytes)||m.bytes<4||m.bytes>maxReleaseBytes||
     typeof m.sha256!=='string'||!/^[a-f0-9]{64}$/.test(m.sha256)||
     typeof m.notes!=='string'||!m.notes.trim()||m.notes.length>2000||/[\x00-\x09\x0b-\x1f\u202a-\u202e\u2066-\u2069]/.test(m.notes)||
-    !releasePolicy.directory.startsWith('https://')||m.source!==releasePolicy.directory+releaseName(m.version))
+    !releasePolicy.directory.startsWith('https://')||!releaseKinds.some(([end])=>m.source===releasePolicy.directory+releaseName(m.version,end)))
     throw Error('Unexpected file size, checksum, release source or notes.');
  return m
 }
 async function releaseBytes(file,limit){
- if(!Number.isSafeInteger(file.size)||!file.size||file.size>limit)throw Error('Empty or oversized file. Choose a ZIP up to 128 MiB and a record up to 16 KiB.');
+ if(!Number.isSafeInteger(file.size)||!file.size||file.size>limit)throw Error('Empty or oversized file. Choose a '+releaseWord+' up to 128 MiB and a record up to 16 KiB.');
  let buffer;
  try{buffer=await file.arrayBuffer()}catch{throw Error('Could not read this file. Reconnect the drive and choose it again.')}
  if(buffer.byteLength!==file.size)throw Error('A selected file changed. Choose both files again.');
  return new Uint8Array(buffer)
 }
 async function inspectRelease(files,installed){
- if(files.length!==2)throw Error('Choose one Windows ZIP and its matching .sha256 or .ovrelease file together.');
- const zip=files.find(f=>f.name.endsWith('.zip')),record=files.find(f=>f!==zip);
- if(!zip||!record)throw Error('Choose the original Windows x64 ZIP and its matching record.');
- const match=/^OffNet-Vault-([0-9.]{5,20})-Windows-x64\.zip$/.exec(zip.name);
- if(!match)throw Error('Expected an OffNet Vault ZIP for Windows x64. Keep the original file name.');
- const version=match[1],order=releaseOrder(version,installed);
+ const wanted=onLinux?'.tar.gz or .deb file for Linux x64':'Windows x64 ZIP';
+ if(files.length!==2)throw Error('Choose one '+(onLinux?wanted:'Windows ZIP')+' and its matching .sha256 or .ovrelease file together.');
+ const kind=files.map(f=>releaseKinds.find(([end])=>f.name.endsWith(end))).find(Boolean);
+ const zip=files.find(f=>kind&&f.name.endsWith(kind[0])),record=files.find(f=>f!==zip);
+ if(!zip||!record)throw Error('Choose the original '+wanted+' and its matching record.');
+ const version=/^OffNet-Vault-([0-9.]{5,20})-/.exec(zip.name)?.[1];
+ if(!version||zip.name!==releaseName(version,kind[0]))throw Error('Expected an OffNet Vault '+(onLinux?wanted:'ZIP for Windows x64')+'. Keep the original file name.');
+ const order=releaseOrder(version,installed);
  if(!globalThis.crypto?.subtle)throw Error('Local file verification is unavailable in this browser.');
  const bytes=await releaseBytes(record,16*1024);
  let expected,signed=null;
  if(record.name===zip.name+'.ovrelease'){
     signed=await signedRelease(bytes,installed,Math.floor(Date.now()/1000));
-    if(signed.version!==version||signed.bytes!==zip.size)throw Error('The ZIP version or size differs from the signed record.');
+    if(signed.version!==version||signed.bytes!==zip.size||!signed.source.endsWith(zip.name))throw Error('The '+releaseWord+' version or size differs from the signed record.');
     expected=signed.sha256
  }else if(record.name===zip.name+'.sha256'){
     const line=new TextDecoder().decode(bytes);
     const hash=/^([a-fA-F0-9]{64})  ([^\r\n]+)(?:\r?\n)?$/.exec(line);
-    if(!hash||hash[2]!==zip.name)throw Error('The checksum record must name exactly this ZIP.');
+    if(!hash||hash[2]!==zip.name)throw Error('The checksum record must name exactly this '+releaseWord+'.');
     expected=hash[1].toLowerCase()
- }else throw Error('Choose a .sha256 or .ovrelease record named after this exact ZIP.');
+ }else throw Error('Choose a .sha256 or .ovrelease record named after this exact '+releaseWord+'.');
  const data=await releaseBytes(zip,maxReleaseBytes);
  const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),b=>b.toString(16).padStart(2,'0')).join('');
- if(expected!==digest)throw Error('Checksum mismatch. Do not use this ZIP. Check the source and obtain a matching pair.');
- if(data[0]!==80||data[1]!==75||data[2]!==3||data[3]!==4)throw Error('The file does not start with a ZIP header.');
+ if(expected!==digest)throw Error('Checksum mismatch. Do not use this '+releaseWord+'. Check the source and obtain a matching pair.');
+ if(!kind[1].every((byte,i)=>data[i]===byte))throw Error('The file does not start with a '+(onLinux?kind[0]:'ZIP')+' header.');
  if(signed&&Math.floor(Date.now()/1000)>=signed.expires)throw Error('The signed record expired during verification.');
- return {version,order,bytes:data.length,digest,signed}
+ return {name:zip.name,version,order,bytes:data.length,digest,signed}
 }
 
 // All file selections remain in this page. A change of view discards the
 // selected file handles, and late results never paint over a new session.
 function releaseNetwork(){
  if(state.preview||state.temporary)return 'This session is limited to local checks.';
- if(state.mode==='offline')return 'Offline mode is on. You can check a ZIP from another drive.';
- if(state.mode==='restricted')return 'Restricted mode is on. You can check a local ZIP.';
- return 'You can check a ZIP you already have.'
+ if(state.mode==='offline')return 'Offline mode is on. You can check a '+releaseWord+' from another drive.';
+ if(state.mode==='restricted')return 'Restricted mode is on. You can check a local '+releaseWord+'.';
+ return 'You can check a '+releaseWord+' you already have.'
 }
 function releaseRows(r){
  const relation=r.order===0?'Same version':r.order>0?'Newer version':'Older version';
- const name=releaseName(r.version);
  const signed=r.signed;
  return '<div class="relResult"><h3>'+icon(signed?'verify':'list')+(signed?'Release signature and checksum match':'Checksum matches the selected file')+'</h3>'+
-  '<p>'+(signed?'The record was signed by the configured release key. Windows code signing is a separate check.':
-    'Publisher unverified. Anyone can create a checksum file. A match alone cannot establish where a ZIP came from or whether it is safe.')+'</p>'+
-  trustRow(signed?'Release':'File name',name)+trustRow('Version',r.version+' · '+relation+(signed?'':' by file name'))+
+  '<p>'+(signed?'The record was signed by the configured release key.'+(onLinux?'':' Windows code signing is a separate check.'):
+    'Publisher unverified. Anyone can create a checksum file. A match alone cannot establish where a '+releaseWord+' came from or whether it is safe.')+'</p>'+
+  trustRow(signed?'Release':'File name',r.name)+trustRow('Version',r.version+' · '+relation+(signed?'':' by file name'))+
   trustRow('Size',size(r.bytes)+' · '+r.bytes.toLocaleString()+' bytes')+
   trustRow('Source',signed?signed.source:'Local file · original source unknown')+
   (signed?trustRow('Channel',signed.channel)+trustRow('Release notes',signed.notes):'')+
@@ -182,36 +186,45 @@ function windowsSignatureRows(report,version){
    row('launcher','Desktop launcher')+row('service','Vault service')+
    '<small>Windows used local trust information. No expected publisher is configured. Online revocation, ZIP verification and malware scans are outside this check.</small></div>'
 }
+function releaseHelp(){
+ const rows=onLinux?[
+  ['On a new PC','Install the .deb file, or extract the whole .tar.gz into a new folder and start offnet-vault. Keep App beside it. The window needs WebKitGTK 4.1 from your system.'],
+  ['Before changing versions','Finish or pause work. Check for schedules and recovery, then close Vault and preview. Back up your settings. They are in .local/share/offnet-vault in your home folder, or with the .tar.gz in App/State and App/PreviewState. Keep a separate backup of your library.'],
+  ['Keep your library','Your library stays where it is. A newer .deb file keeps your settings. With the .tar.gz, or to remove Vault, follow START HERE.txt. Keep your previous copy until you have checked the new one.']
+ ]:[
+  ['On a new PC','Use the Setup file or extract the whole ZIP into a new writable folder. Open OffNet Vault.exe. Keep App beside it. The desktop needs Microsoft Edge WebView2.'],
+  ['Before changing versions','Finish or pause work. Check for schedules and recovery, then close Vault and preview. Back up the whole program folder, including App\\State and App\\PreviewState. Keep a separate backup of your library.'],
+  ['Keep your library','Your library stays where it is. Setup can copy your settings from an older version, and it leaves that version alone. With the ZIP, or to remove Vault, follow START HERE.txt. Keep your previous copy until you have checked the new one.']
+ ];
+ return rows.map(([title,text])=>'<b>'+title+'</b><p>'+text+'</p>').join('')
+}
 function mountReleases(host){
  const current=esc(catalog.version),installed=releaseHistory.find(row=>row[0]===catalog.version);
  host.innerHTML='<div class="relPage">'+
    '<section class="relHero"><div class="relBrand">'+appMark(56)+
    '<div><div class="label">Installed version</div><h2>OffNet Vault '+current+'</h2>'+
-   '<p>Windows x64 <i>·</i> Early version <i>·</i> Not signed yet</p></div></div>'+
+   '<p>'+systemName+' x64 <i>·</i> Early version <i>·</i> Not signed yet</p></div></div>'+
    '<div class="relCheck">'+btn('release-check','Check for updates','recover','primary')+'<small>Checks files on this PC only</small></div></section>'+
    '<div class="relColumns"><section class="relBox"><div class="relHeading">'+icon('down',23)+'<h2>Check a local update</h2></div>'+
    '<p>Newer versions are on '+projectPage+'. Vault does not look for them by itself.</p><p id="relMode">'+esc(releaseNetwork())+'</p><div id="relNotice" role="status" hidden></div>'+
    '<div class="relFiles"><label for="relInput">Select two files together</label>'+
-   '<small>Choose the original Windows x64 ZIP and its matching .sha256 checksum file. Hold Ctrl to select both.</small>'+
-   '<input id="relInput" type="file" accept=".zip,.sha256,.ovrelease" multiple aria-describedby="relSelection">'+
+   '<small>Choose the original '+(onLinux?'.tar.gz or .deb file':'Windows x64 ZIP')+' and its matching .sha256 checksum file. Hold Ctrl to select both.</small>'+
+   '<input id="relInput" type="file" accept="'+(onLinux?'.gz,.deb':'.zip')+',.sha256,.ovrelease" multiple aria-describedby="relSelection">'+
    '<div id="relSelection" aria-live="polite"></div>'+
    '<div class="relButtons">'+btn('release-verify','Check files','verify','primary')+btn('release-clear','Clear','','soft')+'</div></div>'+
    '<div id="relOutcome" role="status"></div>'+
-   '<details class="relExplain"><summary>What does this check?</summary><p>The ZIP stays on this PC. Vault compares its SHA-256 checksum and file name with the record you selected. The ZIP can be up to 128 MiB.</p>'+
-   '<p>A match shows that the ZIP arrived intact. It cannot show who made it, so get both files from '+projectPage+'. Nothing is uploaded or installed.</p></details>'+
-   '<details class="relExplain relPc"><summary>Install or update on Windows</summary>'+
-   '<b>On a new PC</b><p>Use the Setup file or extract the whole ZIP into a new writable folder. Open OffNet Vault.exe. Keep App beside it. The desktop needs Microsoft Edge WebView2.</p>'+
-   '<b>Before changing versions</b><p>Finish or pause work. Check for schedules and recovery, then close Vault and preview. Back up the whole program folder, including App\\State and App\\PreviewState. Keep a separate backup of your library.</p>'+
-   '<b>Keep your library</b><p>Your library stays where it is. Setup can copy your settings from an older version, and it leaves that version alone. With the ZIP, or to remove Vault, follow START HERE.txt. Keep your previous copy until you have checked the new one.</p></details></section>'+
+   '<details class="relExplain"><summary>What does this check?</summary><p>The '+releaseWord+' stays on this PC. Vault compares its SHA-256 checksum and file name with the record you selected. The '+releaseWord+' can be up to 128 MiB.</p>'+
+   '<p>A match shows that the '+releaseWord+' arrived intact. It cannot show who made it, so get both files from '+projectPage+'. Nothing is uploaded or installed.</p></details>'+
+   '<details class="relExplain relPc"><summary>Install or update on '+systemName+'</summary>'+releaseHelp()+'</details></section>'+
    '<div class="relSide"><section class="relBox"><div class="relHeading">'+icon('list',23)+'<h2>What’s new</h2></div>'+
    (installed?'<b>'+esc(installed[1])+'</b><p>'+esc(installed[2])+'</p>':'<p>No notes bundled for this version.</p>')+
    '<details class="relExplain"><summary>Previous releases</summary>'+releaseHistory.filter(r=>releaseOrder(r[0],catalog.version)<0).map(([v,title,notes])=>
      '<b>'+esc(v+' · '+title)+'</b><p>'+esc(notes)+'</p>').join('')+'</details></section>'+
    '<section class="relBox"><div class="relHeading">'+icon('verify',23)+'<h2>Installed files</h2></div>'+
-   '<p>Compare the service with its local checksum and the six reader libraries with built-in checksums.</p>'+
+   '<p>Compare the service with its local checksum'+(onLinux?'':' and the six reader libraries with built-in checksums')+'.</p>'+
    '<p id="relBusy" class="relBusy" role="status" hidden></p>'+btn('release-installed','Check installed files','verify','soft')+'<div id="relInstalled" role="status"></div>'+
-   '<div class="relWin"><b>Windows publisher</b><p>Ask Windows to check the launcher and service signatures on this PC. No files are sent.</p>'+
-   btn('release-signatures','Check signatures','verify','soft')+'<div id="relSignatures" role="status"></div></div></section></div></div>'+
+   (onLinux?'':'<div class="relWin"><b>Windows publisher</b><p>Ask Windows to check the launcher and service signatures on this PC. No files are sent.</p>'+
+   btn('release-signatures','Check signatures','verify','soft')+'<div id="relSignatures" role="status"></div></div>')+'</section></div></div>'+
    '<div class="relFoot"><span>Looking for newer versions of your models and programs?</span>'+btn('page','Newer versions','right','soft','updates')+'</div></div>';
  const input=$('#relInput');
  input.onchange=()=>{
@@ -282,13 +295,15 @@ async function releaseAction(key,button){
  }
  if(key==='installed'){
     const target=$('#relInstalled');
-    releaseRunning=key;button.disabled=true;target.textContent='Checking the service and reader files…';
+    releaseRunning=key;button.disabled=true;target.textContent=onLinux?'Checking the service…':'Checking the service and reader files…';
     try{
        const report=await call('appFiles');
        if(!button.isConnected)return;
-       if(report.version!==catalog.version||report.files.length!==7)throw Error('Unexpected component list. Restart OffNet Vault and try again.');
+       // On Linux the reader is part of the service.
+       const all=onLinux?1:7;
+       if(report.version!==catalog.version||report.files.length!==all)throw Error('Unexpected component list. Restart OffNet Vault and try again.');
        const count=report.files.filter(x=>x.status==='match').length;
-       target.innerHTML='<div class="relResult"><h3 class="'+(count===7?'relGood':'relWarn')+'">'+count+' of 7 checksums match</h3>'+
+       target.innerHTML='<div class="relResult"><h3 class="'+(count===all?'relGood':'relWarn')+'">'+(onLinux?count?'The checksum matches':'The checksum does not match':count+' of 7 checksums match')+'</h3>'+
          '<small>This check leaves your library untouched. It does not verify the launcher or publisher.</small>'+
          '<details class="relExplain"><summary>File details</summary>'+report.files.map((x,i)=>
           '<div class="relComponent"><b>'+esc(i===0?'Vault service':x.name)+'</b><span>'+esc(x.status)+'</span>'+(x.digest?'<code>'+esc(x.digest)+'</code>':'')+'</div>').join('')+'</details></div>'

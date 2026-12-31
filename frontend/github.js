@@ -51,7 +51,7 @@ function ghValidTag(v){
 function githubMatch(text){
  try{return githubLink(text)}catch{return null}
 }
-const gh={query:'',scope:'all',project:null,platform:'windows',record:null,serial:0};
+const gh={query:'',scope:'all',project:null,platform:onLinux?'linux':'windows',record:null,serial:0};
 const ghSystems={windows:'Windows x64',wsl2:'Windows with WSL2',linux:'Linux x64',macos:'macOS',all:'All platforms'};
 function ghPlatform(file,selection){
  const name=file.toLowerCase();
@@ -275,7 +275,7 @@ async function ghOpen(link,reuse=false){
  const x=ghSource(link.repo),files=ghFiles(x),serial=++gh.serial;
  gh.project={...link,repo:x.repo};
  if(!reuse){
-    gh.platform=link.target||'windows';gh.record=null;
+    gh.platform=link.target||(onLinux?'linux':'windows');gh.record=null;
  }else if(gh.record?.loading)gh.record=null;
  const id=files.find(r=>r.extra)?.id;
  const load=!!id&&!gh.record;

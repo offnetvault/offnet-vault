@@ -6,8 +6,10 @@ const base=path.join(__dirname,'..');
 const read=name=>fs.readFileSync(path.join(base,name),'utf8');
 const {items}=JSON.parse(read('assets/catalog.json'));
 const {readers}=JSON.parse(read('assets/display.json'));
-const data=vm.runInNewContext(read('frontend/picks.js')+'\n;({pickGroups,pickEdition,pickLicenses,pickLicense,guideGoals})');
-const {aisles,aisleIndex,originalsLine,savedTopicRows}=vm.runInNewContext(read('frontend/aisles.js')+'\n;({aisles,aisleIndex,originalsLine,savedTopicRows})');
+const {helpers,root}=require('./page_system.cjs');
+const load=(system,file,names)=>vm.runInNewContext(helpers+read('frontend/'+file+'.js')+'\n;({'+names+'})',{document:{documentElement:root(system)}});
+const data=load('windows','picks','pickGroups,pickEdition,pickLicenses,pickLicense,guideGoals');
+const {originalsLine,savedTopicRows}=load('windows','aisles','originalsLine,savedTopicRows');
 const ids=new Set(),groups=new Set(),cards=new Set();
 const fmt=n=>n>=1e9?(n/1e9).toFixed(2)+' GB':(n/1e6).toFixed(1)+' MB';
 const sheet=['# Suggestions · '+data.pickEdition,'',
@@ -58,21 +60,37 @@ const every=items.flatMap(x=>{
  if(first.endsWith('.zim'))return x.files.map((_,i)=>({id:x.files.length>1?x.id+'-'+i:x.id,type:'read'}));
  return [{id:x.id,type:x.group==='originals'?'weights':first.startsWith('Software/')&&x.id!=='kokoro'?'software':'ai'}]
 });
-const placed=[];
-for(const [tab,groups] of Object.entries(aisles))for(const {key,name,about,titles,cover,originals=[]} of groups){
- assert(key&&name&&/\.$/.test(about)&&titles.length&&(!cover||aisleIndex.has(cover)),name);
- for(const [id,line] of titles)assert(line.length<=90&&/^[A-Z].*\.$/.test(line)&&!/current desktop|this computer|Radeon/i.test(line),id+' '+line);
- for(const id of [...titles.map(([id])=>id),...originals])placed.push([tab,id,originals.includes(id)]);
-}
 assert.equal(every.length,91);
-assert.deepEqual(placed.map(([,id])=>id).sort(),every.map(x=>x.id).sort(),'Each title needs exactly one place');
-for(const [tab,id,original] of placed){
- const type=every.find(x=>x.id===id).type;
- assert.equal(type==='weights',original,id+' is marked wrongly as original files');
- assert.equal(type==='weights'?'ai':type,tab,id+' is in the wrong list');
- assert.equal(aisleIndex.get(id).tab,tab);
+// Only these programs run on Linux. The others have to say that they don't.
+const forLinux=['ubuntu','rescue'];
+for(const system of ['windows','linux']){
+ const {aisles,aisleIndex}=load(system,'aisles','aisles,aisleIndex'),placed=[];
+ for(const [tab,groups] of Object.entries(aisles))for(const {key,name,about,titles,cover,originals=[]} of groups){
+  assert(key&&name&&/\.$/.test(about)&&titles.length&&(!cover||aisleIndex.has(cover)),name);
+  for(const [id,line] of titles)assert(line.length<=90&&/^[A-Z].*\.$/.test(line)&&!/current desktop|this computer|Radeon/i.test(line),id+' '+line);
+  for(const id of [...titles.map(([id])=>id),...originals])placed.push([tab,id,originals.includes(id)]);
+  if(system==='linux'&&tab==='software')assert.equal(titles.every(([id])=>forLinux.includes(id)),['run','backup'].includes(key),name);
+ }
+ assert.deepEqual(placed.map(([,id])=>id).sort(),every.map(x=>x.id).sort(),'Each title needs exactly one place');
+ for(const [tab,id,original] of placed){
+  const type=every.find(x=>x.id===id).type;
+  assert.equal(type==='weights',original,id+' is marked wrongly as original files');
+  assert.equal(type==='weights'?'ai':type,tab,id+' is in the wrong list');
+  assert.equal(aisleIndex.get(id).tab,tab);
+ }
+ assert.equal(aisleIndex.get('src9').line,originalsLine);
 }
-assert.equal(aisleIndex.get('src9').line,originalsLine);
+// Suggestions and ready-made sets on Linux name no program that needs Windows.
+{
+ const linux=load('linux','picks','pickGroups,pickRows,guideGoals').pickRows.map(r=>r.id);
+ const sets=load('linux','vault','kitSets').kitSets.flatMap(([,...ids])=>ids);
+ for(const id of [...linux,...sets]){
+  const x=every.find(x=>x.id===id);
+  assert(x&&(x.type!=='software'||forLinux.includes(id)),id+' needs Windows');
+ }
+ assert.equal(new Set(linux).size,linux.length);
+ for(const [,label,choices] of data.guideGoals)for(const id of choices)assert(linux.includes(id),label+' '+id);
+}
 // Storage sorts what is saved with the same words. Nothing saved means no rows.
 const topics=rows=>JSON.parse(JSON.stringify(savedTopicRows(rows)));
 assert.deepEqual(topics([]),[]);

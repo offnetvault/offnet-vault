@@ -182,7 +182,7 @@ function securityOverview(){
  for(const key of checkOrder)if(found.includes(key))counts[key]=found.filter(k=>k===key).length;
  return '<details class="section securityView"><summary>Checks outside the catalog · '+entries.length+' entries</summary>'+
   '<p>Red statuses stop a download. Amber statuses are advice. Drive offline is a storage problem, not a security finding. Integrity passed means the saved model files matched. Open an item, then choose File security to check each file.</p>'+
-  '<p>File types checked · '+entries.flatMap(e=>e.check.security||[]).filter(r=>r?.checked).length+' files &nbsp; / &nbsp; Defender results · '+entries.flatMap(e=>e.check.security||[]).filter(r=>r?.scanned).length+' files</p>'+
+  '<p>File types checked · '+entries.flatMap(e=>e.check.security||[]).filter(r=>r?.checked).length+' files'+(onLinux?'':' &nbsp; / &nbsp; Defender results · '+entries.flatMap(e=>e.check.security||[]).filter(r=>r?.scanned).length+' files')+'</p>'+
   '<div class="securityBadges">'+Object.entries(counts).map(([k,n])=>'<span>'+checkSignal(k)+'<b>'+n+'</b></span>').join('')+'</div>'+
   entries.slice().sort((a,b)=>checkOrder.indexOf(checkState(a.check))-checkOrder.indexOf(checkState(b.check))).map(({item:x,check:c})=>
     '<button class="evidenceLine" data-act="shelfReview" data-id="'+esc(x.id)+'"><span>'+esc(x.name.split(' / ').pop())+'</span>'+checkSignal(checkState(c))+icon('right',15)+'</button>').join('')+'</details>'
@@ -270,7 +270,7 @@ function notificationSummary(p,at=new Date()){
  if(mode.quiet)return 'Quiet hours until '+timeValue(p.end);
  if(mode.muted)return 'Bell only';
  if(!catalog.desktop)return 'Browser · In-app alerts';
- return (p.banner||p.flash||p.sound)?'In-app and Windows alerts':'In-app alerts only'
+ return (p.banner||p.flash||p.sound)?'In-app and '+(onLinux?'system':'Windows')+' alerts':'In-app alerts only'
 }
 function notificationStrip(){
  const p=alertPrefs(),{snoozed}=alertMode(p);
@@ -300,8 +300,8 @@ function alertOptions(){
    '<div class="alertGroup">'+row('finished','Finished successfully')+row('issues','Needs attention')+'</div>'+
    '<div class="alertGroup">'+row('quiet','Quiet hours','Every day, using this PC’s clock.')+
    '<div id="quietRange"><div class="alertHours">'+time('start','From')+time('end','Until')+'</div><small id="quietHint" role="status"></small></div></div>'+
-   '<h3>Windows alerts</h3><p>'+(catalog.desktop?'While Vault is open in the background.':'These choices apply when you use the desktop app.')+' Filenames stay inside Vault.</p>'+
-   '<div class="alertGroup">'+row('banner','Show Windows banner')+row('flash','Flash taskbar icon')+row('sound','Play system sound')+'</div>'+
+   '<h3>'+(onLinux?'System':'Windows')+' alerts</h3><p>'+(catalog.desktop?'While Vault is open in the background.':'These choices apply when you use the desktop app.')+' Filenames stay inside Vault.</p>'+
+   '<div class="alertGroup">'+row('banner',onLinux?'Show a notification':'Show Windows banner')+row('flash',onLinux?'Mark the taskbar icon':'Flash taskbar icon')+row('sound','Play system sound')+'</div>'+
    '<small id="alertHint" role="status"></small><p class="problem" role="alert" hidden></p>'+
    '<div class="actions spaced"><button id="saveAlerts" class="primary">Save settings</button>'+btn('inbox','Cancel')+'</div></div>');
  const editor=$('.alertEditor'),save=$('#saveAlerts'),problem=editor.querySelector('.problem');
@@ -320,7 +320,7 @@ function alertOptions(){
    $('#quietHint').classList.toggle('timeInvalid',!valid);
    $('#alertHint').textContent=!v.finished&&!v.issues?'Both events are off. Only the bell will update.':
      alertMode(v).snoozed?'Your current snooze will stay in effect.':
-     (v.banner||v.flash||v.sound)?'Windows settings may limit banners or sounds.':'Windows alerts are off.';
+     (v.banner||v.flash||v.sound)?onLinux?'Your system settings may limit notifications or sounds.':'Windows settings may limit banners or sounds.':(onLinux?'System':'Windows')+' alerts are off.';
    save.disabled=!valid
  }
  editor.querySelectorAll('input').forEach(input=>input.oninput=render);

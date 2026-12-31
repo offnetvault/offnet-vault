@@ -28,7 +28,7 @@ function storagePanel(s){
    btn('loc-refresh','Refresh','recover','soft')+(edit?btn('loc-add','Add folder','plus','primary'):'')+'</div></div>'+
    '<p>Choose a default folder for each type of file. Files already queued or saved stay where they are.</p>'+
    (reason?'<p class="warning">'+esc(reason)+'</p>':'')+'<div class="locDefaults">'+headings+'</div>'+
-   (catalog.desktop&&!state.preview?'<p>To create, open or restore another Vault, close the app and hold Shift while opening it again.</p>':'')+
+   (catalog.desktop&&!state.preview?'<p>To create, open or restore another Vault, close the app and '+(onLinux?'start it with “Choose another library” from the right-click menu of its icon, or with --setup.':'hold Shift while opening it again.')+'</p>':'')+
    '<h3>Drives &amp; folders</h3>'+entries+
    '<small class="locHint">Vault keeps 5 GB free on each drive. Folders on the same drive share its free space. Backup &amp; recovery includes verified additions from connected folders.</small>'+copyOptions(s,edit)
 }
@@ -47,16 +47,30 @@ function storageDialog(title,body,action,label,id='',back='close'){
  show('<div class="inside review locDialog"><div class="label">Storage locations</div><h2>'+esc(title)+'</h2>'+body+
    '<div role="alert" class="locError"></div><div class="actions spaced">'+btn('loc-'+action,label,'right','primary',id)+btn(back,'Cancel')+'</div></div>')
 }
+// A drive on Linux can come back in another folder, so leave its old one out.
+function folderOnDrive(path,drives){
+ if(!onLinux)return path.slice(3);
+ const drive=driveOf(path,drives);
+ return drive?path.slice(drive.length+1):path.replace(/^\/(?:run\/media\/[^/]+|media\/[^/]+|mnt)\/[^/]+\//,'')
+}
+function typedFolder(text,drive){
+ const folder=localPath(text.trim()).replace(onLinux?/\/+$/:/\\+$/,'');
+ const full=onLinux?folder.startsWith('/'):/^[a-z]:\\/i.test(folder);
+ if(!folder||!full&&(folder.startsWith(slash)||/^[a-z]:$/i.test(folder)))throw Error('Enter a folder name on a local drive.');
+ return full?folder:onLinux?joinPath(drive,folder):drive+':\\'+folder
+}
 function storageForm(key){
  const s=storageInfo,p=key&&storagePlace(s,key);
- const drive=p?p.path[0].toUpperCase():s.drives.find(v=>v!==state.root[0]&&v!=='C')||state.root[0];
- const options=s.drives.map(c=>'<option '+(drive===c?'selected':'')+' value="'+esc(c)+'">'+esc(c)+':\\</option>').join('');
- const folder=p?p.path.slice(3):'Vault Downloads';
+ // The system drive or the home folder is only the last choice.
+ const main=driveOf(state.root,s.drives),other=s.drives.find(v=>v!==main&&v!==(onLinux?s.drives[0]:'C'))||main;
+ const drive=p?driveOf(p.path,s.drives)||other:other;
+ const options=s.drives.map(c=>'<option '+(drive===c?'selected':'')+' value="'+esc(c)+'">'+esc(onLinux?c:c+':\\')+'</option>').join('');
+ const folder=p?folderOnDrive(p.path,s.drives):'Vault Downloads';
  storageDialog(p?'Reconnect a folder':'Add a download folder',
    '<p>'+(p?'Locate the same folder on the original drive. Vault will check its identity before reconnecting.':
    'Choose a local drive and a new or empty folder outside your archive. For nested folders, the parent must already exist.')+'</p>'+
    '<div class="locFields"><label>Drive<select id="locDrive">'+options+'</select></label><label>Folder on drive<input id="locPath" autocomplete="off" maxlength="197" value="'+esc(folder)+'"></label></div>'+
-   '<p class="canCopy">'+(p?'Previous location · '+esc(p.path):'Example · Archive\\Vault Downloads. You can also paste a full drive path. No files will be moved.')+'</p>','preview','Review folder',key)
+   '<p class="canCopy">'+(p?'Previous location · '+esc(p.path):'Example · Archive'+slash+'Vault Downloads. You can also paste a full '+(onLinux?'':'drive ')+'path. No files will be moved.')+'</p>','preview','Review folder',key)
 }
 function storageChoice(role){
  const assign=!role,s=assign?batchRequest.storage:storageInfo;
@@ -87,7 +101,7 @@ function batchLocations(s,count){
  const entries=Object.entries(s.needed);
  const rows=entries.map(([key,bytes])=>{
    const p=storagePlace(s,key);
-   const folders=(s.roles?.[key]||[]).map(role=>p.path+'\\Additions\\'+role);
+   const folders=(s.roles?.[key]||[]).map(role=>joinPath(p.path,'Additions',role));
    const paths=folders.length?folders:[p.path];
    return '<div class="locDest">'+icon('drive',18)+'<div><b>'+paths.map(esc).join('<br>')+'</b><small>'+size(bytes)+' needed · '+freeLabel(p)+'</small></div></div>'
  }).join('');
@@ -121,9 +135,7 @@ async function locationAction(action,id,b){
     case 'back':await back();return;
     case 'forget':await storagePreview({op:'forget',key:id});return;
     case 'preview':{
-       const folder=$('#locPath').value.trim().replaceAll('/','\\').replace(/\\+$/,'');
-       if(!folder||folder.startsWith('\\')||/^[a-z]:$/i.test(folder))throw Error('Enter a folder name on a local drive.');
-       const path=/^[a-z]:\\/i.test(folder)?folder:$('#locDrive').value+':\\'+folder;
+       const path=typedFolder($('#locPath').value,$('#locDrive').value);
        await storagePreview({op:id?'reconnect':'register',path,key:id});return
     }
     case 'choose':{
@@ -231,7 +243,7 @@ async function reviewLocalCopy(id){
    (v.fresh?'<p class="locOffline">Vault will keep previous partial files and start unfinished files from zero.</p>':'')+
    '<details class="copyParts"><summary>'+v.files.length+(v.files.length===1?' file':' files')+' · Paths and checksums</summary>'+
    v.files.map(f=>'<div><b>'+esc(f.file)+'</b><small>'+size(f.bytes)+' · '+({check:'Verify existing copy',resume:'Compare and resume',copy:'New copy'})[f.target.action]+'</small>'+
-     '<small class="canCopy">'+esc(v.path+'\\Additions\\'+v.role+'\\'+v.id+'\\'+f.file)+'</small><code>'+esc(f.sha256)+'</code></div>').join('')+'</details>';
+     '<small class="canCopy">'+esc(joinPath(v.path,'Additions',v.role,v.id,f.file))+'</small><code>'+esc(f.sha256)+'</code></div>').join('')+'</details>';
  storageReview=v.enough?{...fields,token:v.token,approved:true}:null;
  if(!v.enough){
    show('<div class="inside review locDialog"><h2>More space needed</h2>'+body+'<p class="warning">Leave at least 5 GB free on the destination drive.</p>'+btn('close','Close')+'</div>');return

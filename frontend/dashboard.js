@@ -50,7 +50,7 @@ function dashboard(){
  const queued=rows.filter(r=>r.tab==='queue'),done=rows.filter(r=>r.tab==='done');
  const bytes=queued.reduce((sum,r)=>sum+r.remaining,0);
  const ring='<div class="vaultRing"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="ringTicks" cx="80" cy="80" r="76" pathLength="100" stroke-dasharray=".25 1.75"/><circle cx="80" cy="80" r="65"/><circle class="ringArc" cx="80" cy="80" r="65" pathLength="100" stroke-dasharray="'+pc+' 100"/></svg><div><strong>'+esc(label)+'</strong><small>drive used</small></div></div>';
- const space='<section class="dashHero">'+ring+'<div><div class="label">Drive '+esc(state.root.slice(0,2))+' · Vault location</div><h2>'+size(free)+' <small>free</small></h2><p>'+size(used)+' used of '+size(total)+'<br>Includes files outside Vault.</p>'+btn('page','Storage','drive','soft','storage')+'</div></section>';
+ const space='<section class="dashHero">'+ring+'<div><div class="label">'+(onLinux?'':'Drive '+esc(state.root.slice(0,2))+' · ')+'Vault location</div><h2>'+size(free)+' <small>free</small></h2><p>'+size(used)+' used of '+size(total)+'<br>Includes files outside Vault.</p>'+btn('page','Storage','drive','soft','storage')+'</div></section>';
  const incomplete=issues.length+(issues.length===1?' item':' items')+' to review in Downloads';
  const downloads='<section class="dashBox"><div class="row"><h2>Downloads</h2>'+btn('page','View all','right','soft','down')+'</div>'+
    dashLink('queue','Download queue',!shelfData.loaded?'Reading local records…':queued.length?queued.length+(queued.length===1?' item · ':' items · ')+size(bytes)+' left':'No downloads waiting','down','downloadTab')+

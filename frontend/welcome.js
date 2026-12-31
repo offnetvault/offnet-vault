@@ -6,7 +6,7 @@ const choices={
  restore:['Restore a backup','Choose a new home for your files','Select a new or empty destination. You’ll choose the backup drive and review missing files in the next step.','Continue to Restore files']
 };
 let config,op,current,review,busy=false;
-const join=(base,name)=>base.replace(/\\$/,'')+'\\'+name;
+const driveRoot=drive=>onLinux?drive:drive+':\\';
 function screen(id,focus){
  for(const name of ['intro','select','summary','privacy'])$(name).hidden=name!==id;
  $('error').textContent='';
@@ -41,7 +41,10 @@ async function call(action,data){
  return v
 }
 // Keep a pasted path intact so a long name cannot become a different folder.
-const folderPath=()=>$('path').value.trim().replace(/\\$/,'');
+const folderPath=()=>{
+ const path=$('path').value.trim();
+ return onLinux?path.replace(/^~(?=\/|$)/,()=>config.drives[0]||'~').replace(/\/+$/,''):path.replace(/\\$/,'')
+};
 function checkPath(){
  const length=folderPath().length;
  const long=length>180;
@@ -55,7 +58,8 @@ function checkPath(){
 function setPath(path){
  $('path').value=path;$('tree').hidden=true;
  $('error').textContent='';checkPath();
- for(const drive of $('drives').children)drive.setAttribute('aria-pressed',String(path.toUpperCase().startsWith(drive.textContent)))
+ const own=driveOf(path,config.drives);
+ for(const button of $('drives').children)button.setAttribute('aria-pressed',String(own!==undefined&&button.textContent===driveRoot(own)))
 }
 function begin(kind,path){
  $('forgotten').hidden=true;
@@ -63,8 +67,9 @@ function begin(kind,path){
  const [label,title,info]=choices[op];
  $('operation').textContent=label;$('title').textContent=title;
  $('instructions').textContent=info;
- const initial=path||config.last?.slice(0,3)||((config.drives.includes('C')?'C':config.drives[0]||'C')+':\\');
- setPath(path||(op==='open'?initial:join(initial,op==='restore'?'Recovered Vault':'My Vault')));
+ const first=onLinux?config.drives[0]||'/home':config.drives.includes('C')?'C':config.drives[0]||'C';
+ const initial=path||driveRoot(config.last&&driveOf(config.last,config.drives)||first);
+ setPath(path||(op==='open'?initial:joinPath(initial,op==='restore'?'Recovered Vault':'My Vault')));
  screen('select','title')
 }
 function browse(path){
@@ -76,7 +81,7 @@ function browse(path){
    $('up').onclick=()=>browse(data.parent);
    $('use').hidden=!data.parent;
    $('new').hidden=op==='open';
-   $('folders').replaceChildren(...buttons(data.folders,n=>n,n=>browse(join(current,n))));
+   $('folders').replaceChildren(...buttons(data.folders,n=>n,n=>browse(joinPath(current,n))));
    if(!data.folders.length)$('folders').textContent='No visible subfolders.';
    $('folders').scrollTop=0;$('tree').hidden=false;
    $('tree').scrollIntoView({block:'nearest'})
@@ -149,12 +154,17 @@ $('edit').onclick=()=>screen('select','path');
 $('path').oninput=()=>setPath($('path').value);
 $('path').onkeydown=e=>{if(e.key==='Enter')reviewFolder()};
 $('browse').onclick=()=>{
- const p=$('path').value.trim();
- const end=p.lastIndexOf('\\');
- browse(end<=2?p.slice(0,3):p.slice(0,end))
+ const p=onLinux?folderPath():$('path').value.trim();
+ const end=p.lastIndexOf(slash);
+ if(onLinux)browse(config.drives.includes(p)?p:end>0?p.slice(0,end):'/');
+ else browse(end<=2?p.slice(0,3):p.slice(0,end))
 };
 $('use').onclick=()=>{setPath(current);$('review').focus()};
-$('new').onclick=()=>{setPath(join(current,op==='restore'?'Recovered Vault':'My Vault'));$('path').focus();$('path').setSelectionRange(current.replace(/\\$/,'').length+1,$('path').value.length)};
+$('new').onclick=()=>{
+ setPath(joinPath(current,op==='restore'?'Recovered Vault':'My Vault'));
+ const path=$('path');
+ path.focus();path.setSelectionRange(path.value.lastIndexOf(slash)+1,path.value.length)
+};
 $('review').onclick=reviewFolder;
 $('finish').onclick=()=>task(async()=>{
  try{
@@ -179,9 +189,10 @@ task(async()=>{
    busy:()=>busy?'Wait for the current setup step to finish.':''
  });
  $('version').textContent='v'+config.version;
- $('drives').replaceChildren(...buttons(config.drives,d=>d+':\\',d=>{
-   const base=d+':\\';
-   setPath(op==='open'?base:join(base,op==='restore'?'Recovered Vault':'My Vault'));
+ if(onLinux)$('hint').textContent='To see these choices again, right-click the app’s icon and pick “Choose another library”, or start offnet-vault with --setup.';
+ $('drives').replaceChildren(...buttons(config.drives,driveRoot,d=>{
+   const base=driveRoot(d);
+   setPath(op==='open'?base:joinPath(base,op==='restore'?'Recovered Vault':'My Vault'));
    if(op==='open')browse(base)
  }));
  for(const b of document.querySelectorAll('[data-op]'))b.onclick=()=>begin(b.dataset.op);

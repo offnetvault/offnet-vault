@@ -1,7 +1,8 @@
 //! Fixed browser entry points. No WebView, custom arguments or path search.
 use crate::engine;
-use anyhow::{Context, Result, ensure};
+use anyhow::{Context, Result};
 use std::process::ExitCode;
+#[cfg(windows)]
 use windows::Win32::System::Console::{
     ATTACH_PARENT_PROCESS, AttachConsole, CTRL_BREAK_EVENT, CTRL_C_EVENT, SetConsoleCtrlHandler,
 };
@@ -13,6 +14,7 @@ pub(super) struct Mode {
 
 // Let the console service handle Ctrl+C and flush its own settings. This
 // handler is local to the launcher and does not change child signal handling.
+#[cfg(windows)]
 unsafe extern "system" fn console_event(event: u32) -> windows::core::BOOL {
     matches!(event, CTRL_C_EVENT | CTRL_BREAK_EVENT).into()
 }
@@ -43,6 +45,15 @@ impl Mode {
         engine::checked_folder(base.join(self.folder))
     }
 
+    // The service takes the place of the launcher and keeps its terminal.
+    #[cfg(not(windows))]
+    fn start(&self, app: engine::VerifiedApp) -> Result<ExitCode> {
+        use std::os::unix::process::CommandExt;
+        Err(app.command().args(self.args).exec())
+            .context("Could not start the verified local service.")
+    }
+
+    #[cfg(windows)]
     fn start(&self, app: engine::VerifiedApp) -> Result<ExitCode> {
         let status = app
             .command()
@@ -52,13 +63,14 @@ impl Mode {
         if status.code() == Some(3) && self.args == ["--open"] {
             return Ok(ExitCode::from(3));
         }
-        ensure!(status.success(), "The local service stopped with {status}.");
+        anyhow::ensure!(status.success(), "The local service stopped with {status}.");
         Ok(ExitCode::SUCCESS)
     }
 
     pub(super) fn run(self) -> ExitCode {
         // A launcher started from a batch file is a Windows GUI executable.
         // Rejoin its terminal if available, retaining redirected I/O for tests.
+        #[cfg(windows)]
         unsafe {
             if AttachConsole(ATTACH_PARENT_PROCESS).is_ok() {
                 let _ = SetConsoleCtrlHandler(Some(console_event), true);
@@ -70,6 +82,7 @@ impl Mode {
             Ok(app) => app,
             Err(e) => {
                 eprintln!("OffNet Vault: {e:#}");
+                #[cfg(windows)]
                 if e.is::<crate::prerequisites::Unavailable>() {
                     // cmd can hide stderr for a GUI launcher. Show the same
                     // dependency diagnosis for both original and ZIP scripts.

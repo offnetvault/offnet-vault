@@ -11,7 +11,7 @@ const validIndexes=()=>(meaning.info?.saved||[]).filter(x=>x.passages>0&&by[x.id
 function activeIndexes(){return validIndexes().filter(x=>meaning.selected?.includes(x.id))}
 function semanticModel(){
  const v=state.launcher;
- if(state.preview)return '<div class="meaningBanner">'+icon('verify')+'<div><b>Offline preview</b><small>Use Open Vault.cmd to review the stored search model and create a local index. Keyword search is available here.</small></div></div>';
+ if(state.preview)return '<div class="meaningBanner">'+icon('verify')+'<div><b>Offline preview</b><small>'+(onLinux?'Open the regular app':'Use Open Vault.cmd')+' to review the stored search model and create a local index. Keyword search is available here.</small></div></div>';
  if(v?.active&&v.id==='embed'){
     const ready=!!vectorSession();
     const sub=ready?placementLabel(v):v.phase==='checking'?'Verifying '+size(v.checked)+' of '+size(v.size):v.phase==='stopping'?'Stopping…':'Checking and loading model…';

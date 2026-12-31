@@ -14,6 +14,12 @@ use sha2::{Digest, Sha256};
 use std::io::{self, Write};
 
 const ALPHABET: &[u8; 32] = b"23456789abcdefghijkmnpqrstuvwxyz";
+const WINDOW: &str = if cfg!(windows) {
+    "command window"
+} else {
+    "terminal"
+};
+const SYSTEM: &str = if cfg!(windows) { "Windows" } else { "Linux" };
 
 /// Refuse a regular file as the password destination. Isolated tests use
 /// dedicated child output pipes. Never include the code in diagnostics.
@@ -57,7 +63,7 @@ impl Access {
             origin: origin.to_owned(),
             digest: Sha256::digest(format!("Basic {encoded}")).into(),
             challenge: HeaderValue::from_str(&format!(
-                "Basic realm=\"OffNet Vault {realm} - user vault - password in command window\""
+                "Basic realm=\"OffNet Vault {realm} - user vault - password in {WINDOW}\""
             ))
             .expect("ASCII realm"),
         }
@@ -126,7 +132,7 @@ async fn authorize(State(access): State<Access>, mut request: Request, next: Nex
                 .is_none_or(|v| v == "none" || v == "same-origin");
         let mut response = if prompt {
             let mut reply = (StatusCode::UNAUTHORIZED,
-                "OffNet Vault is locked. Reload this page. Enter username vault and the temporary password from the matching Vault command window. Do not enter your Windows password.").into_response();
+                format!("OffNet Vault is locked. Reload this page. Enter username vault and the temporary password from the matching Vault {WINDOW}. Do not enter your {SYSTEM} password.")).into_response();
             reply
                 .headers_mut()
                 .insert(header::WWW_AUTHENTICATE, access.challenge);

@@ -26,15 +26,15 @@ TEXTS = PROJECT/'native/licenses'
 BARE = {name: 'webview2-rs.txt' for name in ('webview2-com', 'webview2-com-macros', 'webview2-com-sys')}
 # Compiled into or shipped with the reader and the window.
 NATIVE = [
-    ('libzim 9.8.2', 'GPL-2.0-or-later', 'App\\zim-9.dll. Full text in App\\COPYING. A few files have extra notices.',
+    ('libzim 9.8.2', 'GPL-2.0-or-later', 'App\\zim-9.dll on Windows, inside App/OffNetVault on Linux.\n  Full text in the file COPYING in App. A few files have extra notices.',
      ['reader-files.txt']),
-    ('Xapian 1.4.23', 'GPL-2.0-or-later', 'Search code inside zim-9.dll. Same license text as App\\COPYING.',
+    ('Xapian 1.4.23', 'GPL-2.0-or-later', 'Search code inside libzim. Same license text as COPYING.',
      ['reader-files.txt']),
-    ('Zstandard 1.5.7', 'BSD-3-Clause', 'Inside zim-9.dll.', ['zstd-1.5.7.txt', 'reader-files.txt']),
-    ('liblzma 5.2.11 (XZ Utils)', 'Public domain', 'Inside zim-9.dll.', ['xz-5.2.11.txt']),
-    ('zlib 1.3.1', 'Zlib', 'Inside zim-9.dll.', ['zlib-1.3.1.txt']),
-    ('ICU 74', 'Unicode-3.0 and others', 'Five icu*74.dll files.', ['icu-74.txt']),
-    ('Microsoft WebView2 loader 1.0.3800.47', 'BSD-3-Clause', 'Inside OffNet Vault.exe.',
+    ('Zstandard 1.5.7', 'BSD-3-Clause', 'Inside libzim.', ['zstd-1.5.7.txt', 'reader-files.txt']),
+    ('liblzma 5.2.11 (XZ Utils)', 'Public domain', 'Inside libzim.', ['xz-5.2.11.txt']),
+    ('zlib 1.3.1', 'Zlib', 'Inside libzim.', ['zlib-1.3.1.txt']),
+    ('ICU 74', 'Unicode-3.0 and others', 'Five icu*74.dll files on Windows, inside App/OffNetVault on Linux.', ['icu-74.txt']),
+    ('Microsoft WebView2 loader 1.0.3800.47', 'BSD-3-Clause', 'Only on Windows, inside OffNet Vault.exe.',
      ['webview2-sdk-license.txt', 'webview2-sdk-notice.txt']),
 ]
 # Release builds stop while anything is listed here.
@@ -80,7 +80,8 @@ def crate_rows(pool):
             bare.append(row['name'])
             if row['name'] in BARE:
                 found.append(pool.add((TEXTS/BARE[row['name']]).read_text(encoding='utf8')))
-        rows.append((row['name'], row['version'], row['license'], sorted(set(found))))
+        only = '' if row['windows'] and row['linux'] else ' · only on '+('Windows' if row['windows'] else 'Linux')
+        rows.append((row['name'], row['version'], row['license'], sorted(set(found)), only))
     if set(bare) != set(BARE):
         raise ValueError('Review packages without a license file: '+', '.join(sorted(bare)))
     return rows
@@ -114,16 +115,18 @@ def render():
     if MISSING:
         out += ['STILL MISSING FROM THIS LIST', '', 'This file is not complete yet.', '']
         out += ['- '+note for note in MISSING]+['']
-    out += [RULE, 'READER AND WINDOWS COMPONENTS', RULE, '']
+    out += [RULE, 'READER AND WINDOW COMPONENTS', RULE, '']
     for name, terms, note, files in NATIVE:
         refs = ', '.join('text '+str(pool.add((TEXTS/f).read_text(encoding='utf8'))) for f in files)
         out.append(f'{name}\n  License: {terms}\n  {note}'+(f' See {refs}.' if refs else ''))
+    out += ['', 'On Linux the window uses GTK and WebKitGTK from the system. They are not part of',
+            'OffNet Vault.']
     out += ['', 'SQLite is included through the libsqlite3-sys package. Its authors have placed it',
             'in the public domain. See https://sqlite.org/copyright.html', '',
             RULE, f'RUST PACKAGES ({len(rows)})', RULE, '']
-    for name, number, terms, found in rows:
+    for name, number, terms, found, only in rows:
         refs = 'texts '+', '.join(map(str, found)) if found else 'no license file in the package'
-        out.append(f'{name} {number}\n  {terms} · {refs}')
+        out.append(f'{name} {number}\n  {terms} · {refs}{only}')
     out += ['', RULE, 'RUST STANDARD LIBRARY', version, RULE, '', rust, '',
             RULE, f'FULL TEXTS ({len(pool.order)})', RULE]
     for number, text in enumerate(pool.order, 1):

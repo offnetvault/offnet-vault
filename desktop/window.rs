@@ -1,5 +1,6 @@
 use crate::{
     browser::Browser,
+    checks,
     engine::{Service, Signal},
 };
 use anyhow::{Context, Result, bail, ensure};
@@ -31,6 +32,7 @@ mod prompt_test;
 mod reader_test;
 #[cfg(test)]
 mod save_tests;
+mod tray;
 
 const CLOSE_REQUEST: u32 = WM_APP + 17;
 const POLL: usize = 42;
@@ -76,7 +78,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) 
             WM_CLOSE => {
                 let _ = PostMessageW(Some(hwnd), CLOSE_REQUEST, WPARAM(0), LPARAM(0));
             }
-            crate::alerts::TRAY => {
+            tray::TRAY => {
                 if matches!(
                     l.0 as u32,
                     WM_LBUTTONUP | windows::Win32::UI::Shell::NIN_BALLOONUSERCLICK
@@ -85,12 +87,12 @@ unsafe extern "system" fn procedure(hwnd: HWND, msg: u32, w: WPARAM, l: LPARAM) 
                         let _ = ShowWindow(hwnd, SW_RESTORE);
                     }
                     let _ = SetForegroundWindow(hwnd);
-                    crate::alerts::clear(hwnd);
+                    tray::clear(hwnd);
                 }
             }
-            WM_TIMER if w.0 == crate::alerts::EXPIRE => crate::alerts::clear(hwnd),
+            WM_TIMER if w.0 == tray::EXPIRE => tray::clear(hwnd),
             WM_DESTROY => {
-                crate::alerts::clear(hwnd);
+                tray::clear(hwnd);
                 PostQuitMessage(0)
             }
             WM_SIZE => with_controller(|c| {
@@ -200,69 +202,6 @@ fn create(class: PCWSTR, preview: bool) -> Result<Window> {
         Ok(Window(hwnd))
     }
 }
-const START_TEST: &str = r#"(()=>{
- if(typeof state==='undefined' || !state?.preview || state.mode!=='offline')return false;
- const menu=document.querySelector('#filter');
- if(!menu||menu.value!=='ready')return false;
- const count=items.filter(x=>ready(x.id)).length;
- if(document.querySelectorAll('#shelf .card').length!==count)return false;
- if(!count&&!document.querySelector('#shelf .empty'))return false;
- menu.value='all';menu.dispatchEvent(new Event('change'));
- if(document.querySelectorAll('#shelf .card').length!==91)return false;
- if(!catalog.desktop || localStorage.length!==0)return false;
- document.querySelector('#nav [data-id="health"]').click();
- return true;
-})()"#;
-const HEALTH_TEST: &str = r#"(()=>{
- if(!document.querySelector('[data-act="smartDrive"]')||!document.querySelector('[data-act="verifyDrive"]')||!document.querySelector('#driveCheck'))return false;
- const scope=document.querySelector('#catalogScope'),menu=document.querySelector('#filefilter');
- if(!scope||!menu||scope.open||menu.value!=='saved'||!document.querySelector('#savedHealth'))return false;
- if(document.querySelectorAll('#inventory .fileRow').length!==archiveReport.files.filter(f=>f.state!=='missing'||f.previouslyVerified).length)return false;
- menu.value='All';menu.dispatchEvent(new Event('change'));
- if(!scope.open||document.querySelectorAll('#inventory .fileRow').length!==325)return false;
- document.querySelector('#nav [data-id="storage"]').click();
- return true;
-})()"#;
-const STORAGE_TEST: &str = r#"(()=>{
- const topics=document.querySelector('#savedTopics');
- if(!topics||!shelfData.loaded)return false;
- const saved=[...items.filter(x=>ready(x.id)),...shelfData.cards];
- if(topics.querySelectorAll('.groupRow').length!==savedTopicRows(saved).length)return false;
- document.querySelector('#nav [data-id="ai"]').click();
- if(!document.querySelector('#workspace [data-id="weights"]')||!document.querySelector('#workspace [data-id="media"]'))return false;
- document.querySelector('#workspace [data-id="models"]').click();
- return true;
-})()"#;
-const MODELS_TEST: &str = r#"(()=>{
- const tab=document.querySelector('[data-act="sourceTab"][data-id="generations"]');
- if(!tab)return false;
- tab.click();
- if(document.querySelectorAll('.genPick').length!==8)return false;
- document.querySelector('#nav [data-id="fav"]').click();
- document.querySelector('[data-act="importPrefs"]').click();
- return !!document.querySelector('#prefsFile') && !state.job.active && !state.launcher;
-})()"#;
-const READ_BOOK: &str = r#"(()=>{
- if(!state.preview || !ready('devdocs-6'))return false;
- document.querySelector('#modal').close();
- call('research',{id:'devdocs-6',question:'Do tuples require a comma?',deep:true}).then(r=>{
-    const match=r.sources.find(x=>x.title==='6. Expressions');
-    if(match)read('devdocs-6',match.path);
- });
- return true
-})()"#;
-const SAVE_BOOK: &str = r#"(()=>{
- const frame=document.querySelector('#frame'),save=document.querySelector('#savearticle');
- if(!frame||!save||save.disabled||!frame.contentDocument?.body?.innerText.includes('comma'))return false;
- save.click();
- persistence.then(()=>location.reload());
- return true
-})()"#;
-const CHECK_BOOK: &str = r#"(()=>{
- if(!document.querySelector('#shelf .card')||typeof catalog==='undefined'||!catalog?.ui?.articles?.length)return false;
- document.querySelector('#nav [data-id="fav"]').click();
- return !!document.querySelector('[data-act="reopen"]') && !state.job.active && state.mode==='offline'
-})()"#;
 fn restore_display(
     hwnd: HWND,
     browser: Browser,
@@ -307,16 +246,7 @@ fn event_loop(
     reader: bool,
     welcome: Option<&[&str]>,
 ) -> Result<()> {
-    let steps = [
-        START_TEST,
-        HEALTH_TEST,
-        STORAGE_TEST,
-        MODELS_TEST,
-        READ_BOOK,
-        SAVE_BOOK,
-        CHECK_BOOK,
-    ];
-    let steps = welcome.unwrap_or(if reader { &steps } else { &steps[..4] });
+    let steps = welcome.unwrap_or(checks::steps(reader));
     let count = steps.len();
     let mut close_check = None;
     let mut closing = false;
@@ -372,10 +302,7 @@ fn event_loop(
                         ensure!(!test, "Unexpected active work during preview");
                         close_check = None;
                         closing = false;
-                        alert(
-                            Some(hwnd),
-                            "Vault is still working. Pause the active job or stop the local model before closing. You can minimize this window to keep working in the background.",
-                        )
+                        alert(Some(hwnd), checks::BUSY)
                     }
                     Signal::Closing => {
                         // Keep input disabled until the service has actually exited.
@@ -385,10 +312,7 @@ fn event_loop(
                 }
                 if browser.display_lost() && !closing {
                     close_check = None;
-                    ensure!(
-                        !recovered,
-                        "The desktop display stopped twice. Reopen OffNet Vault and check Downloads. Unsaved changes may be lost."
-                    );
+                    ensure!(!recovered, checks::DISPLAY_TWICE);
                     recovered = true;
                     browser = restore_display(hwnd, browser, &mut child, test)
                         .context("The display could not reopen. Restart OffNet Vault and check Downloads. Unsaved changes may be lost.")?;
@@ -430,12 +354,7 @@ fn event_loop(
         if welcome.is_some() {
             return Ok(());
         }
-        if reader {
-            println!("Python article opened and bookmark survived reload in temporary settings.")
-        }
-        println!(
-            "Vault desktop passed: 91 cards, 325 inventory rows, saved topics, eight generations, import dialog, offline preview and close."
-        )
+        checks::passed(reader);
     }
     Ok(())
 }
@@ -565,142 +484,8 @@ fn first_run(restore: bool) -> Result<()> {
     }
     browser.open(&child, true)?;
     let path = dir.path().join("New library");
-    let action = if restore { "restore" } else { "create" };
-    let choose = format!(
-        r#"(()=>{{
-        if(typeof config==='undefined'||!config?.key||busy)return false;
-        document.querySelector('[data-op="{action}"]').click();
-        $('path').value={};
-        $('review').click();
-        return true
-    }})()"#,
-        serde_json::to_string(&path)?
-    );
-    let check = if restore {
-        r#"!!document.querySelector('#restoreDrive') && !document.querySelector('#tour').open && !state.job.active && state.mode==='offline'"#
-    } else {
-        r#"(()=>{
-        const b=document.querySelector('[data-act="browseCatalog"]');
-        if(!b||document.querySelector('#shelf .card')||state.job.active||state.mode!=='offline')return false;
-        b.click();
-        if(document.querySelectorAll('#shelf .card').length!==91)return false;
-        document.querySelector('#toolbar [data-act="store-picks"]').click();
-        return true
-    })()"#
-    };
-    let mut steps = Vec::new();
-    if restore {
-        steps.extend([
-            r#"(()=>{if(typeof config==='undefined'||!config?.canForget||!config.unavailable||busy)return false;$('forget').click();return true})()"#,
-            r#"(()=>{if(busy||$('privacy').hidden||!$('savedPath').textContent.endsWith('Disconnected'))return false;$('cancelForget').click();return true})()"#,
-            r#"(()=>{if(busy||document.activeElement!==$('forget'))return false;$('forget').click();return true})()"#,
-            r#"(()=>{if(busy||$('privacy').hidden)return false;$('confirmForget').click();return true})()"#,
-            r#"(()=>{if(busy||$('forgotten').hidden||!$('recent').hidden||config.last)return false;location.reload();return true})()"#,
-            r#"typeof config!=='undefined'&&!!config?.key&&!busy&&$('forgotten').hidden&&!config.last&&!config.canForget&&!config.unavailable"#,
-        ]);
-    }
-    steps.extend([
-        choose.as_str(),
-        r#"(()=>{if(busy||$('summary').hidden)return false;$('finish').click();return true})()"#,
-    ]);
-    if restore {
-        steps.push(check);
-    } else {
-        steps.extend([
-           r#"(()=>{
-              const skip=document.querySelector('#tour[open] .tourActions [data-tour="skip"]');
-              if(!skip)return false;
-              skip.click();
-              return true
-           })()"#,
-           r#"(()=>{if(catalog.ui.firstTour!=='skipped')return false;location.reload();return true})()"#,
-           r#"(()=>{
-              if(typeof catalog==='undefined'||catalog?.ui.firstTour!=='skipped'||!document.querySelector('#hero .feature')||document.querySelector('#tour').open)return false;
-              document.querySelector('#helpBtn').click();
-              document.querySelector('[data-act="replayTour"]').click();
-              return true
-           })()"#,
-           r#"(()=>{
-              const tour=document.querySelector('#tour');
-              if(!tour?.open||!document.querySelector('#storePlan'))return false;
-              for(let i=0;i<8;i++)tour.querySelector('[data-tour="next"]').click();
-              return !tour.open&&page==='home'&&!storeView.chosen.size&&!pendingDownload
-           })()"#,
-           r#"catalog.ui.firstTour==='completed'&&!state.job.active"#,
-           r#"(()=>{
-              const tap=k=>document.querySelector('[data-community="'+k+'"]').click();
-              document.querySelector('#supportBtn').click();
-              tap('choose');tap('bug');
-              const field=document.querySelector('#communityText');
-              field.value='Sample problem\nC:\\Sample\\private.txt';field.oninput();
-              tap('preview');
-              const preview=document.querySelector('#communityPreview').textContent;
-              const save=document.querySelector('[data-community="save"]');
-              const approve=document.querySelector('#communityConfirm');
-              if(!preview.endsWith('Sample problem\n[hidden]')||!save.disabled||approve.checked)return false;
-              // Exercise the real WebView2 dialog without opening a download prompt.
-              const create=URL.createObjectURL;
-              let attempts=0;
-              const unavailable=()=>{attempts++;throw Error('Simulated export failure')};
-              try{
-                 URL.createObjectURL=unavailable;
-                 if(URL.createObjectURL!==unavailable)return false;
-                 for(let i=1;i<=2;i++){
-                    approve.click();tap('save');
-                    if(attempts!==i||approve.checked||!save.disabled||document.activeElement!==approve)return false;
-                    if(!document.querySelector('#communityMessage').textContent.includes('could not start'))return false;
-                    if(document.querySelector('#communityPreview').textContent!==preview)return false;
-                    tap('save');
-                    if(attempts!==i)return false
-                 }
-              }finally{URL.createObjectURL=create}
-              tap('close');tap('discard');
-              return !document.querySelector('#community').open&&!state.job.active
-           })()"#,
-           r#"(()=>{
-              document.querySelector('#nav [data-id="storage"]').click();
-              document.querySelector('#workspace [data-id="releases"]').click();
-              document.querySelector('[data-act="release-check"]').click();
-              document.querySelector('[data-act="release-installed"]').click();
-              return true
-           })()"#,
-           r#"(()=>{
-              if(!document.querySelectorAll('.relComponent').length||!document.querySelector('#relNotice').textContent.includes('Nothing was looked up online'))return false;
-              if(state.mode!=='offline'||state.job.active||pendingDownload)return false;
-              document.querySelector('[data-act="release-signatures"]').click();
-              return true
-           })()"#,
-           r#"(()=>{
-              if(document.querySelectorAll('.relSigner').length!==2)return false;
-              if(!document.querySelector('#relSignatures').textContent.includes('No signature found'))return false;
-              if(state.mode!=='offline'||state.job.active||pendingDownload)return false;
-              document.querySelector('#nav [data-id="home"]').click();
-              return true
-           })()"#,
-           check,
-           r#"(()=>{
-              if(document.querySelectorAll('.pickRow').length!==7||storeView.pc||storeView.chosen.size)return false;
-              document.querySelector('.pickRow [data-act="store-collection"][data-id="code"]').click();
-              const add=document.querySelector('[data-act="store-add"][data-id="devdocs-6"]');
-              if(!add)return false;
-              add.click();
-              document.querySelector('[data-act="store-review"]').click();
-              return true
-           })()"#,
-           r#"(()=>{
-              if(!document.querySelector('.storeReview')||pendingDownload||document.querySelector('[data-act="approveTransfer"]'))return false;
-              const file=document.querySelector('.trustFile');
-              if(!file?.textContent.includes(by['devdocs-6'].files[0].url)||storeSelection().join()!=='devdocs-6'||state.job.active)return false;
-              document.querySelector('#modal').close();
-              document.querySelector('#panel [data-act="store-start"]').click();
-              document.querySelector('#storeRemember').checked=true;
-              document.querySelector('[data-act="store-route"][data-id="store"]').click();
-              return true
-           })()"#,
-           r#"(()=>{if(catalog?.ui.startPage!=='store'||document.querySelector('#modal').open)return false; location.reload();return true})()"#,
-           r#"typeof catalog!=='undefined'&&catalog?.ui.startPage==='store'&&catalog.ui.firstTour==='completed'&&!document.querySelector('#tour').open&&page==='store'&&!!document.querySelector('#storePlan')&&!storeView.chosen.size&&!state.job.active"#,
-        ]);
-    }
+    let steps = checks::first_run(&path, restore)?;
+    let steps: Vec<_> = steps.iter().map(String::as_str).collect();
     event_loop(hwnd, browser, child, true, false, Some(&steps))?;
     CONTROL.with(|s| *s.borrow_mut() = None);
     ensure!(

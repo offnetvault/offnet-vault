@@ -1,4 +1,15 @@
 'use strict';
+// This script runs first on every page. The service marks the pages it serves
+// on Linux. Windows has drive letters, Linux has a folder for each drive.
+const onLinux=document.documentElement?.dataset?.system==='linux';
+const systemName=onLinux?'Linux':'Windows';
+const slash=onLinux?'/':'\\';
+const localPath=path=>onLinux?path:path.replaceAll('/','\\');
+const joinPath=(base,...parts)=>[base.endsWith(slash)?base.slice(0,-1):base,...parts].join(slash);
+const driveName=drive=>onLinux?drive:drive+':';
+const driveOf=(path,drives)=>onLinux?
+ drives.filter(d=>path===d||path.startsWith(d+'/')).sort((a,b)=>b.length-a.length)[0]:
+ /^[a-z]:/i.test(path)?path[0].toUpperCase():undefined;
 // Only the browser fallback returns this public marker. Never store the
 // marker or the separate action key in a URL, cookie or browser storage.
 const browserSession=(()=>{
@@ -27,7 +38,7 @@ const browserSession=(()=>{
    message.append(element('small','OffNet Vault'),
      element('h2',changed?'This session has changed':'Stop requested'),
      element('p',changed?'This tab will not load a different library. Close it and use your Vault launcher to reopen.':
-     'Close all Vault tabs. Wait for the Vault command window to close before unplugging your drive.'));
+     'Close all Vault tabs. Wait for '+(onLinux?'Vault to end in its terminal':'the Vault command window to close')+' before unplugging your drive.'));
    document.body.append(message);
    for(const open of document.querySelectorAll('dialog[open]'))open.close();
    message.focus()
