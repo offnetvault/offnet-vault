@@ -4,11 +4,11 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 
 ## What you need
 
-- Windows 10 or 11, 64-bit.
-- Microsoft Edge WebView2 and the Visual C++ x64 runtime. Most PCs already have both. The app tells you if one is missing. Get the Visual C++ runtime from [Microsoft's page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) and choose the X64 file.
+- **Windows:** Windows 10 or 11, 64-bit, with Microsoft Edge WebView2 and the Visual C++ x64 runtime. Most PCs already have both. The app tells you if one is missing. Get the Visual C++ runtime from [Microsoft's page](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist) and choose the X64 file.
+- **Linux:** a 64-bit PC with Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 or newer, and WebKitGTK 4.1. The app shows the line that installs it if it is missing.
 - Free space for what you want to save.
 
-## Start
+## Start on Windows
 
 1. Download the ZIP from the [Releases page](../../../releases).
 2. Right-click it, choose **Extract All** and pick a folder such as Documents.
@@ -20,6 +20,22 @@ One page for your first try. The same steps are in `START HERE.txt` inside the d
 ![Welcome screen](images/welcome.png)
 
 **If Windows shows a warning,** that is because the app is not signed yet. Check that you got it from the Releases page. If anything looks wrong or you are unsure, stop there. Do not turn off Windows protection.
+
+## Start on Linux
+
+**Ubuntu, Mint and Debian:** download the `.deb` file from the [Releases page](../../../releases), open it with the software app and choose **Install**. If that does not work, open a terminal in the folder with the file and enter:
+
+```sh
+sudo apt install ./OffNet-Vault-*-Linux-x64.deb
+```
+
+Then open OffNet Vault from the app menu.
+
+**Any other system:** download the `.tar.gz` file, unpack the whole folder somewhere in your home folder and open **offnet-vault** in it. Keep the **App** folder next to it. To add it to your app menu, open a terminal in the folder and enter `./add-to-menu.sh`.
+
+Choose **Create a Vault** as above. Never start the app with `sudo`. It does not need administrator rights.
+
+If the window does not open, enter `offnet-vault --browser` in a terminal, or `./offnet-vault --browser` in the unpacked folder. It uses your browser and shows a temporary password.
 
 ## Save your first item
 
@@ -43,7 +59,9 @@ Your library is its own folder and stays where it is. Finish or pause downloads 
 
 **With the Setup file,** open the new one and choose **Install and copy my settings**. This brings your settings, favorites, queue and the items you added. If there are several older versions, pick the one you want to carry on with. The older version stays as it is.
 
-**With the ZIP:**
+**With the `.deb` file,** install the new one the same way. Your settings stay.
+
+**With the ZIP or the `.tar.gz` file:**
 
 1. Extract the new version beside the old one. Do not open it yet.
 2. Copy the **App\State** folder from the old version into the **App** folder of the new one. If there is an **App\PreviewState** folder, copy that too.
@@ -57,7 +75,9 @@ If you used Setup, each version has its own folder. To see them, type `%LOCALAPP
 
 ## Remove it
 
-Close the app and delete the program folder. If you used Setup, open the same Setup file again and choose **Remove** instead. It asks once more first and can put the program back later. Your library folder is never removed for you. Your settings are in **App\State**, so keep that folder if you might come back.
+**Installed the `.deb` file?** Enter `sudo apt remove offnet-vault`. Your settings stay in `~/.local/share/offnet-vault`.
+
+**Otherwise,** close the app and delete the program folder. If you used Setup, open the same Setup file again and choose **Remove** instead. It asks once more first and can put the program back later. Your library folder is never removed for you. Your settings are in **App\State**, so keep that folder if you might come back.
 
 ## Check a download (optional)
 
@@ -67,4 +87,10 @@ In PowerShell, in the folder with the file:
 Get-FileHash .\OffNet-Vault-*-Windows-x64.zip
 ```
 
-Compare the result with the matching `.sha256` file on the Releases page. If they differ, delete the file and download it again.
+On Linux, in a terminal:
+
+```sh
+sha256sum OffNet-Vault-*-Linux-x64.*
+```
+
+Compare the result with the matching `.sha256` file on the Releases page. Small and capital letters make no difference. If they differ, delete the file and download it again.

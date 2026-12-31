@@ -16,6 +16,6 @@ This page is public. Please leave out names, passwords, private file names and f
 **Details**
 
 - OffNet Vault version (Settings → App updates):
-- Windows 10 or 11:
-- ZIP or Setup:
+- Windows 10, Windows 11, or the name and version of your Linux:
+- File you used (ZIP, Setup, .deb or .tar.gz):
 - Exact message, if there was one:

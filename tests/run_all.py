@@ -57,7 +57,7 @@ KIT = [
 LINUX = [
     RUST,
     (6, python(*('tests/'+n+'.py' for n in ('smoke', 'privacy', 'setup', 'window_access', 'browser_session',
-                                           'vault_isolation', 'handoff')))),
+                                           'vault_isolation', 'handoff', 'secure_links')))),
     (1, python('tests/linux_windows.py')),
 ]
 LINUX_KIT = [

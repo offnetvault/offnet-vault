@@ -18,7 +18,7 @@ PARTS = [
     ('libzim 9.8.2', 'libzim-9.8.2.tar.gz',
      '38f8e2139a089f00196f288f52f2d0677a6becc218f380b54ca70b6f162398bd',
      'https://codeload.github.com/openzim/libzim/tar.gz/refs/tags/9.8.2'),
-    ('Xapian 1.4.23, the Windows version used by Kiwix', f'xapian-meson-{XAPIAN}.tar.gz',
+    ('Xapian 1.4.23, the version Kiwix uses for Windows', f'xapian-meson-{XAPIAN}.tar.gz',
      '9aef4919ebc6755edff63d8d50d88d7da3af6b978ee46aee5eac8b033b14761f',
      'https://codeload.github.com/openzim/xapian-meson/tar.gz/'+XAPIAN),
     ('Zstandard 1.5.7', 'zstd-1.5.7.tar.gz',
@@ -45,15 +45,21 @@ README = '''SOURCE CODE OF THE BOOK READER IN OFFNET VAULT
 
 You do not need this file to use the app.
 
-OffNet Vault reads books with zim-9.dll and five ICU files. They are the
-official Windows builds from the libzim 4.1.0 Python package. This ZIP holds
-the source code of those files, unchanged from the official projects:
+OffNet Vault reads books with libzim. On Windows it uses zim-9.dll and five
+ICU files, the official builds from the libzim 4.1.0 Python package. On Linux
+the reader is built from this ZIP and is part of the program. This ZIP holds
+the source code for both, unchanged from the official projects:
 
 {rows}
 
-How the reader was built: see kiwixbuild/dependencies in the Kiwix build
-scripts. Its Windows steps use Meson and the Microsoft C++ compiler. The one
-Zstandard patch is kiwixbuild/patches/zstd_qsort.patch.
+How the Windows reader was built: see kiwixbuild/dependencies in the Kiwix
+build scripts. Its Windows steps use Meson and the Microsoft C++ compiler. The
+one Zstandard patch is kiwixbuild/patches/zstd_qsort.patch.
+
+How the Linux reader is built: maintenance/linux_reader.sh in the source code
+of OffNet Vault does it, with the GNU compiler and the same Zstandard patch. It
+makes two small changes to the build file of Xapian: unique numbers come from
+Linux itself instead of one more library, and Xapian's tests are left out.
 
 The Kiwix and Xapian copies are the newest ones from before libzim 9.8.2 was
 released on August 13, 2026.

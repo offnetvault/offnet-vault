@@ -4,7 +4,7 @@ use crate::{
 };
 use anyhow::{Context, Result, bail, ensure};
 use rayon::prelude::*;
-use reqwest::{Client, Response, Url, header, redirect::Policy};
+use reqwest::{Client, ClientBuilder, Response, Url, header, redirect::Policy};
 use sha1::{Digest, Sha1};
 use std::{
     sync::atomic::Ordering::SeqCst,
@@ -72,14 +72,16 @@ fn permitted(u: &Url) -> bool {
             || host.ends_with(".hf.co")
             || host.ends_with(".githubusercontent.com"))
 }
-pub fn client() -> Result<Client> {
-    Ok(Client::builder()
+fn settings() -> ClientBuilder {
+    Client::builder()
         .https_only(true)
         .user_agent("OffNetVault/2.0")
         .redirect(Policy::none())
         .connect_timeout(Duration::from_secs(10))
         .pool_idle_timeout(Duration::from_secs(25))
-        .build()?)
+}
+pub fn client() -> Result<Client> {
+    Ok(settings().build()?)
 }
 pub async fn controlled<T>(
     s: &Shared,
@@ -307,5 +309,19 @@ mod tests {
         ] {
             assert!(!permitted(&Url::parse(u).unwrap()))
         }
+    }
+    // Asks a server on this PC as if it were a real source, and prints the answer.
+    #[tokio::test]
+    #[ignore = "Started by tests/secure_links.py, which has the servers"]
+    async fn secure_link() -> Result<()> {
+        let port = std::env::var("OFFNET_VAULT_TEST_PORT")?.parse()?;
+        let client = settings()
+            .resolve("huggingface.co", ([127, 0, 0, 1], port).into())
+            .build()?;
+        match client.get("https://huggingface.co/file").send().await {
+            Ok(r) => println!("ANSWER {}", r.text().await?),
+            Err(e) => println!("REFUSED {:#}", anyhow::Error::from(e.without_url())),
+        }
+        Ok(())
     }
 }

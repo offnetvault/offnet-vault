@@ -31,11 +31,11 @@ try {
     & .\package-desktop.ps1 -SkipBuild
     & .\build-windows.ps1 -PrivateSetup
     # The reader is GPL software. Its matching source is published with every release.
-    if (-not $Draft) { Copy-Item -LiteralPath $source -Destination "dist\$name-reader-source.zip" }
+    if (-not $Draft) { Copy-Item -LiteralPath $source -Destination "dist\OffNet-Vault-$version-reader-source.zip" }
     python tests/run_all.py --kit
     if ($LASTEXITCODE) { throw 'A check on the finished files failed. Do not share them.' }
     Write-Output "`nReady in dist:"
-    Get-ChildItem -Path "dist\$name*" -File | ForEach-Object { Write-Output "  $($_.Name)  $($_.Length) bytes" }
+    Get-ChildItem -Path "dist\OffNet-Vault-$version-*" -File | ForEach-Object { Write-Output "  $($_.Name)  $($_.Length) bytes" }
     if ($Draft) { Write-Output 'DRAFT ONLY. Do not share.' }
 } finally {
     Pop-Location

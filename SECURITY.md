@@ -17,8 +17,8 @@ Say what you did, what happened and which version you used. Leave out passwords,
 ## What it cannot do
 
 - It cannot promise that a file is safe. A checksum only shows that the file matches the published one.
-- It is not signed yet, so Windows cannot confirm who made it.
-- It does not encrypt your library or settings. Anyone who can use your Windows account can read them.
+- It is not signed yet, so neither Windows nor Linux can confirm who made it.
+- It does not encrypt your library or settings. Anyone who can use your account on this PC can read them.
 
 ## Parts made by others
 
