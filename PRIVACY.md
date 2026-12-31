@@ -1,6 +1,6 @@
 # Privacy
 
-OffNet Vault has no accounts, ads, analytics or usage reports. The project does not receive any information about you or your library.
+OffNet Vault has no accounts, ads, analytics or usage reports. The project receives nothing about you or your library, except a report that you send yourself.
 
 **What stays on your PC.** Your library is in the folder you choose. Settings, favorites, reading positions, history and the download queue are in the program's `App\State` folder. If you installed the `.deb` file on Linux, they are in `~/.local/share/offnet-vault`. Neither is encrypted. If you ask Setup to copy your settings from an older version, that copy stays on your PC too.
 
@@ -12,6 +12,8 @@ OffNet Vault has no accounts, ads, analytics or usage reports. The project does 
 
 **Windows Defender.** If you ask for a Defender scan, Windows may contact Microsoft or send a sample, depending on your Windows settings. On Linux, Vault does not scan for viruses.
 
-**Feedback.** You review a report, then copy it or save it as a text file. The app does not send them. Anything you post in a GitHub issue is public.
+**Reports.** You write a report, check the whole text and approve it. The app does not send it. It opens your own email app with the text, or copies it, or saves it as a text file. If you send it, the project receives the text and your email address, and uses them only to answer you and to fix the problem. Your email provider's own privacy rules apply. Anything you post in a GitHub issue is public.
+
+**Donations.** Donate leads to a page on Ko-fi, which has its own privacy rules. The app opens it only in Online mode and after a click, and adds nothing about you.
 
 **Before you share files.** Settings, exports and backup lists can contain folder names and titles. Do not attach the `App\State` folder to a report.

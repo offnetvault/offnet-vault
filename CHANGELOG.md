@@ -1,8 +1,17 @@
 # What changed
 
-## 0.50.0
+## 0.50.1
 
 The first version made for sharing.
+
+- Report a problem always opens the same window with four choices. After you have checked your text, Send by email opens your own email app with it, addressed to support@offnetvault.com. You press Send there, so Vault still sends nothing by itself. You need no account.
+- Donate has a gold heart and leads to [ko-fi.com/offnetvault](https://ko-fi.com/offnetvault). Vault opens the page only in Online mode. In the other modes it shows the address.
+- App updates shows where newer versions are: github.com/offnetvault/offnet-vault.
+- Linux: words are no longer highlighted when you drag over a page or press Ctrl+A. What you may want to copy, such as addresses and folder names, can still be selected. Its highlight is amber on both systems.
+
+## 0.50.0
+
+Not published.
 
 - OffNet Vault now also runs on Linux, in its own window and with the same look. There is a `.deb` file for Ubuntu, Mint and Debian, and a `.tar.gz` file for any other system. You need a 64-bit PC with Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 or newer. It was tested on Ubuntu 22.04.
 - On Linux, Vault does not show drive health and does not scan for viruses.

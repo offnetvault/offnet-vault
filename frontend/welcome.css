@@ -21,10 +21,12 @@ p{color:var(--muted);max-width:66ch}
 .label{text-transform:uppercase;letter-spacing:.15em;font-size:12px;color:var(--orange);font-weight:700}
 button,input{font:inherit;color:inherit;border-radius:11px;border:1px solid var(--border);padding:11px 19px;background:#242424}
 button{cursor:pointer;font-weight:600;font-size:15px}
-/* Words don't turn blue when you click or drag. Folder names and messages can be copied. */
-body,button,label{user-select:none}
-input,#notice,#savedPath,#chosen,#parent,#error{user-select:text}
-:is(button,label) :not(input){user-select:none}
+/* Words are not highlighted when you click or drag. Folder names and messages can
+   be copied. WebKitGTK knows only the older -webkit- name. */
+body,button,label{-webkit-user-select:none;user-select:none}
+input,#notice,#savedPath,#chosen,#parent,#error{-webkit-user-select:text;user-select:text}
+:is(button,label) :not(input){-webkit-user-select:none;user-select:none}
+::selection{background:#f3b26d61}
 button:hover{border-color:var(--orange);background:#383634}
 button:disabled{opacity:.55;cursor:wait}
 button:focus-visible,input:focus-visible{outline:3px solid #ffc077;outline-offset:4px}

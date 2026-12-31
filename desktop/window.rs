@@ -27,6 +27,8 @@ use windows::{
 
 mod closing;
 #[cfg(test)]
+mod links_test;
+#[cfg(test)]
 mod prompt_test;
 #[cfg(test)]
 mod reader_test;

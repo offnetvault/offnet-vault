@@ -1,4 +1,4 @@
-OFFNET VAULT 0.50.0  /  START HERE
+OFFNET VAULT 0.50.1  /  START HERE
 
 OffNet Vault helps you find, save and use AI models, books and tools
 without the internet. It starts Offline. Nothing downloads until you
@@ -36,10 +36,14 @@ folder before you approve. The copy you have stays where it is.
 
 WINDOWS MAY SHOW A WARNING
 This build is unsigned, so Windows cannot name its publisher. Get it only
-from the project's own GitHub page and compare the SHA-256 value there. If
-a friend gave you this copy, ask for the link to that page. If anything
-does not match, or you are unsure, do not run it. Never turn off Windows
-protection for this app.
+from the project's own GitHub page and compare the SHA-256 value there:
+github.com/offnetvault/offnet-vault
+If anything does not match, or you are unsure, do not run it. Never turn
+off Windows protection for this app.
+
+QUESTIONS OR PROBLEMS
+Choose Report a problem at the bottom of the menu, or write to
+support@offnetvault.com
 
 MOVING TO A NEWER VERSION OF VAULT
 Your library is a separate folder and stays where it is.

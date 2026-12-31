@@ -7,6 +7,7 @@ const releaseKinds=onLinux?[['.tar.gz',[31,139]],['.deb',[33,60,97,114,99,104,62
 const releaseWord=onLinux?'file':'ZIP';
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.50.1','Reports by email, and a gold heart','Report a problem opens one window with four choices. After you have checked the text, it goes through your own email app, so you need no account. Donate has a gold heart and leads to Ko-fi. On Linux, words are no longer highlighted when you drag over a page.'],
  ['0.50.0','Vault on Linux too','OffNet Vault now also runs on Linux, in its own window with the same look. If you use Vault in Firefox, the start picture leaves right away, and the tabs of My library are easy to read in the light theme.'],
  ['0.49.1','Report a problem','Report a problem and Donate are now at the bottom of the side menu. Write what went wrong, check the text, then copy it or save it as a file. Vault sends nothing by itself. Donations are not set up yet.'],
  ['0.49.0','Every cover is a picture','AI models are sculptures, books are places and old things, and programs are technical objects. Vault opens with a round vault door. The pictures come with the app, so nothing is loaded from the internet.'],
@@ -207,7 +208,7 @@ function mountReleases(host){
    '<p>'+systemName+' x64 <i>·</i> Early version <i>·</i> Not signed yet</p></div></div>'+
    '<div class="relCheck">'+btn('release-check','Check for updates','recover','primary')+'<small>Checks files on this PC only</small></div></section>'+
    '<div class="relColumns"><section class="relBox"><div class="relHeading">'+icon('down',23)+'<h2>Check a local update</h2></div>'+
-   '<p>Newer versions are on '+projectPage+'. Vault does not look for them by itself.</p><p id="relMode">'+esc(releaseNetwork())+'</p><div id="relNotice" role="status" hidden></div>'+
+   '<p>Newer versions are on '+projectLink()+'. Vault does not look for them by itself.</p><p id="relMode">'+esc(releaseNetwork())+'</p><div id="relNotice" role="status" hidden></div>'+
    '<div class="relFiles"><label for="relInput">Select two files together</label>'+
    '<small>Choose the original '+(onLinux?'.tar.gz or .deb file':'Windows x64 ZIP')+' and its matching .sha256 checksum file. Hold Ctrl to select both.</small>'+
    '<input id="relInput" type="file" accept="'+(onLinux?'.gz,.deb':'.zip')+',.sha256,.ovrelease" multiple aria-describedby="relSelection">'+
@@ -215,7 +216,7 @@ function mountReleases(host){
    '<div class="relButtons">'+btn('release-verify','Check files','verify','primary')+btn('release-clear','Clear','','soft')+'</div></div>'+
    '<div id="relOutcome" role="status"></div>'+
    '<details class="relExplain"><summary>What does this check?</summary><p>The '+releaseWord+' stays on this PC. Vault compares its SHA-256 checksum and file name with the record you selected. The '+releaseWord+' can be up to 128 MiB.</p>'+
-   '<p>A match shows that the '+releaseWord+' arrived intact. It cannot show who made it, so get both files from '+projectPage+'. Nothing is uploaded or installed.</p></details>'+
+   '<p>A match shows that the '+releaseWord+' arrived intact. It cannot show who made it, so get both files from '+projectLink('/releases')+'. Nothing is uploaded or installed.</p></details>'+
    '<details class="relExplain relPc"><summary>Install or update on '+systemName+'</summary>'+releaseHelp()+'</details></section>'+
    '<div class="relSide"><section class="relBox"><div class="relHeading">'+icon('list',23)+'<h2>What’s new</h2></div>'+
    (installed?'<b>'+esc(installed[1])+'</b><p>'+esc(installed[2])+'</p>':'<p>No notes bundled for this version.</p>')+
@@ -262,7 +263,7 @@ async function releaseAction(key,button){
        return
     }
     notice.hidden=false;
-    notice.innerHTML='<b>Nothing was looked up online</b><p>Newer versions are on '+projectPage+'. Already have one? Select its two files below to check them.</p>';
+    notice.innerHTML='<b>Nothing was looked up online</b><p>Newer versions are on '+projectLink()+'. Already have one? Select its two files below to check them.</p>';
     input.focus({preventScroll:true});notice.scrollIntoView({block:'nearest'});
     return
  }

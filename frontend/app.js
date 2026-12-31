@@ -25,6 +25,7 @@ const glyphs={
  drive:'M2 14l3-10h14l3 10v6H2z M2 14h20 M6 17h1 M10 17h1',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M9 9a3 3 0 1 1 5 2l-2 2v1 M12 17h.01',
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6',
+ mail:'M3 5h18v14H3z M3.5 6l8.5 7 8.5-7',
  left:'M15 6l-6 6 6 6',right:'M9 6l6 6-6 6',close:'M6 6l12 12 M18 6L6 18',
  compact:'M4 4h16 M4 9h16 M4 14h16 M4 19h16',
  list:'M8 5h13 M8 12h13 M8 19h13 M3 5h.2 M3 12h.2 M3 19h.2',
@@ -469,7 +470,7 @@ document.addEventListener('click',async e=>{
    case 'matches':$('#reader').classList.toggle('showmatches');$('#term').focus();break;
    case 'back':if(trail.length){previous='';$('#frame').src=trail.pop()}else openEntry('');break;
    case 'help':help();break;
-   case 'supportVault':case 'vaultFeedback':case 'reportProblem':$('#modal').close();document.body.classList.remove('menu');openCommunity(a==='supportVault'?'support':a==='reportProblem'?'bug':'choose');break;
+   case 'supportVault':case 'reportProblem':$('#modal').close();document.body.classList.remove('menu');openCommunity(a==='supportVault'?'support':'choose');break;
    case 'replayTour':$('#modal').close();openTour(false);break;
    case 'quit':
       if(catalog.desktop)await post('quit');
@@ -575,7 +576,7 @@ async function poll(){
  setTimeout(poll,document.hidden?7000:state.job.active?1300:2200)
 }
 async function init(){
- $('#reportBtn').innerHTML=icon('feedback',16)+'Report a problem';$('#supportBtn').innerHTML=icon('heart',16)+'Donate';
+ $('#reportBtn').innerHTML=icon('feedback',16)+'Report a problem';$('#supportBtn').innerHTML=icon('heart',17)+'Donate';
  $('#menu').innerHTML=icon('menu');$('#mode').innerHTML=icon('sun');$('#helpBtn').innerHTML=icon('help',20);
  $('#search').innerHTML=icon('search')+'<input aria-label="Search library" type="search" id="query" autocomplete="off" spellcheck="false" disabled placeholder="Search your library…"><kbd>Ctrl K</kbd>'+btn('find-online','Search online','cloud','soft');
  $('#search button').disabled=true;

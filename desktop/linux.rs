@@ -134,9 +134,13 @@ unsafe extern "C" fn decide(_: Object, decision: Object, kind: c_int, data: Obje
             return 0;
         }
         (kit.webkit_policy_decision_ignore)(decision);
-        if kind == 1 && click && w.steps.is_none() && user_link(&w.root, &uri) {
-            let uri = text(&uri);
-            (w.gtk.gtk_show_uri_on_window)(w.window, uri.as_ptr(), 0, null_mut());
+        if kind == 1 && click && user_link(&w.root, &uri) {
+            #[cfg(test)]
+            tests::LEFT.with_borrow_mut(|left| left.push(uri.clone()));
+            if w.steps.is_none() {
+                let uri = text(&uri);
+                (w.gtk.gtk_show_uri_on_window)(w.window, uri.as_ptr(), 0, null_mut());
+            }
         }
     }
     1

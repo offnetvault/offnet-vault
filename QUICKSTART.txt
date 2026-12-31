@@ -1,4 +1,4 @@
-OFFNET VAULT  /  0.50.0   •   WINDOWS DESKTOP
+OFFNET VAULT  /  0.50.1   •   WINDOWS DESKTOP
 
 Getting started
 
@@ -130,22 +130,27 @@ remain on this PC. The browser edition uses your browser's own recovery.
 
 Feedback and support
 
-Choose Report a problem at the bottom of the side menu. For feedback, a
-feature request or a security concern, choose Back there, or use Library
-guide > Feedback & issues. Type a short description without private details. Select words and choose Hide
+Choose Report a problem at the bottom of the side menu, then what it is
+about: a problem, an idea, general feedback or a security concern. Type a
+short description without private details. Select words and choose Hide
 selected text to remove them. The preview also hides some sensitive lines.
 Check the whole text yourself. The filter can miss things. Including the
-app version is optional. Edit to make changes, or confirm the preview to
-copy the text or save an unencrypted text file on this PC. Discarding clears the draft
-but keeps any files you already saved. Keep security concerns private.
-Each attempt needs your approval. If copying or saving cannot start, the reviewed
-text stays on screen. Check the box again to retry or copy the text to
-a local file. Look for the saved file before closing the draft.
-Vault sends nothing by itself. To send feedback, a bug or an idea, paste
-the text into a new issue on the GitHub page where you got OffNet Vault.
-That needs a free GitHub account, and everyone can read it. For a security
-concern, open Security there, then Report a vulnerability. Donate, beside
-Report a problem, will show the donation page. There is none yet.
+app version is optional.
+
+When the text is right, tick the box and choose Send by email. Your own
+email app opens with it, addressed to support@offnetvault.com. You press
+Send there. Vault sends nothing by itself. We will see your email address.
+If no email app opens, choose Copy and send the text from any mailbox.
+Save file keeps an unencrypted text file on this PC. Discarding clears the
+draft but keeps any files you already saved.
+
+You can also post the text on github.com/offnetvault/offnet-vault/issues.
+That needs a free GitHub account, and everyone can read it. Never post a
+security concern there.
+
+Donate, beside Report a problem, leads to ko-fi.com/offnetvault. Every
+feature stays free. Vault opens the page only in Online mode. In the other
+modes it shows the address, so you can copy it.
 
 App updates
 
@@ -159,7 +164,7 @@ shown. There is no online revocation check or malware scan.
 To compare a local package, hold Ctrl and select both the original ZIP
 and its .zip.sha256 file. Choose Check files. Check the source separately.
 A matching checksum cannot prove who made the ZIP. Newer versions are on
-the GitHub page where you got OffNet Vault. Vault does not look for them
+github.com/offnetvault/offnet-vault. Vault does not look for them
 and never downloads or installs one by itself. Your saved models and
 programs have their own page, called Newer versions.
 

@@ -4,6 +4,11 @@ use super::*;
 
 const READY: &str = "typeof catalog!=='undefined' && catalog?.desktop && state?.mode==='offline' && !!document.querySelector('#shelf .card, #shelf .empty')";
 
+thread_local! {
+    // What a click would have opened outside. A test opens nothing.
+    pub static LEFT: RefCell<Vec<String>> = const { RefCell::new(Vec::new()) };
+}
+
 fn folder() -> Result<tempfile::TempDir> {
     Ok(tempfile::Builder::new().prefix("ov-linux-").tempdir()?)
 }
@@ -233,4 +238,62 @@ fn page_stays_inside_vault() -> Result<()> {
             "window.own===200 && !/[0-9a-f]{64}/.test(document.cookie+JSON.stringify(localStorage)+location.href)",
         ],
     )
+}
+
+#[test]
+#[ignore = "Needs a screen"]
+fn words_are_not_highlighted() -> Result<()> {
+    // WebKit ignores the name of this rule that other browsers use. With the
+    // wrong one, dragging over a page or Ctrl+A turns all of it blue.
+    play(
+        &folder()?,
+        true,
+        &[
+            READY,
+            r#"(()=>{
+                const found=(place,wanted)=>{
+                    const all=[...document.querySelectorAll(place)];
+                    return all.length>0 && all.every(e=>getComputedStyle(e).webkitUserSelect===wanted)
+                };
+                document.querySelector('#reportBtn').click();
+                const page=found('body,#nav .nav,#hero *,#workspace button,#shelf *,#community h2,#community button,#community p','none');
+                return page && found('#query,#community .canCopy','text')
+            })()"#,
+        ],
+    )
+}
+
+#[test]
+#[ignore = "Needs a screen"]
+fn opens_a_report_and_the_donation_page() -> Result<()> {
+    // The page has to use links for this. WebKit does not ask about window.open.
+    play(
+        &folder()?,
+        true,
+        &[
+            READY,
+            checks::REPORT,
+            checks::REPORT_SENT,
+            r#"(()=>{
+                const tap=k=>document.querySelector('[data-community="'+k+'"]').click();
+                tap('close');tap('discard');
+                state.mode='online';
+                document.querySelector('#supportBtn').click();
+                tap('openPage');
+                state.mode='offline';
+                for(const url of ['mailto:someone@example.org?subject=x&body=x','file:///etc/hostname','http://example.org/']){
+                    const link=document.createElement('a');
+                    link.href=url;link.target='_blank';link.click()
+                }
+                return true
+            })()"#,
+            "!document.querySelector('#community').open",
+        ],
+    )?;
+    let left = LEFT.take();
+    ensure!(
+        left == [checks::REPORT_DRAFT, "https://ko-fi.com/offnetvault"],
+        "Unexpected links {left:?}"
+    );
+    Ok(())
 }

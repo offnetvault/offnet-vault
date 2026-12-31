@@ -11,6 +11,24 @@ pub const SAVE_UNKNOWN: &str = "Vault could not check whether your changes were 
 pub const BUSY: &str = "Vault is still working. Pause the active job or stop the local model before closing. You can minimize this window to keep working in the background.";
 pub const DISPLAY_TWICE: &str = "The desktop display stopped twice. Reopen OffNet Vault and check Downloads. Unsaved changes may be lost.";
 
+/// Writes a report, approves it and chooses Send by email. For the window tests.
+#[cfg(test)]
+pub const REPORT: &str = r#"(()=>{
+ const tap=k=>document.querySelector('[data-community="'+k+'"]').click();
+ document.querySelector('#reportBtn').click();
+ tap('bug');
+ const field=document.querySelector('#communityText');
+ field.value="It's 50% done (twice) & stops.\nSecond line";field.oninput();
+ tap('preview');tap('mail');
+ document.querySelector('#communityConfirm').click();
+ tap('mail');
+ return true
+})()"#;
+#[cfg(test)]
+pub const REPORT_DRAFT: &str = "mailto:support@offnetvault.com?subject=OffNet%20Vault%20%C2%B7%20Report%20a%20problem&body=OffNet%20Vault%20%C2%B7%20Report%20a%20problem%0D%0A%0D%0AIt%27s%2050%25%20done%20%28twice%29%20%26%20stops.%0D%0ASecond%20line";
+#[cfg(test)]
+pub const REPORT_SENT: &str = "document.querySelector('#communityMessage').textContent.startsWith('Your email app should open')";
+
 pub fn close_question(reason: &str) -> String {
     format!(
         "{reason}\n\nClose anyway? Unsaved bookmarks or settings may be lost.\n\nChoose No to return to Vault."
@@ -170,8 +188,8 @@ pub fn first_run(path: &std::path::Path, restore: bool) -> anyhow::Result<Vec<St
            r#"catalog.ui.firstTour==='completed'&&!state.job.active"#,
            r#"(()=>{
               const tap=k=>document.querySelector('[data-community="'+k+'"]').click();
-              document.querySelector('#supportBtn').click();
-              tap('choose');tap('bug');
+              document.querySelector('#reportBtn').click();
+              tap('bug');
               const field=document.querySelector('#communityText');
               field.value='Sample problem\nC:\\Sample\\private.txt';field.oninput();
               tap('preview');
@@ -179,20 +197,21 @@ pub fn first_run(path: &std::path::Path, restore: bool) -> anyhow::Result<Vec<St
               const save=document.querySelector('[data-community="save"]');
               const approve=document.querySelector('#communityConfirm');
               if(!preview.endsWith('Sample problem\n[hidden]')||!save.disabled||approve.checked)return false;
-              // Exercise the real WebView2 dialog without opening a download prompt.
+              // Exercise the real dialog without opening a download prompt.
               const create=URL.createObjectURL;
               let attempts=0;
               const unavailable=()=>{attempts++;throw Error('Simulated export failure')};
               try{
                  URL.createObjectURL=unavailable;
                  if(URL.createObjectURL!==unavailable)return false;
+                 tap('save');
+                 if(attempts)return false;
+                 approve.click();
                  for(let i=1;i<=2;i++){
-                    approve.click();tap('save');
-                    if(attempts!==i||approve.checked||!save.disabled||document.activeElement!==approve)return false;
-                    if(!document.querySelector('#communityMessage').textContent.includes('could not start'))return false;
-                    if(document.querySelector('#communityPreview').textContent!==preview)return false;
                     tap('save');
-                    if(attempts!==i)return false
+                    if(attempts!==i||save.disabled)return false;
+                    if(!document.querySelector('#communityMessage').textContent.includes('could not be saved'))return false;
+                    if(document.querySelector('#communityPreview').textContent!==preview)return false
                  }
               }finally{URL.createObjectURL=create}
               tap('close');tap('discard');

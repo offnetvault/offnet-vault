@@ -492,7 +492,7 @@ body.light #panel .label,body.light .review .label{color:var(--accent)}
 .trustHead strong{font-size:19px}
 .trustRow{display:grid;grid-template-columns:108px minmax(0,1fr);gap:8px;margin:6px 0;font-size:13px;line-height:1.5}
 .trustRow small,.trustFile summary small,.trustHead small{color:var(--sub);font-size:13px}
-.trustRow span{user-select:text;overflow-wrap:anywhere}
+.trustRow span{-webkit-user-select:text;user-select:text;overflow-wrap:anywhere}
 .trustList{max-height:38vh;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px;overscroll-behavior:contain}
 .trustFile{padding:0 14px 4px;margin:0;border-bottom:1px solid var(--line)}
 .trustFile:last-child{border:0}

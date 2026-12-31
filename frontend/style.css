@@ -12,15 +12,17 @@ button:hover,select:hover{background:var(--hover)}
  background-image:linear-gradient(45deg,#0000 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,#0000 50%)!important;
  background-position:right 14px top 54%,right 9px top 54%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
 button:disabled{opacity:.5;cursor:default}
-/* Like other Windows programs, words don't turn blue when you click or drag.
-   What people may want to copy still can be selected: folder names, addresses,
-   codes, messages, answers and passages from books. */
-body,dialog,button,summary,label,h1,h2,h3,h4,.label{user-select:none}
+/* As in other programs, words are not highlighted when you click, drag or press
+   Ctrl+A. What people may want to copy still can be selected: folder names,
+   addresses, codes, messages, answers and passages from books. WebKitGTK knows
+   only the older -webkit- name, so each rule has both. */
+body,dialog,button,summary,label,h1,h2,h3,h4,.label{-webkit-user-select:none;user-select:none}
 input,textarea,pre,code,blockquote,.canCopy,.filepath,.hash,.notice,.warning,p.relWarn,.storeReason,
 [role=alert],[role=status],.dlPath,.dlTitle small,.locDefault strong,.locPath,.locDest b,.copyEntry .grow,
 .evidenceRow span,.findCall b,.restoreFile,.restoreMore p,.restoreEvidence p,
-.shortAnswer,.pairAnswer,.sourceCard p,.volumeErrors p{user-select:text}
-:is(button,summary,label) :not(input,textarea){user-select:none!important}
+.shortAnswer,.pairAnswer,.sourceCard p,.volumeErrors p{-webkit-user-select:text;user-select:text}
+:is(button,summary,label) :not(input,textarea){-webkit-user-select:none!important;user-select:none!important}
+::selection{background:color-mix(in srgb,var(--accent) 38%,transparent)}
 button.primary{background:#f3b26d;color:var(--ink);border-color:transparent;font-weight:660}
 button.primary:hover{background:var(--gold)}
 button.icon{padding:0;width:39px;height:39px;min-height:0;flex:none}

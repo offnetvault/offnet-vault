@@ -1,13 +1,13 @@
 'use strict';
-// No donation page is set. A reviewed one must be a fixed HTTPS address and
-// never receives report content.
-const supportPage=null;
-// Where people find newer versions and can send a report.
-const projectPage='the GitHub page where you got OffNet Vault';
+// The owner's own addresses. No file, web page or setting can change them.
+const supportPage='https://ko-fi.com/offnetvault';
+// Where people find newer versions and can post a report.
+const projectPage='github.com/offnetvault/offnet-vault';
+const reportMail='support@offnetvault.com';
 const reportKinds={
- feedback:['General feedback','feedback','What worked for you?','Tell us what felt easy or confusing.'],
  bug:['Report a problem','alert','What went wrong?','What did you try? What did you expect? What actually happened?'],
  idea:['Suggest a feature','ai','What would you like to do?','Describe the task and how this would help you.'],
+ feedback:['General feedback','feedback','What worked for you?','Tell us what felt easy or confusing.'],
  security:['Security concern','verify','What did you notice?','Describe the concern briefly. Leave out secrets, private files and identifying details.']
 };
 const reportLimit=4000;
@@ -23,6 +23,12 @@ function supportAddress(){
  return ''
 }
 function supportDestination(){return state.preview||state.temporary||state.mode!=='online'?'':supportAddress()}
+// A link in Online mode, like the other links in Vault. Otherwise only the address.
+function projectLink(path=''){
+ const address=projectPage+path;
+ return state.mode==='online'&&!state.preview&&!state.temporary?
+    '<a target="_blank" rel="noopener noreferrer" href="https://'+address+'">'+address+'</a>':'<span class="canCopy">'+address+'</span>'
+}
 // Work on bounded, user-entered lines only. Dropping the entire suspect line
 // keeps fragments, query parameters and paths with spaces out of the result.
 function screenReport(input){
@@ -69,15 +75,32 @@ function saveLocalReport(kind,report){
  // Allow the browser time to consume the URL only after a successful handoff.
  setTimeout(()=>URL.revokeObjectURL(url),30000)
 }
+// The reviewed text as a draft in the person's own email app. Vault itself sends
+// nothing. Windows cuts off very long addresses, so a long text is pasted there.
+const mailLimit=1900;
+function reportDraft(text){
+ const safe=s=>encodeURIComponent(s.toWellFormed?.()??s).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+ const draft=body=>'mailto:'+reportMail+'?subject='+safe(text.split('\n',1)[0])+'&body='+safe(body.replaceAll('\n','\r\n'));
+ const url=draft(text);
+ return url.length<=mailLimit?{url,whole:true}:{url:draft('Paste your report here.'),whole:false}
+}
+function openOutside(url){
+ // A real link, because the Linux window ignores window.open. The Vault window
+ // hands the address to the system. An email needs no empty tab in a browser.
+ const link=document.createElement('a');
+ link.href=url;link.rel='noopener noreferrer';
+ if(catalog.desktop||!url.startsWith('mailto:'))link.target='_blank';
+ link.click()
+}
 function openCommunity(first){
  const dialog=$('#community');
  if(dialog.open||!catalog||!state)return;
- let kind='',draft='',includeVersion=false,view='',review=null,returnTo=first,approvedPage='';
+ let kind='',draft='',includeVersion=false,view='',review=null,returnTo='close',approvedPage='';
  const button=(action,title,glyph='',cl='')=>'<button type="button" data-community="'+action+'" class="'+cl+'">'+(glyph?icon(glyph,17):'')+esc(title)+'</button>';
  const privacy=()=>kind==='security'?'<div class="communityCaution">'+icon('verify',19)+
-    '<span>Keep this private. Do not post it as a public issue. On '+projectPage+', open Security, then Report a vulnerability. A saved text file is unencrypted.</span></div>':'';
+    '<span>Keep this private. Send it by email, never as a public post. An email or a saved file is not encrypted, so leave out passwords and private files.</span></div>':'';
  function showView(next,title,label,glyph,body){
-    view=next;
+    view=dialog.dataset.view=next;
     dialog.innerHTML='<div class="communityBody"><div class="communityTop"><div>'+icon(glyph,21)+esc(label)+'</div>'+
       '<button type="button" class="icon" aria-label="Close" data-community="close">'+icon('close',18)+'</button></div>'+
       '<h2 tabindex="-1" id="communityTitle">'+esc(title)+'</h2>'+body+'</div>';
@@ -86,32 +109,23 @@ function openCommunity(first){
     $('#communityTitle').focus({preventScroll:true})
  }
  function support(){
-    approvedPage='';
-    showView('support','Support OffNet Vault','Voluntary support','heart',
-     '<p>Help keep the project running. Support would fund Windows signing, testing on more PCs and maintenance of the offline catalog.</p>'+
-     '<div class="communityInfo">'+icon('heart',22)+'<div><b>Every feature is available without a donation.</b><p>'+
-     (!supportPage?'Donations aren’t set up yet. You can help by describing your experience or suggesting an improvement.':
-       supportDestination()?'Donations happen on a separate website. You can review the destination first.':
-        'Donations happen on a separate website. Vault doesn’t open it in this mode. Type this address in your browser:')+'</p>'+
-        (supportPage&&!supportDestination()?'<p class="canCopy">'+esc(supportAddress())+'</p>':'')+'</div></div>'+
-     '<div class="communityActions">'+button('close','Close')+button('choose','Feedback & issues','feedback',supportDestination()?'':'primary')+
-     (supportDestination()?button('reviewPage','Review donation link','heart','primary'):'')+'</div>')
- }
- function reviewPage(){
     approvedPage=supportDestination();
-    if(!approvedPage)return support();
-    showView('destination','Open a donation website?','Voluntary support','heart',
-      '<p>This opens your default browser. The provider will receive a normal visit. OffNet Vault won’t send your report or library details.</p>'+
-      '<div class="communityInfo">'+esc(approvedPage)+'</div><div class="communityActions">'+button('support','Cancel')+
-      button('openPage','Open website','right','primary')+'</div>')
+    showView('support','Support OffNet Vault','Voluntary support','heart',
+     '<p>OffNet Vault is free for everyone, with every feature. Your support helps fund development, hardware testing and new features.</p>'+
+     '<div class="communityInfo">'+icon('heart',22)+'<div><b>Donations go through Ko-fi</b><p class="canCopy">'+esc(supportAddress())+'</p><p>'+
+     (approvedPage?'The page opens in your normal browser. Vault sends nothing about you or your library.':
+        'Vault opens websites only in Online mode. Copy the address and open it in your browser.')+'</p></div></div>'+
+     '<div class="communityActions">'+button('close','Not now')+
+     (approvedPage?button('openPage','Open Ko-fi','heart','primary'):button('copyPage','Copy address','copy','primary'))+'</div>'+
+     '<div class="communityFoot" id="communityMessage" role="status"></div>')
  }
  function choose(){
     draft='';kind='';review=null;includeVersion=false;
     showView('choose','Feedback & issues','Help improve the app','feedback',
-      '<p>Write a report without an account. Nothing is sent from this window.</p><div class="communityKinds">'+
+      '<p>What is it about? You write it here and send it from your own email app. You don’t need an account.</p><div class="communityKinds">'+
       Object.entries(reportKinds).map(([key,[title,glyph]])=>'<button type="button" data-community="'+key+'">'+icon(glyph,21)+
        '<span>'+esc(title)+'</span>'+(key==='security'?'<small>Private</small>':'')+icon('right',17)+'</button>').join('')+
-      '</div><div class="communityFoot">No logs, files, prompts or hardware details are attached. To send feedback, a bug or an idea, paste your text into a new issue on '+projectPage+'. That needs a free GitHub account, and everyone can read it.</div>')
+      '</div><div class="communityFoot">Reports go to <span class="canCopy">'+reportMail+'</span>. No logs, files, prompts or hardware details are attached.</div>')
  }
  function edit(){
     review=null;
@@ -146,28 +160,26 @@ function openCommunity(first){
     review=prepareReport(kind,draft,includeVersion?catalog.version:'');
     const removed=review.removed;
     const notice=removed?removed+' possible sensitive '+(removed===1?'line hidden.':'lines hidden.'):'No automatic changes.';
-    showView('preview','Check your report','Local preview','verify',privacy()+
-      '<p class="communityReview"><b>'+notice+'</b> Check for anything the filter missed. Only the text below is copied or saved.</p>'+
+    showView('preview','Check your report','Nothing sent yet','verify',privacy()+
+      '<p class="communityReview"><b>'+notice+'</b> Check for anything the filter missed. Only the text below is shared.</p>'+
       '<pre id="communityPreview" tabindex="0" aria-label="Report preview"></pre>'+
-      (review.hasContent?'<label class="communityCheck"><input type="checkbox" id="communityConfirm"> I checked the text. It’s okay to copy or save it.</label>':
+      (review.hasContent?'<label class="communityCheck"><input type="checkbox" id="communityConfirm"> I checked the text. It’s okay to share it.</label>':
       '<p class="communityWarn">There’s no visible description left. Edit the report and describe the issue without private details.</p>')+
-      '<div class="communityActions">'+button('edit','Edit','left')+button('save','Save text file','down')+button('copy','Copy text','copy','primary')+'</div>'+
-      '<div class="communityFoot" id="communityMessage" role="status">Nothing has been sent.</div>'+
-      (kind==='security'?'':'<div class="communityFoot">To send it, paste the text into a new issue on '+projectPage+'. That needs a free GitHub account, and everyone can read it.</div>'));
+      '<div class="communityActions">'+button('edit','Edit','left')+button('save','Save file','down')+button('copy','Copy','copy')+button('mail','Send by email','mail','primary')+'</div>'+
+      '<div class="communityFoot" id="communityMessage" role="status">Send by email opens your email app with this text, addressed to '+reportMail+'. You press Send there. We will see your email address.</div>'+
+      (kind==='security'?'':'<div class="communityFoot">You can also post the text on '+projectLink('/issues')+'. That needs a free GitHub account, and everyone can read it.</div>'));
     $('#communityPreview').textContent=review.text;
     const confirm=$('#communityConfirm');
     allow(false);
     if(confirm)confirm.onchange=()=>allow(confirm.checked)
  }
- function allow(yes){for(const key of ['save','copy'])$('[data-community="'+key+'"]').disabled=!yes}
- async function copyReport(status,confirm){
+ function allow(yes){for(const key of ['save','copy','mail'])$('[data-community="'+key+'"]').disabled=!yes}
+ async function copy(text,done,failed){
+    const status=$('#communityMessage');
     try{
-       await navigator.clipboard.writeText(review.text);
-       status.textContent='Copied. Nothing was sent.'
-    }catch{
-       status.textContent='The text could not be copied. Check the box again to retry, or save a text file.';
-       if(confirm.isConnected)confirm.focus()
-    }
+       await navigator.clipboard.writeText(text);
+       status.textContent=done
+    }catch{status.textContent=failed}
  }
  function close(){
     draft='';review=null;kind='';includeVersion=false;approvedPage='';
@@ -182,19 +194,35 @@ function openCommunity(first){
       '<div class="communityActions">'+button('discard','Discard draft')+button('edit','Keep editing','left','primary')+'</div>');
     $('[data-community="edit"]').focus()
  }
+ // Only the text that was shown and approved leaves this window.
+ function share(action){
+    if(!review?.hasContent||!$('#communityConfirm')?.checked)return;
+    if($('#communityPreview').textContent!==review.text)return edit();
+    const status=$('#communityMessage');
+    if(action==='copy')return copy(review.text,'Copied. Paste it into an email to '+reportMail+'.','The text could not be copied. Try again, or choose Save file.');
+    if(action==='mail'){
+       const mail=reportDraft(review.text);
+       openOutside(mail.url);
+       status.textContent=mail.whole?'Your email app should open with this report. Press Send there. If it doesn’t, choose Copy and send the text to '+reportMail+' from any mailbox.':
+          'This report is too long to fill in. Choose Copy, paste it into the email to '+reportMail+' and press Send there.';
+       return
+    }
+    try{
+       saveLocalReport(kind,review.text);
+       status.textContent='Save requested. Check your Downloads folder or the save window. You can attach the file to an email to '+reportMail+'.'
+    }catch{status.textContent='The file could not be saved. Try again, or choose Copy.'}
+ }
  function act(action){
     if(action==='close')return view==='discard'?edit():leave('close');
     if(action==='discard'&&view==='discard')return returnTo==='choose'?choose():close();
     if(action==='back')return leave('choose');
     if(action==='edit')return edit();
-    if(action==='support')return support();
-    if(action==='reviewPage')return reviewPage();
-    if(action==='openPage'&&view==='destination'){
+    if(action==='copyPage'&&view==='support')return copy(supportAddress(),'Copied. Paste it into your browser.','The address could not be copied. Type it into your browser instead.');
+    if(action==='openPage'&&view==='support'){
        const url=supportDestination();
        if(!url||url!==approvedPage)return support();
-       window.open(url,'_blank','noopener,noreferrer');return close()
+       openOutside(url);return close()
     }
-    if(action==='choose')return choose();
     if(view==='choose'&&Object.hasOwn(reportKinds,action)){kind=action;return edit()}
     if(action==='hide'&&view==='edit'){
        const field=$('#communityText');
@@ -206,21 +234,7 @@ function openCommunity(first){
        field.focus()
     }
     if(action==='preview'&&view==='edit')return preview();
-    if((action==='save'||action==='copy')&&view==='preview'&&review?.hasContent&&$('#communityConfirm')?.checked){
-       if($('#communityPreview').textContent!==review.text)return edit();
-       const status=$('#communityMessage'),confirm=$('#communityConfirm');
-       // One approval covers one attempt, even if the browser cannot start it.
-       confirm.checked=false;
-       allow(false);
-       if(action==='copy')return copyReport(status,confirm);
-       try{
-          saveLocalReport(kind,review.text);
-          status.textContent='Save requested. Check your Downloads folder or save prompt. Nothing was sent.'
-       }catch{
-          status.textContent='The export could not start. Check the box again to retry, or copy the reviewed text above to a local file.';
-          confirm.focus()
-       }
-    }
+    if(view==='preview'&&['save','copy','mail'].includes(action))return share(action)
  }
  dialog.onclick=e=>{
     const b=e.target.closest('[data-community]');
@@ -231,7 +245,7 @@ function openCommunity(first){
     e.stopPropagation();
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k')e.preventDefault()
  };
- if(first==='support')support();else if(first==='bug'){kind='bug';edit()}else choose()
+ if(first==='support')support();else choose()
 }
 
 // Keep this explanation free of personal paths, filenames and session data.
@@ -260,7 +274,7 @@ function privacyGuide(){
     row('What stays after a local model session?','When you approve a model launch, Vault sends a temporary session key directly to that process through a one-use '+(onLinux?'':'Windows ')+'pipe. Vault writes no new key file. Stop model ends the session. A crash can leave temporary runtime files on this PC. Older versions may also have left key files. Vault leaves older folders alone.')+
     row('When can data leave this PC?','Approved schedules and interrupted downloads can resume when allowed. Links can open your browser. '+(onLinux?'Other':'Windows checks, other')+' apps and local AI servers have their own network settings. Review which excerpts you send to a model.')+
     row('What should I keep private?','Settings and backup lists can reveal bookmarks, file names and selections. Activity and error messages may include paths. Keep your State and PreviewState folders private. Share only the details you choose.')+
-    row('How does feedback work?','Feedback stays in the dialog until you copy it or request a plain text file. The version is optional. No logs are attached. Check every line before copying or saving. Discarding a draft leaves existing files on disk.')+
+    row('How do reports work?','You write a report, check the whole text and approve it. Send by email then opens your own email app with that text, addressed to '+reportMail+'. Nothing leaves this PC until you press Send there. We will see your email address. You can also copy the text or save it as a plain text file. The app version is optional, and no logs are attached.')+
     '<div class="communityActions">'+btn('help','Library guide','left')+btn('close','Done','','primary')+'</div></div>');
  $('.privacyGuide h2').focus({preventScroll:true})
 }

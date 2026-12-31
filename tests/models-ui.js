@@ -71,8 +71,8 @@ window.addEventListener('load',()=>setTimeout(async()=>{
   ok(/Too big|Tight fit/.test(text())&&!$('#modal .mfMore p b'),'memory estimate and escaped names');
   ok($$('.mfMore').length===4,'less common versions are folded');
   // A helper file has the same version name as the model. It must never look like one.
-  const helpers=$$('.mfMore').find(x=>/Helper files/.test(x.innerText));
-  ok(helpers&&!helpers.open&&helpers.querySelectorAll('.mfRow').length===2&&!/fit/i.test(helpers.innerText)&&/can.t chat on its own/.test(helpers.textContent),'helper files apart');
+  const helpers=$$('.mfMore').find(x=>/Helper files/.test(x.querySelector('summary').textContent));
+  ok(helpers&&!helpers.open&&helpers.querySelectorAll('.mfRow').length===2&&!/fit/i.test(helpers.textContent)&&/can.t chat on its own/.test(helpers.textContent),'helper files apart');
   ok($$('#modal .mfRow').filter(x=>!x.closest('.mfMore')).every(x=>!/dflash|mtp-/i.test(x.textContent)),'no helper among the versions');
   ok(suggestedVersion([{id:'tiny',version:'Q4_K_M',bytes:24e7},{id:'full',version:'Q4_K_M',bytes:35e9}],{gb:24,reserve:6})==='','a small odd file is never suggested');
   ok(!text().includes('-of-0000'),'parts are not offered one by one');

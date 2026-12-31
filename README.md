@@ -69,4 +69,8 @@ Using the app does not require you to accept or sign anything. The software it i
 
 ## Help and more
 
-[Report a problem](../../issues/new/choose) · [What changed](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Build it yourself](docs/BUILDING.md)
+Questions or a problem? Choose **Report a problem** in the app, or write to support@offnetvault.com. Please leave out passwords and private file names.
+
+OffNet Vault is free, and every feature stays free. If it helps you, you can [support it on Ko-fi](https://ko-fi.com/offnetvault).
+
+[Report a problem on GitHub](../../issues/new/choose) · [What changed](CHANGELOG.md) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Build it yourself](docs/BUILDING.md)

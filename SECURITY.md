@@ -2,7 +2,7 @@
 
 ## Report a security problem
 
-Please do not post security problems as a public issue. On this project's GitHub page, open **Security**, then **Report a vulnerability**. Only the maintainer can see it.
+Please do not post security problems as a public issue. Write to **support@offnetvault.com**, or open **Security** on this project's GitHub page and choose **Report a vulnerability**. Only the maintainer can see it.
 
 Say what you did, what happened and which version you used. Leave out passwords, private files and personal paths. This is a small project, so a reply can take some days. Only the newest version gets fixes.
 

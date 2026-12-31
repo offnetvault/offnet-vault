@@ -40,9 +40,13 @@ folder before you approve. The copy you have stays where it is.
 
 WHERE TO GET IT
 Get Vault only from the project's own GitHub page and compare the SHA-256
-value there. If a friend gave you this copy, ask for the link to that page.
+value there:  github.com/offnetvault/offnet-vault
 If anything does not match, or you are unsure, do not run it.
 To see the value of a file, enter  sha256sum  and the file name.
+
+QUESTIONS OR PROBLEMS
+Choose Report a problem at the bottom of the menu, or write to
+support@offnetvault.com
 
 MOVING TO A NEWER VERSION OF VAULT
 Your library is a separate folder and stays where it is.

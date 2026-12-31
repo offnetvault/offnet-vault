@@ -44,7 +44,8 @@ CONTROL = '''\
 Package: offnet-vault
 Version: {version}
 Architecture: amd64
-Maintainer: OffNet Vault project <noreply@offnetvault.com>
+Maintainer: OffNet Vault project <support@offnetvault.com>
+Homepage: https://github.com/offnetvault/offnet-vault
 Installed-Size: {size}
 Depends: libc6 (>= 2.34), libgcc-s1, libstdc++6 (>= 12), libwebkit2gtk-4.1-0
 Recommends: ca-certificates, xdg-utils
@@ -58,6 +59,8 @@ Description: Find, save and use AI models, books and tools without the internet
 COPYRIGHT = '''\
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: OffNet Vault
+Upstream-Contact: support@offnetvault.com
+Source: https://github.com/offnetvault/offnet-vault
 Comment: Included software has its own licenses. They are in
  /opt/offnet-vault/App/COPYING and
  /opt/offnet-vault/App/THIRD-PARTY-NOTICES.txt

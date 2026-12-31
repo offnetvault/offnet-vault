@@ -1,8 +1,17 @@
-#sideHelp{display:flex;justify-content:space-between;gap:2px;padding:0 4px 8px}
+#sideHelp{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px;padding:0 0 10px 4px}
 #sideHelp button{gap:7px;min-height:32px;padding:0 6px;border:0;border-radius:8px;background:none;color:var(--sub);font-size:12.5px;font-weight:480;white-space:nowrap}
-#sideHelp button:hover{color:var(--accent);background:color-mix(in srgb,var(--text) 6%,var(--side))}
-#supportBtn:hover svg{fill:color-mix(in srgb,var(--accent) 16%,transparent)}
-@media(min-width:941px) and (max-width:1180px){#sideHelp svg{display:none}}
+#sideHelp #reportBtn:hover{color:var(--accent);background:color-mix(in srgb,var(--text) 6%,var(--side))}
+/* The one warm spot at the bottom of the menu */
+#sideHelp #supportBtn{padding:0 10px 0 8px;border:1px solid color-mix(in srgb,var(--accent) 58%,transparent);border-radius:16px;background:color-mix(in srgb,var(--accent) 14%,var(--side));color:var(--donate);font-size:13px;font-weight:640}
+#sideHelp #supportBtn:hover{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 25%,var(--side))}
+body{--donate:var(--gold)}
+body.light{--donate:var(--accent)}
+#supportBtn svg{fill:#f3b26d;stroke:#f3b26d}
+body.light #supportBtn svg{stroke:var(--accent)}
+@media(prefers-reduced-motion:no-preference){#supportBtn:hover svg{animation:heart .7s ease-in-out}}
+@keyframes heart{25%,75%{transform:scale(1.22)}50%{transform:none}}
+#reportBtn svg{display:none}
+@media(min-width:941px) and (max-width:1180px){#sideHelp{gap:2px}#sideHelp button{font-size:12px;padding:0 2px 0 6px}#sideHelp #supportBtn{gap:4px;padding:0 7px 0 5px;font-size:12px}}
 .guideTools,.communityActions,.communityTools,.communityTop,.communityTop>div,.communityInfo,.communityCaution,.communityCheck{display:flex;align-items:center;gap:10px}
 .guideTools{flex-wrap:wrap;gap:8px}
 .guideTools button{font-size:13px;min-height:36px;padding:0 12px}
@@ -10,6 +19,8 @@
 .communityBody{padding:24px 28px 26px;overflow-wrap:anywhere;background:radial-gradient(ellipse at 10% -45%,#f3b26d24,transparent 64%)}
 .communityTop,.communityTools{justify-content:space-between}
 .communityTop>div{color:var(--accent);font-weight:620;font-size:14px}
+#community[data-view=support] :is(.communityTop>div,.communityInfo) svg{fill:#f3b26d}
+#community [data-community=openPage] svg{fill:currentColor}
 .communityTop button{background:transparent;color:var(--sub);border-color:transparent;width:34px;height:34px;margin-right:-6px}
 .communityTop button:hover{background:var(--hover);color:var(--text)}
 #communityTitle{font-size:27px;line-height:1.16;letter-spacing:-.035em;margin:12px 0 14px;outline:none}
@@ -25,6 +36,8 @@
 .communityKinds button svg:last-child,.communityKinds small,.communityFoot,.communityTools small{color:var(--sub)}
 .communityKinds button:hover{border-color:var(--accent)}
 .communityFoot{font-size:13px;line-height:1.55;margin-top:18px}
+.communityFoot:empty{display:none}
+.communityFoot+.communityFoot{margin-top:9px}
 .communityActions{margin-top:23px;justify-content:flex-end;flex-wrap:wrap}
 .communityActions button:first-child{background:transparent;margin-right:auto}
 .communityActions button:first-child:hover{background:var(--soft)}

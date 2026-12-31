@@ -1,7 +1,7 @@
 use crate::rules::{navigation_allowed, resource_allowed, user_link};
 use anyhow::{Context, Result, ensure};
 use std::{
-    cell::Cell,
+    cell::{Cell, RefCell},
     path::{Path, PathBuf},
     rc::Rc,
     sync::mpsc,
@@ -24,6 +24,8 @@ pub struct Browser {
     pub web: ICoreWebView2,
     pub profile: PathBuf,
     display_lost: Rc<Cell<bool>>,
+    // What a test would have opened outside. It opens nothing.
+    left: Rc<RefCell<Vec<String>>>,
 }
 
 fn display_exited(kind: COREWEBVIEW2_PROCESS_FAILED_KIND) -> bool {
@@ -159,6 +161,7 @@ impl Browser {
                 web,
                 profile: profile.to_owned(),
                 display_lost,
+                left: Rc::default(),
             })
         }
     }
@@ -217,6 +220,7 @@ impl Browser {
                 &mut token,
             )?;
             let links = root.clone();
+            let left = self.left.clone();
             web.add_NewWindowRequested(
                 &NewWindowRequestedEventHandler::create(Box::new(move |_, args| {
                     if let Some(a) = args {
@@ -226,7 +230,12 @@ impl Browser {
                         let mut uri = PWSTR::null();
                         a.Uri(&mut uri)?;
                         let uri = take_pwstr(uri);
-                        if !test && initiated.as_bool() && user_link(&links, &uri) {
+                        if !initiated.as_bool() || !user_link(&links, &uri) {
+                            return Ok(());
+                        }
+                        if test {
+                            left.borrow_mut().push(uri);
+                        } else {
                             let _ = ShellExecuteW(
                                 None,
                                 w!("open"),
@@ -280,6 +289,32 @@ impl Browser {
             self.web
                 .Navigate(&HSTRING::from(format!("http://127.0.0.1:{port}/")))?;
         }
+        Ok(())
+    }
+
+    #[cfg(test)]
+    pub fn take_left(&self) -> Vec<String> {
+        self.left.take()
+    }
+
+    // For the page, test_screen() is always a click. This can be one or not.
+    #[cfg(test)]
+    pub fn play(&self, script: &str, click: bool) -> Result<()> {
+        let web = self.web.clone();
+        let call = HSTRING::from(
+            serde_json::json!({"expression": script, "userGesture": click}).to_string(),
+        );
+        CallDevToolsProtocolMethodCompletedHandler::wait_for_async_operation(
+            Box::new(move |cb| unsafe {
+                web.CallDevToolsProtocolMethod(w!("Runtime.evaluate"), &call, &cb)
+                    .map_err(Into::into)
+            }),
+            Box::new(|hr, answer| {
+                hr?;
+                assert!(!answer.contains("exceptionDetails"), "{answer}");
+                Ok(())
+            }),
+        )?;
         Ok(())
     }
 

@@ -2,12 +2,16 @@
 const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs'),path=require('node:path');
 const src=fs.readFileSync(path.join(__dirname,'../frontend/community.js'),'utf8');
 const state={mode:'online',preview:false,temporary:false};
-function api(page=null){
- const code=src.replace('const supportPage=null;','const supportPage='+JSON.stringify(page)+';');
- return vm.runInNewContext(code+'\n;({screenReport,prepareReport,supportDestination,supportAddress})',{URL,state})
+const donations='https://ko-fi.com/offnetvault';
+function api(page=donations){
+ const line='const supportPage='+"'"+donations+"';";
+ assert.equal(src.split(line).length,2);
+ const code=src.replace(line,'const supportPage='+JSON.stringify(page)+';');
+ return vm.runInNewContext(code+'\n;({screenReport,prepareReport,reportDraft,projectLink,supportDestination,supportAddress})',{URL,state})
 }
-const {screenReport,prepareReport,supportDestination}=api();
-assert.equal(supportDestination(),'');assert.equal(api().supportAddress(),'');
+const {screenReport,prepareReport,reportDraft,projectLink,supportDestination}=api();
+assert.equal(supportDestination(),donations);assert.equal(api().supportAddress(),donations);
+assert.equal(api(null).supportDestination(),'');assert.equal(api(null).supportAddress(),'');
 for(const input of [
  'C:\\Users\\Example Person\\file.txt','\\\\server\\example', '/Users/Sample/card', 'file://private', '~/hidden/file',
  'https://example.invalid/page?query=value','sample@example.invalid','www.example.invalid',
@@ -31,6 +35,29 @@ assert.throws(()=>prepareReport('__proto__','x'));assert.throws(()=>prepareRepor
 assert.equal(prepareReport('security','Sample').text,'OffNet Vault · Security concern\n\nSample');
 assert.equal(prepareReport('bug','Failed','1.2.3').text,'OffNet Vault · Report a problem\nVersion 1.2.3\n\nFailed');
 assert.equal(prepareReport('idea','Example','1.2.3\nprivate').text,'OffNet Vault · Suggest a feature\n\nExample');
+// The draft has the approved text and nothing else. The same pattern is a rule in
+// desktop/rules.rs, which lets only such a draft leave the window.
+const draftRule=/^mailto:support@offnetvault\.com\?subject=(?!.*%0.*&)[\w%.~-]+&body=[\w%.~-]+$/;
+for(const text of ['Failed.','It\'s 50% done (twice) & "stops"*!\n\nA+B=C; #1 ~ C?','Café 🌲 \u6d4b\u8bd5 \u0645\u0631\u062d\u0628\u0627','Cut \ud83c emoji','a&body=b&cc=c']){
+ const report=prepareReport('bug',text,'1.2.3').text,draft=reportDraft(report),link=new URL(draft.url);
+ assert.match(draft.url,draftRule);assert.ok(draft.whole);
+ assert.deepEqual([...link.searchParams.keys()],['subject','body']);
+ assert.equal(link.pathname,'support@offnetvault.com');
+ assert.equal(link.searchParams.get('subject'),'OffNet Vault · Report a problem');
+ assert.equal(link.searchParams.get('body'),report.toWellFormed().replaceAll('\n','\r\n'))
+}
+for(const text of ['word '.repeat(790),'🌲'.repeat(300)]){
+ const draft=reportDraft(prepareReport('idea',text).text);
+ assert.equal(draft.whole,false);assert.match(draft.url,draftRule);
+ assert.equal(new URL(draft.url).searchParams.get('body'),'Paste your report here.')
+}
+for(let n=1000;n<2000;n+=7)assert.ok(reportDraft(prepareReport('security','x '.repeat(n)).text).url.length<=1900);
+assert.equal(projectLink('/issues'),'<a target="_blank" rel="noopener noreferrer" href="https://github.com/offnetvault/offnet-vault/issues">github.com/offnetvault/offnet-vault/issues</a>');
+for(const change of [{mode:'restricted'},{mode:'offline'},{preview:true},{temporary:true}]){
+ Object.assign(state,change);
+ assert.equal(projectLink(),'<span class="canCopy">github.com/offnetvault/offnet-vault</span>');
+ Object.assign(state,{mode:'online',preview:false,temporary:false})
+}
 const url='https://support.example.invalid/help';
 for(const page of ['http://example.invalid/','mailto:sample@example.invalid','javascript:alert(1)','https://localhost/',
  url+'?example',url+'#test','https://user@example.invalid/','https://example.invalid:3443/'])
@@ -82,4 +109,4 @@ for(const failure of ['none','click','create']){
  assert.deepEqual(clicks,failure==='create'?[]:[['OffNet-Vault-bug.txt',objectURL]]);
  assert.deepEqual(revoked,failure==='create'?[]:[objectURL])
 }
-console.log('Feedback content, privacy, version opt-in, support mode and export cleanup passed');
+console.log('Report content, privacy, version opt-in, email draft, support mode and export cleanup passed');
