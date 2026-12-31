@@ -212,7 +212,9 @@ if __name__=="__main__":
                 app_key=call("catalog")["key"]
                 call("action",dict(action="appSignatures",path="other.exe"),app_key,400)
                 result=call("action",dict(action="appSignatures"),app_key)
-                assert result["service"]["status"]=="no-signature" and result["launcher"]["status"]=="missing",result
+                # Only Windows can say more about a publisher.
+                assert result["service"]["status"]==("no-signature" if WINDOWS else "unsupported"),result
+                assert result["launcher"]["status"]=="missing",result
             with service(temp,exe=exe,default=True) as (call,_):
                 assert call("catalog")["settingsFile"]==profile
                 assert call("status")["mode"]=="offline"
