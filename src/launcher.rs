@@ -17,6 +17,8 @@ use std::{
 
 #[cfg(windows)]
 mod key_pipe;
+#[cfg(not(windows))]
+mod private_child;
 
 #[derive(Clone)]
 pub struct Target {
@@ -100,9 +102,14 @@ fn assets<'a>(catalog: &'a Catalog, p: &Plan) -> Result<(&'a Asset, &'a Asset)> 
         matches!(p.backend.as_str(), "cpu" | "vulkan"),
         "Unknown runtime."
     );
-    let leaf = format!("llama-b13368-bin-win-{}-x64.zip", p.backend);
+    let (item, leaf) = match (cfg!(windows), p.backend.as_str()) {
+        (true, name) => ("llama-win", format!("win-{name}-x64.zip")),
+        (false, "cpu") => ("ubuntu", "ubuntu-x64.tar.gz".into()),
+        (false, name) => ("ubuntu", format!("ubuntu-{name}-x64.tar.gz")),
+    };
+    let leaf = format!("llama-b13368-bin-{leaf}");
     let zip = catalog
-        .item("llama-win")?
+        .item(item)?
         .files
         .iter()
         .find(|f| f.filename() == leaf)
@@ -155,8 +162,8 @@ pub fn command(s: &Shared, v: &Value) -> Result<Value> {
         "Start only after reviewing the model and executable in the regular app."
     );
     ensure!(
-        cfg!(all(windows, target_arch = "x86_64")),
-        "The catalog runtime requires Windows x64."
+        cfg!(target_arch = "x86_64"),
+        "The catalog runtime requires an x64 PC."
     );
     ensure!(
         !s.job.lock().unwrap().active && !s.diagnosing.load(std::sync::atomic::Ordering::SeqCst),
@@ -253,7 +260,7 @@ fn run(s: &Shared, p: &Plan, session: &str, h: &tokio::runtime::Handle) -> Resul
         "Model SHA-256 mismatch. Nothing started."
     );
     s.launcher.progress("loading", model.size)?;
-    // Only Windows x64 passes the launch gate. Never fall back to a disk key.
+    // Never fall back to a key on the disk.
     #[cfg(windows)]
     let pipe =
         key_pipe::KeyPipe::new().context("Could not prepare the private model connection.")?;
@@ -265,21 +272,32 @@ fn run(s: &Shared, p: &Plan, session: &str, h: &tokio::runtime::Handle) -> Resul
         key: hex::encode(rand::random::<[u8; 32]>()),
         alias: session.to_owned(),
     };
-    let exe = dir.path().join("llama-server.exe");
+    let exe = dir.path().join(bundle::SERVER);
     let mut cmd = Command::new(exe);
     cmd.current_dir(dir.path()).env_clear();
-    for key in [
-        "SystemRoot",
-        "WINDIR",
-        "TEMP",
-        "TMP",
-        "LOCALAPPDATA",
-        "USERPROFILE",
-        "APPDATA",
-        "ProgramData",
-        "NUMBER_OF_PROCESSORS",
-        "PROCESSOR_ARCHITECTURE",
-    ] {
+    let keep: &[&str] = if cfg!(windows) {
+        &[
+            "SystemRoot",
+            "WINDIR",
+            "TEMP",
+            "TMP",
+            "LOCALAPPDATA",
+            "USERPROFILE",
+            "APPDATA",
+            "ProgramData",
+            "NUMBER_OF_PROCESSORS",
+            "PROCESSOR_ARCHITECTURE",
+        ]
+    } else {
+        &[
+            "HOME",
+            "LANG",
+            "TMPDIR",
+            "XDG_CACHE_HOME",
+            "XDG_RUNTIME_DIR",
+        ]
+    };
+    for key in keep {
         if let Some(v) = std::env::var_os(key) {
             cmd.env(key, v);
         }
@@ -287,6 +305,9 @@ fn run(s: &Shared, p: &Plan, session: &str, h: &tokio::runtime::Handle) -> Resul
     if let Some(root) = std::env::var_os("SystemRoot") {
         cmd.env("PATH", std::path::PathBuf::from(root).join("System32"));
     }
+    #[cfg(not(windows))]
+    cmd.env("PATH", "/usr/bin:/bin")
+        .env("LD_LIBRARY_PATH", dir.path());
     cmd.args([
         "--host",
         "127.0.0.1",
@@ -303,10 +324,14 @@ fn run(s: &Shared, p: &Plan, session: &str, h: &tokio::runtime::Handle) -> Resul
         session,
     ]);
     #[cfg(windows)]
-    cmd.arg("--api-key-file").arg(pipe.name());
+    cmd.arg("--api-key-file")
+        .arg(pipe.name())
+        .stdin(Stdio::null());
+    #[cfg(not(windows))]
+    private_child::prepare(&mut cmd, &target.key)
+        .context("Could not prepare the private model connection.")?;
     cmd.arg("--model")
         .arg(&path)
-        .stdin(Stdio::null())
         .stderr(Stdio::null())
         .stdout(if p.backend == "vulkan" {
             Stdio::piped()
@@ -327,7 +352,7 @@ fn run(s: &Shared, p: &Plan, session: &str, h: &tokio::runtime::Handle) -> Resul
     if p.backend == "cpu" {
         cmd.args(["--gpu-layers", "0"]);
     } else {
-        // The pinned Windows runtime emits layer and buffer details at level 4.
+        // The pinned runtime emits layer and buffer details at level 4.
         cmd.args(["--log-jsonl", "--verbosity", "4"]);
     }
     #[cfg(windows)]
@@ -342,7 +367,7 @@ fn run(s: &Shared, p: &Plan, session: &str, h: &tokio::runtime::Handle) -> Resul
         OwnedServer {
             child: cmd
                 .spawn()
-                .context("Windows could not start the verified runtime.")?,
+                .context("Could not start the verified runtime.")?,
             #[cfg(windows)]
             job: None,
         }
@@ -407,9 +432,17 @@ fn pinned_model_and_runtime_selection() -> Result<()> {
     };
     let (weights, cpu) = assets(&c, &p)?;
     assert_eq!(weights.size, 811843840);
-    assert!(cpu.path.ends_with("-cpu-x64.zip"));
+    assert!(cpu.path.ends_with(if cfg!(windows) {
+        "-win-cpu-x64.zip"
+    } else {
+        "-ubuntu-x64.tar.gz"
+    }));
     p.backend = "vulkan".into();
-    assert!(assets(&c, &p)?.1.path.ends_with("-vulkan-x64.zip"));
+    assert!(assets(&c, &p)?.1.path.ends_with(if cfg!(windows) {
+        "-win-vulkan-x64.zip"
+    } else {
+        "-ubuntu-vulkan-x64.tar.gz"
+    }));
     p.backend = "custom".into();
     assert!(assets(&c, &p).is_err());
     p.backend = "cpu".into();

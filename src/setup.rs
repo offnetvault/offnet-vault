@@ -185,7 +185,8 @@ impl Session {
         let id = if choice.op == "open" || choice.op == "create" && vault {
             ensure!(
                 vault,
-                "Select the Vault folder containing a matching Kit\\catalog.json. Check that the drive is connected."
+                "Select the Vault folder containing a matching {}. Check that the drive is connected.",
+                Path::new("Kit").join("catalog.json").display()
             );
             let index = fs::File::open(path.join("Kit/catalog.json"))?;
             let data = format!("{}/{}", folder.as_ref().unwrap(), identity(&index)?);
@@ -378,7 +379,16 @@ impl Session {
                 // storage before creating a destination or publishing a catalog.
                 if self.check_settings().is_err() {
                     anyhow::bail!(
-                        "Vault could not save settings beside the app. Check free space and write access in the app folder. Your selected library folder was left unchanged. Review the folder again to retry."
+                        "Vault could not save settings {}. Your selected library folder was left unchanged. Review the folder again to retry.",
+                        if cfg!(windows) {
+                            "beside the app. Check free space and write access in the app folder"
+                                .into()
+                        } else {
+                            format!(
+                                "in {}. Check free space and write access there",
+                                self.state.display()
+                            )
+                        }
                     );
                 }
                 if reviewed["folder"].is_null() {
@@ -431,7 +441,9 @@ fn folders(raw: &str) -> Result<Value> {
         path_check(path)?;
     }
     #[cfg(not(windows))]
-    path_check(path)?;
+    if raw != "/" {
+        path_check(path)?;
+    }
     let mut names = Vec::new();
     for entry in fs::read_dir(path)?.take(2048).flatten() {
         let Ok(name) = entry.file_name().into_string() else {

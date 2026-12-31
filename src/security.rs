@@ -215,6 +215,7 @@ pub fn available() -> bool {
     scanner().is_some()
 }
 
+#[cfg(any(windows, test))]
 fn defender_result(code: Option<i32>, out: &str) -> &'static str {
     let text = out.to_ascii_lowercase();
     // Zero alone can also indicate remediation. Never infer safety from it.

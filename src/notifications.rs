@@ -85,6 +85,17 @@ fn local_minute() -> u16 {
     }
     time.wHour * 60 + time.wMinute
 }
+#[cfg(not(windows))]
+fn local_minute() -> u16 {
+    let seconds = now() as libc::time_t;
+    // SAFETY: an all-zero tm is valid, and both pointers live through the call.
+    let time = unsafe {
+        let mut time: libc::tm = std::mem::zeroed();
+        libc::localtime_r(&seconds, &mut time);
+        time
+    };
+    (time.tm_hour * 60 + time.tm_min) as u16
+}
 fn load(s: &Shared) -> Result<Preferences> {
     let raw = s.db.get(KEY)?;
     let prefs: Preferences = raw
@@ -139,17 +150,9 @@ pub fn signal(s: &Shared, seq: i64, verify: bool, error: bool) -> Option<String>
     if s.preview || s.temporary {
         return None;
     }
-    #[cfg(windows)]
-    {
-        load(s)
-            .ok()?
-            .message(seq, verify, error, now(), local_minute())
-    }
-    #[cfg(not(windows))]
-    {
-        let _ = (seq, verify, error);
-        None
-    }
+    load(s)
+        .ok()?
+        .message(seq, verify, error, now(), local_minute())
 }
 
 #[cfg(test)]

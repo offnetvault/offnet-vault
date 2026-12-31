@@ -29,6 +29,16 @@ pub fn check_output() -> Result<()> {
             "Open Vault from its command window without redirecting output to a file."
         );
     }
+    #[cfg(not(windows))]
+    {
+        use rustix::fs::{FileType, fstat};
+        use std::io::IsTerminal;
+        let out = io::stdout();
+        anyhow::ensure!(
+            out.is_terminal() || FileType::from_raw_mode(fstat(&out)?.st_mode).is_fifo(),
+            "Open Vault from a terminal without redirecting output to a file."
+        );
+    }
     Ok(())
 }
 

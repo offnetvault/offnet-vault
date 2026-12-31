@@ -10,7 +10,9 @@
 using std::string;
 using Emit = void(*)(void*,int,const char*,const char*,size_t);
 static zim::Archive& open_book(const char* file) {
-    static std::unique_ptr<zim::Archive> book;
+    // Never cleaned up at exit. The library's own cache can be gone by then,
+    // and closing a book without it does not end.
+    static auto& book=*new std::unique_ptr<zim::Archive>;
     static string current;
     if (!book || current!=file) {
         zim::OpenConfig opts;

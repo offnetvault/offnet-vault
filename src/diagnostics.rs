@@ -67,10 +67,28 @@ impl DriveTest {
     }
 }
 
-#[cfg(windows)]
+fn open_direct(path: &std::path::Path) -> std::io::Result<std::fs::File> {
+    let mut options = std::fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        use windows_sys::Win32::Storage::FileSystem::{FILE_FLAG_NO_BUFFERING, FILE_SHARE_READ};
+        options
+            .share_mode(FILE_SHARE_READ)
+            .custom_flags(FILE_FLAG_NO_BUFFERING);
+    }
+    #[cfg(not(windows))]
+    std::os::unix::fs::OpenOptionsExt::custom_flags(&mut options, libc::O_DIRECT);
+    let file = options.open(path)?;
+    #[cfg(not(windows))]
+    if !crate::mounts::reads_directly(&file) {
+        return Err(std::io::ErrorKind::Unsupported.into());
+    }
+    Ok(file)
+}
 fn sample_reads(path: &std::path::Path, length: u64, compare: bool) -> Result<Value> {
-    use std::{fs::OpenOptions, io::Read, os::windows::fs::OpenOptionsExt};
-    use windows_sys::Win32::Storage::FileSystem::{FILE_FLAG_NO_BUFFERING, FILE_SHARE_READ};
+    use std::io::Read;
     let bytes = if compare { COMPARISON } else { SAMPLE };
     ensure!(length >= bytes, "File too small for this sample");
     const ALIGN: usize = 65536;
@@ -81,11 +99,7 @@ fn sample_reads(path: &std::path::Path, length: u64, compare: bool) -> Result<Va
     let mut rates = Vec::new();
     for _ in 0..if compare { 3 } else { 1 } {
         // The normal read guard holds this file against replacement for all passes.
-        let mut fp = OpenOptions::new()
-            .read(true)
-            .share_mode(FILE_SHARE_READ)
-            .custom_flags(FILE_FLAG_NO_BUFFERING)
-            .open(path)
+        let mut fp = open_direct(path)
             .context("This location does not support a direct read. No drive speed recorded.")?;
         let meta = fp.metadata()?;
         ensure!(meta.is_file() && meta.len() == length, "Sample changed");
@@ -94,7 +108,7 @@ fn sample_reads(path: &std::path::Path, length: u64, compare: bool) -> Result<Va
             // A short direct read cannot safely be retried at an unaligned address.
             ensure!(
                 fp.read(buf)
-                    .context("Windows could not bypass the file cache. No drive speed recorded.")?
+                    .context("Could not bypass the file cache. No drive speed recorded.")?
                     == buf.len(),
                 "Incomplete drive sample"
             );
@@ -105,11 +119,6 @@ fn sample_reads(path: &std::path::Path, length: u64, compare: bool) -> Result<Va
     let mut sorted = rates.clone();
     sorted.sort_unstable();
     Ok(json!({"rate":sorted[sorted.len()/2],"passes":rates,"bytes":bytes,"direct":true}))
-}
-
-#[cfg(not(windows))]
-fn sample_reads(_: &std::path::Path, _: u64, _: bool) -> Result<Value> {
-    anyhow::bail!("Direct read measurements require Windows. No drive speed recorded.")
 }
 
 fn sample_drive(s: &Shared, compare: bool) -> Result<Value> {
@@ -213,7 +222,6 @@ mod tests {
             Ok(DriveTest::Compare)
         ));
     }
-    #[cfg(windows)]
     #[test]
     fn direct_read_refuses_short_or_missing_file() -> Result<()> {
         let dir = tempfile::tempdir()?;

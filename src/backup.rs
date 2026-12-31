@@ -2,6 +2,7 @@
 use crate::{
     catalog::{self, Asset, Catalog, plain},
     engine,
+    portable::PROGRAM,
     runtime::{Job, Progress, Shared},
 };
 use anyhow::{Context, Result, ensure};
@@ -77,19 +78,33 @@ pub(crate) fn inside_backup(path: &Path) -> bool {
     })
 }
 
-fn letter(s: &str) -> Result<char> {
+// The pages name a drive by its letter on Windows and by its folder on Linux.
+fn chosen(drive: &str) -> Result<String> {
+    #[cfg(windows)]
     ensure!(
-        s.len() == 1 && s.as_bytes()[0].is_ascii_uppercase(),
+        drive.len() == 1 && drive.as_bytes()[0].is_ascii_uppercase(),
         "Choose a local drive letter."
     );
-    Ok(s.as_bytes()[0] as char)
+    #[cfg(not(windows))]
+    ensure!(
+        drives().iter().any(|d| d == drive),
+        "Choose a connected local drive."
+    );
+    Ok(drive.to_owned())
+}
+pub(crate) fn drive_path(drive: &str) -> PathBuf {
+    if cfg!(windows) {
+        PathBuf::from(format!("{drive}:\\"))
+    } else {
+        PathBuf::from(drive)
+    }
 }
 #[cfg(windows)]
 fn wide_drive(c: char) -> [u16; 4] {
     [c as u16, 58, 92, 0]
 }
 #[cfg(windows)]
-pub(crate) fn drives() -> Vec<char> {
+pub(crate) fn drives() -> Vec<String> {
     use windows_sys::Win32::Storage::FileSystem::{GetDriveTypeW, GetLogicalDrives};
     // SAFETY: drive names are fixed, NUL-terminated UTF-16 strings.
     let mask = unsafe { GetLogicalDrives() };
@@ -98,19 +113,24 @@ pub(crate) fn drives() -> Vec<char> {
             mask & (1 << (c as u8 - b'A')) != 0
                 && matches!(unsafe { GetDriveTypeW(wide_drive(c).as_ptr()) }, 2 | 3)
         })
+        .map(String::from)
         .collect()
 }
 #[cfg(not(windows))]
-pub(crate) fn drives() -> Vec<char> {
-    Vec::new()
+pub(crate) fn drives() -> Vec<String> {
+    crate::mounts::list()
+        .into_iter()
+        .filter_map(|drive| drive.path.into_os_string().into_string().ok())
+        .collect()
 }
 #[cfg(windows)]
-fn volume(c: char) -> Result<Volume> {
+fn volume(drive: &str) -> Result<Volume> {
     use windows_sys::Win32::Storage::FileSystem::GetVolumeInformationW;
     ensure!(
-        drives().contains(&c),
+        drives().iter().any(|d| d == drive),
         "Choose a connected local or removable drive."
     );
+    let c = drive.chars().next().context("Choose a drive.")?;
     let mut label = [0u16; 261];
     let mut format = [0u16; 64];
     let mut serial = 0;
@@ -132,37 +152,62 @@ fn volume(c: char) -> Result<Volume> {
         String::from_utf16_lossy(&s[..s.iter().position(|&x| x == 0).unwrap_or(s.len())])
     };
     Ok(Volume {
-        base: PathBuf::from(format!("{c}:\\")),
+        base: drive_path(drive),
         serial,
         label: decode(&label),
         format: decode(&format),
     })
 }
 #[cfg(not(windows))]
-fn volume(_: char) -> Result<Volume> {
-    anyhow::bail!("Drive selection is available on Windows.")
+fn volume(drive: &str) -> Result<Volume> {
+    let found = crate::mounts::list()
+        .into_iter()
+        .find(|d| d.path == Path::new(drive))
+        .context("Choose a connected local or removable drive.")?;
+    Ok(Volume {
+        base: found.path,
+        serial: found.number,
+        label: found.label,
+        format: found.format.into(),
+    })
 }
-pub(crate) fn source_drive(s: &Shared) -> Result<char> {
+#[cfg(windows)]
+pub(crate) fn source_drive(s: &Shared) -> Result<String> {
     let path = s.root.to_string_lossy();
     ensure!(
         path.as_bytes().get(1) == Some(&b':'),
         "Backup requires a local source drive."
     );
-    letter(&path.get(..1).unwrap_or("").to_ascii_uppercase())
+    chosen(&path.get(..1).unwrap_or("").to_ascii_uppercase())
+}
+#[cfg(not(windows))]
+pub(crate) fn source_drive(s: &Shared) -> Result<String> {
+    let number = crate::mounts::number_of(&s.root);
+    crate::mounts::list()
+        .into_iter()
+        .find(|d| Some(d.number) == number)
+        .and_then(|d| d.path.into_os_string().into_string().ok())
+        .context("Backup requires a local source drive.")
 }
 fn destination(s: &Shared, spec: &Selection) -> Result<Volume> {
-    let original = volume(source_drive(s)?)?;
-    let v = volume(letter(&spec.drive)?)?;
+    let original = volume(&source_drive(s)?)?;
+    let v = volume(&chosen(&spec.drive)?)?;
     ensure!(
         original.serial != v.serial && v.serial != 0,
         "Choose a different identifiable volume from the source."
     );
+    #[cfg(windows)]
     ensure!(
         matches!(
             v.format.to_ascii_uppercase().as_str(),
             "NTFS" | "EXFAT" | "REFS"
         ),
         "Use NTFS, exFAT or ReFS for large archive files."
+    );
+    #[cfg(not(windows))]
+    ensure!(
+        !matches!(v.format.as_str(), "FAT32" | "unknown"),
+        "This drive cannot hold files over 4 GB. Use one with exFAT, NTFS or ext4."
     );
     Ok(v)
 }
@@ -200,7 +245,13 @@ fn reader_files(list: &mut Vec<Entry>, exe: &Path, dir: &Path) -> Result<String>
         &digest(&binary)[..12]
     );
     let mut data = Vec::new();
-    for line in include_str!("../native/runtime.sha256").lines() {
+    // The Linux program holds the whole reader. Windows has files beside it.
+    let parts = if cfg!(windows) {
+        include_str!("../native/runtime.sha256")
+    } else {
+        ""
+    };
+    for line in parts.lines() {
         let (hash, name) = line.split_once(' ').context("Invalid runtime list")?;
         let file = dir.join(name);
         plain(&file)?;
@@ -217,18 +268,30 @@ fn reader_files(list: &mut Vec<Entry>, exe: &Path, dir: &Path) -> Result<String>
     ));
     data.push((
         "RUNTIME.txt",
-        include_bytes!("../native/RUNTIME.txt").to_vec(),
+        if cfg!(windows) {
+            include_bytes!("../native/RUNTIME.txt").to_vec()
+        } else {
+            include_bytes!("../native/RUNTIME-LINUX.txt").to_vec()
+        },
     ));
     data.push((
         "THIRD-PARTY-NOTICES.txt",
         include_bytes!("../assets/THIRD-PARTY-NOTICES.txt").to_vec(),
     ));
-    let mut sums = format!("{} OffNetVault.exe\r\n", digest(&binary));
-    sums.push_str(include_str!("../native/runtime.sha256"));
+    let sums = if cfg!(windows) {
+        format!("{} {PROGRAM}\r\n{parts}", digest(&binary))
+    } else {
+        format!("{}  {PROGRAM}\n", digest(&binary))
+    };
     data.push(("SHA256SUMS.txt", sums.into_bytes()));
-    data.push(("Open temporary.cmd",b"@echo off\r\nsetlocal\r\necho Temporary Vault settings on this PC. Use http://127.0.0.1:8749/ and stop the service with Ctrl+C.\r\n\"%~dp0OffNetVault.exe\" --root \"%~dp0..\" --preview --temporary --port 8749\r\nif errorlevel 1 pause\r\n".to_vec()));
-    data.push(("OffNetVault.exe", binary));
-    data.push(("Read offline.cmd",b"@echo off\r\nsetlocal\r\necho Visit http://127.0.0.1:8748/ on this computer. Press Ctrl+C here to stop.\r\n\"%~dp0OffNetVault.exe\" --root \"%~dp0..\" --preview --port 8748\r\nif errorlevel 1 pause\r\n".to_vec()));
+    data.push((PROGRAM, binary));
+    if cfg!(windows) {
+        data.push(("Open temporary.cmd",b"@echo off\r\nsetlocal\r\necho Temporary Vault settings on this PC. Use http://127.0.0.1:8749/ and stop the service with Ctrl+C.\r\n\"%~dp0OffNetVault.exe\" --root \"%~dp0..\" --preview --temporary --port 8749\r\nif errorlevel 1 pause\r\n".to_vec()));
+        data.push(("Read offline.cmd",b"@echo off\r\nsetlocal\r\necho Visit http://127.0.0.1:8748/ on this computer. Press Ctrl+C here to stop.\r\n\"%~dp0OffNetVault.exe\" --root \"%~dp0..\" --preview --port 8748\r\nif errorlevel 1 pause\r\n".to_vec()));
+    } else {
+        data.push(("Open temporary.sh",b"#!/bin/sh\n# Start with: sh \"Open temporary.sh\"\necho \"Temporary Vault settings on this PC. Use http://127.0.0.1:8749/ and stop the service with Ctrl+C.\"\ncd \"$(dirname \"$0\")\" && exec ./OffNetVault --root \"$PWD/..\" --preview --temporary --port 8749\n".to_vec()));
+        data.push(("Read offline.sh",b"#!/bin/sh\n# Start with: sh \"Read offline.sh\"\necho \"Visit http://127.0.0.1:8748/ on this computer. Press Ctrl+C here to stop.\"\ncd \"$(dirname \"$0\")\" && exec ./OffNetVault --root \"$PWD/..\" --preview --port 8748\n".to_vec()));
+    }
     for (name, blob) in data {
         list.push(metadata_file(format!("{build}/{name}"), blob))
     }
@@ -442,8 +505,25 @@ pub(crate) fn publish(tmp: &Path, dest: &Path) -> Result<()> {
 }
 #[cfg(not(windows))]
 pub(crate) fn publish(tmp: &Path, dest: &Path) -> Result<()> {
-    fs::hard_link(tmp, dest)?;
-    fs::remove_file(tmp)?;
+    use rustix::{
+        fs::{CWD, RenameFlags, renameat_with},
+        io::Errno,
+    };
+    match renameat_with(CWD, tmp, CWD, dest, RenameFlags::NOREPLACE) {
+        Ok(()) => {}
+        // Some drives cannot do this in one step. A second name for the same
+        // file never replaces anything either.
+        Err(Errno::INVAL | Errno::NOSYS | Errno::OPNOTSUPP) => {
+            fs::hard_link(tmp, dest)
+                .context("This drive cannot finish a file safely. Nothing was replaced.")?;
+            fs::remove_file(tmp)?;
+        }
+        Err(e) => return Err(std::io::Error::from(e).into()),
+    }
+    // The new name should also survive a power cut.
+    if let Some(folder) = dest.parent() {
+        let _ = fs::File::open(folder).and_then(|f| f.sync_all());
+    }
     Ok(())
 }
 #[cfg(test)]
@@ -593,6 +673,12 @@ fn copy_checked(
         "Checksum failed. Temporary copy preserved without publishing."
     );
     update("Finishing backup", f.size)?;
+    // Only the reader copy holds programs. Some drives decide this themselves.
+    #[cfg(not(windows))]
+    if f.path.starts_with("Reader-") && (f.path.ends_with(PROGRAM) || f.path.ends_with(".sh")) {
+        use std::os::unix::fs::PermissionsExt;
+        let _ = fs::set_permissions(&tmp, fs::Permissions::from_mode(0o755));
+    }
     paths(f, root)?;
     publish(&tmp, &dest)?;
     let handle = engine::open(&dest, false)?;
@@ -741,7 +827,7 @@ pub fn command(s: &Shared, v: &Value) -> Result<Value> {
         let src = source_drive(s)?;
         let options = drives()
             .into_iter()
-            .filter(|c| *c != src)
+            .filter(|d| *d != src)
             .collect::<Vec<_>>();
         let mut history = records(s)?;
         let running = {
@@ -964,7 +1050,7 @@ mod tests {
     #[test]
     fn review_and_paths() -> Result<()> {
         for bad in ["h", "Z:", r"T:\folder", "//remote", "../", ""] {
-            assert!(letter(bad).is_err());
+            assert!(chosen(bad).is_err());
         }
         let tmp = tempfile::tempdir()?;
         let root = tmp.path().join(DEST);
@@ -1051,29 +1137,42 @@ mod tests {
             copy_one(tmp.path(), item, |_, _| Ok(()))?;
         }
         let dir = tmp.path().join(folder);
-        assert!(dir.join("OffNetVault.exe").is_file());
-        let launch = fs::read_to_string(dir.join("Read offline.cmd"))?;
+        assert!(dir.join(PROGRAM).is_file());
+        let kind = if cfg!(windows) { "cmd" } else { "sh" };
+        let start = dir.join("Read offline").with_extension(kind);
+        let launch = fs::read_to_string(&start)?;
         assert!(launch.contains("--preview") && !launch.contains("--open"));
-        let volatile = fs::read_to_string(dir.join("Open temporary.cmd"))?;
+        let volatile = fs::read_to_string(dir.join("Open temporary").with_extension(kind))?;
         assert!(volatile.contains("--preview --temporary") && !volatile.contains("--open"));
-        assert!(fs::read_to_string(dir.join("SHA256SUMS.txt"))?.contains("OffNetVault.exe"));
+        assert!(fs::read_to_string(dir.join("SHA256SUMS.txt"))?.contains(PROGRAM));
         assert_eq!(
             kit.iter()
                 .filter(|x| x.asset.path.ends_with(".dll"))
                 .count(),
-            6
+            if cfg!(windows) { 6 } else { 0 }
         );
         assert!(!dir.join("State").exists());
+        #[cfg(not(windows))]
+        for (name, mode) in [
+            (PROGRAM, 0o755),
+            ("Read offline.sh", 0o755),
+            ("COPYING", 0o644),
+        ] {
+            use std::os::unix::fs::PermissionsExt;
+            let found = dir.join(name).metadata()?.permissions().mode() & 0o777;
+            // The mode of a new plain file depends on the settings of the user.
+            assert_eq!(found & 0o111, mode & 0o111, "{name}");
+        }
         Ok(())
     }
 }
 
 // Exercise the actual release executable in the layout produced by a portable copy.
-#[cfg(all(test, windows, has_zim))]
+#[cfg(all(test, has_zim))]
 #[tokio::test]
 #[ignore = "requires a current local release build"]
 async fn portable_startup() -> Result<()> {
-    use std::{os::windows::process::CommandExt, time::Duration};
+    use std::time::Duration;
     let tmp = tempfile::tempdir()?;
     let root = tmp.path().join(DEST);
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("target/release");
@@ -1081,7 +1180,10 @@ async fn portable_startup() -> Result<()> {
         "Kit/catalog.json".into(),
         include_bytes!("../assets/catalog.json").to_vec(),
     )];
-    let folder = reader_files(&mut entries, &dir.join("offnet-vault.exe"), &dir)?;
+    let built = dir
+        .join("offnet-vault")
+        .with_extension(std::env::consts::EXE_EXTENSION);
+    let folder = reader_files(&mut entries, &built, &dir)?;
     for entry in &entries {
         copy_one(&root, entry, |_, _| Ok(()))?;
     }
@@ -1093,8 +1195,9 @@ async fn portable_startup() -> Result<()> {
         .local_addr()?
         .port();
     let origin = format!("http://127.0.0.1:{port}");
-    let mut cmd = tokio::process::Command::new(app.join("OffNetVault.exe"));
-    cmd.as_std_mut().creation_flags(0x08000000);
+    let mut cmd = tokio::process::Command::new(app.join(PROGRAM));
+    #[cfg(windows)]
+    std::os::windows::process::CommandExt::creation_flags(cmd.as_std_mut(), 0x08000000);
     let mut child = cmd
         .current_dir(tmp.path())
         .arg("--root")
@@ -1168,7 +1271,8 @@ async fn portable_startup() -> Result<()> {
         .as_array()
         .context("Component status missing")?;
     ensure!(
-        files.len() == 7 && files.iter().all(|f| f["status"] == "match"),
+        files.len() == if cfg!(windows) { 7 } else { 1 }
+            && files.iter().all(|f| f["status"] == "match"),
         "Unexpected reader report {report}"
     );
     ensure!(report["sample"]["status"] == "no reference book");

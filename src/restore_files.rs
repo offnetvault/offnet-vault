@@ -63,12 +63,12 @@ struct Plan {
     view: Value,
 }
 fn source(s: &Shared, spec: &Selection) -> Result<Volume> {
-    let drive = letter(&spec.drive)?;
+    let drive = chosen(&spec.drive)?;
     let main = source_drive(s)?;
     ensure!(drive != main, "Choose a separate backup drive.");
-    let v = volume(drive)?;
+    let v = volume(&drive)?;
     ensure!(
-        v.serial == spec.serial && v.serial != 0 && volume(main)?.serial != v.serial,
+        v.serial == spec.serial && v.serial != 0 && volume(&main)?.serial != v.serial,
         "The backup drive changed. Compare files again."
     );
     Ok(v)
@@ -292,6 +292,8 @@ fn new_stage(s: &Shared, p: &Part, dest: &Path) -> Result<(PathBuf, File)> {
         opts.share_mode(1);
     }
     let out = opts.open(&path)?;
+    #[cfg(not(windows))]
+    engine::hold(&out, true)?;
     let record = Saved {
         tag,
         identity: identity(&out)?,

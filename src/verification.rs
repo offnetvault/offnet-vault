@@ -7,7 +7,6 @@ use crate::{
 };
 use anyhow::{Result, ensure};
 use std::{
-    fs::File,
     sync::{
         Mutex,
         atomic::{AtomicU64, AtomicUsize, Ordering::SeqCst},
@@ -16,7 +15,7 @@ use std::{
 };
 
 #[cfg(windows)]
-pub(crate) fn file_id(f: &File) -> Option<String> {
+pub(crate) fn file_id(f: &std::fs::File) -> Option<String> {
     use std::os::windows::io::AsRawHandle;
     use windows_sys::Win32::Storage::FileSystem::{
         BY_HANDLE_FILE_INFORMATION, GetFileInformationByHandle,
@@ -32,16 +31,8 @@ pub(crate) fn file_id(f: &File) -> Option<String> {
         info.dwVolumeSerialNumber, info.nFileIndexHigh, info.nFileIndexLow
     ))
 }
-#[cfg(unix)]
-pub(crate) fn file_id(f: &File) -> Option<String> {
-    use std::os::unix::fs::MetadataExt;
-    let m = f.metadata().ok()?;
-    Some(format!("{}-{}", m.dev(), m.ino()))
-}
-#[cfg(not(any(unix, windows)))]
-pub(crate) fn file_id(_: &File) -> Option<String> {
-    None
-}
+#[cfg(not(windows))]
+pub(crate) use crate::mounts::file_id;
 
 pub fn run(s: &Shared, files: &[(&String, &Asset)]) -> Result<usize> {
     let (seq, smart) = {

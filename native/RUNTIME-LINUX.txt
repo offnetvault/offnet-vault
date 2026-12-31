@@ -1,0 +1,8 @@
+OffNet Vault on Linux x64
+
+The book reader is part of the program file. No Python runtime and no reader files beside the program are needed. It uses libzim 9.8.2 with Xapian, ICU 74, zlib, xz and Zstandard, built from the same source versions as the Windows reader. The script maintenance/linux_reader.sh in the OffNet Vault source code builds it. The reader source package of each release contains every source file and the changes.
+
+Source and build information for the bridge is in native/reader.cpp and native/libzim/SOURCE.txt. The upstream library is distributed under GPL terms. See COPYING. ICU information and license are available from https://github.com/unicode-org/icu/tree/release-74-1
+
+https://github.com/openzim/libzim/tree/9.8.2
+See THIRD-PARTY-NOTICES.txt for the other bundled software.

@@ -1,4 +1,4 @@
-//! Read-only restore planning. Accept a drive letter and a set digest, never
+//! Read-only restore planning. Accept a listed drive and a set digest, never
 //! caller-provided paths. A manifest authenticates neither its author nor its data.
 use super::*;
 use crate::{
@@ -421,15 +421,15 @@ pub(crate) fn command(s: &Shared, input: &Value) -> Result<Value> {
     let drive = match &req {
         Request::Drives {} => {
             return Ok(
-                json!({"drives":drives().into_iter().filter(|&d|d!=main).collect::<Vec<_>>()}),
+                json!({"drives":drives().into_iter().filter(|d|*d!=main).collect::<Vec<_>>()}),
             );
         }
-        Request::Sets { drive } | Request::Preview { drive, .. } => letter(drive)?,
+        Request::Sets { drive } | Request::Preview { drive, .. } => chosen(drive)?,
     };
     ensure!(drive != main, "Choose a separate backup drive.");
-    let v = volume(drive)?;
+    let v = volume(&drive)?;
     ensure!(
-        v.serial != 0 && volume(main)?.serial != v.serial,
+        v.serial != 0 && volume(&main)?.serial != v.serial,
         "Choose a separate identifiable backup volume."
     );
     Catalog::ensure_root(&s.root)?;
@@ -440,7 +440,7 @@ pub(crate) fn command(s: &Shared, input: &Value) -> Result<Value> {
         list(&s.catalog, &v)?
     };
     ensure!(
-        volume(drive)?.serial == v.serial,
+        volume(&drive)?.serial == v.serial,
         "The drive changed. Search again."
     );
     Ok(out)

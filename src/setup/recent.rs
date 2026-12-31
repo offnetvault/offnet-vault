@@ -65,6 +65,8 @@ impl Record {
                 .share_mode(if deleting { 0 } else { FILE_SHARE_READ })
                 .access_mode(FILE_GENERIC_READ | if deleting { DELETE } else { 0 });
         }
+        #[cfg(not(windows))]
+        std::os::unix::fs::OpenOptionsExt::custom_flags(&mut opts, libc::O_NOFOLLOW);
         let file = opts.open(path)?;
         let info = file.metadata()?;
         ensure!(info.is_file() && info.len() < 4096);
@@ -83,6 +85,8 @@ impl Record {
                     && details.nNumberOfLinks == 1
             );
         }
+        #[cfg(not(windows))]
+        ensure!(std::os::unix::fs::MetadataExt::nlink(&info) == 1);
         let mut data = Vec::new();
         (&file).take(4096).read_to_end(&mut data)?;
         ensure!(data.len() as u64 == info.len());
@@ -100,11 +104,9 @@ impl Record {
     }
 
     pub fn writable(&self) -> bool {
-        cfg!(windows)
-            && self
-                .file
-                .metadata()
-                .is_ok_and(|m| !m.permissions().readonly())
+        self.file
+            .metadata()
+            .is_ok_and(|m| !m.permissions().readonly())
     }
 
     pub fn forget(state: &Path, expected: Stamp) -> Result<()> {
@@ -131,7 +133,18 @@ impl Record {
             );
             Ok(())
         }
+        // Linux deletes names, not open files. Use the folder that was checked,
+        // and only if the name still belongs to the file that was checked.
         #[cfg(not(windows))]
-        anyhow::bail!("Forgetting the saved location requires Windows.")
+        {
+            use rustix::fs::{AtFlags, fstat, statat, unlinkat};
+            let folder = super::directory(&std::path::absolute(state)?)?;
+            ensure!(identity(&folder)? == record.stamp.folder);
+            let name = "last-vault.json";
+            let there = statat(&folder, name, AtFlags::SYMLINK_NOFOLLOW)?;
+            let held = fstat(&record.file)?;
+            ensure!((there.st_dev, there.st_ino) == (held.st_dev, held.st_ino));
+            Ok(unlinkat(&folder, name, AtFlags::empty())?)
+        }
     }
 }

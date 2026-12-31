@@ -57,9 +57,7 @@ pub async fn export() -> Result<()> {
     println!(
         "Open {url} using your old browser profile within five minutes. Ctrl+C closes the exporter."
     );
-    if let Ok(mut explorer) = crate::explorer() {
-        let _ = explorer.arg(url).spawn();
-    }
+    let _ = crate::show(url);
     axum::serve(listener, app)
         .with_graceful_shutdown(tokio::time::sleep(Duration::from_secs(300)))
         .await?;

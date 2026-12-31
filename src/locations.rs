@@ -59,7 +59,11 @@ pub(crate) fn directory(path: &Path) -> Result<File> {
     Ok(handle)
 }
 pub(crate) fn identity(f: &File) -> Result<String> {
-    verification::file_id(f).context("This drive does not provide a stable file identity.")
+    verification::file_id(f).context(if cfg!(windows) {
+        "This drive does not provide a stable file identity."
+    } else {
+        "This drive does not provide a stable file identity. Use one with exFAT, NTFS or ext4."
+    })
 }
 pub(crate) fn volume(path: &Path) -> Result<String> {
     let id = identity(&directory(path)?)?;
@@ -92,6 +96,14 @@ pub(crate) fn local_path_syntax(path: &Path) -> Result<()> {
             "Use plain folder names without dot segments."
         );
     }
+    // The spelling must not hide anything, such as a second slash or a dot.
+    #[cfg(not(windows))]
+    ensure!(
+        path.to_str()
+            .is_some_and(|text| !text.chars().any(char::is_control))
+            && path.components().collect::<PathBuf>().as_os_str() == path.as_os_str(),
+        "Use plain folder names without dot segments."
+    );
     ensure!(
         path.components().all(|c| !matches!(
             c,
@@ -105,9 +117,17 @@ pub(crate) fn path_check(path: &Path) -> Result<()> {
     local_path_syntax(path)?;
     #[cfg(windows)]
     ensure!(
-        crate::backup::drives()
-            .contains(&(path.as_os_str().as_encoded_bytes()[0] as char).to_ascii_uppercase()),
+        crate::backup::drives().iter().any(|d| path
+            .as_os_str()
+            .as_encoded_bytes()
+            .get(..1)
+            .is_some_and(|c| c.eq_ignore_ascii_case(d.as_bytes()))),
         "Choose a connected local drive."
+    );
+    #[cfg(not(windows))]
+    ensure!(
+        crate::mounts::local(path),
+        "Choose a drive of this PC. Network folders are not supported."
     );
     for p in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
         catalog::plain(p)?;

@@ -234,7 +234,8 @@ pub fn busy(p: &Path) -> bool {
         Ok(f) => {
             #[cfg(not(windows))]
             {
-                return fs2::FileExt::try_lock_shared(&f).is_err();
+                fs2::FileExt::try_lock_shared(&f)
+                    .is_err_and(|e| e.kind() == std::io::ErrorKind::WouldBlock)
             }
             #[cfg(windows)]
             {

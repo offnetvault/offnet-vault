@@ -126,14 +126,18 @@ fn unused(path: &Path) -> Result<File> {
     options.read(true);
     #[cfg(windows)]
     std::os::windows::fs::OpenOptionsExt::share_mode(&mut options, 0);
-    options.open(path).map_err(|e| {
-        let name = path.file_name().unwrap_or_default().to_string_lossy();
-        if matches!(e.raw_os_error(), Some(32 | 33)) {
-            anyhow!("Another program is using {name}. Close that program and try again.")
+    let name = path.file_name().unwrap_or_default().to_string_lossy();
+    let busy = || anyhow!("Another program is using {name}. Close that program and try again.");
+    let file = options.open(path).map_err(|e| {
+        if cfg!(windows) && matches!(e.raw_os_error(), Some(32 | 33)) {
+            busy()
         } else {
             anyhow!(e).context(format!("Could not open {name}"))
         }
-    })
+    })?;
+    #[cfg(not(windows))]
+    crate::engine::hold(&file, true).map_err(|_| busy())?;
+    Ok(file)
 }
 
 // Give up one unfinished download: delete what it saved and take it off the

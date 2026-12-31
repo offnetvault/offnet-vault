@@ -247,7 +247,10 @@ pub(crate) fn read_stage(path: &Path) -> Result<File> {
         use std::os::windows::fs::OpenOptionsExt;
         opts.share_mode(1 | 4);
     }
-    Ok(opts.open(path)?)
+    let file = opts.open(path)?;
+    #[cfg(not(windows))]
+    engine::hold(&file, false)?;
+    Ok(file)
 }
 
 struct Transfer<'a> {
@@ -321,6 +324,8 @@ impl Transfer<'_> {
                 opts.share_mode(1);
             }
             let f = opts.open(&path)?;
+            #[cfg(not(windows))]
+            engine::hold(&f, true)?;
             self.record.parts[i] = Some(Part {
                 identity: identity(&f)?,
                 temp: Some(tag),

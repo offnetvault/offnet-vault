@@ -25,6 +25,28 @@ pub(crate) fn open(p: &Path, write: bool) -> Result<File> {
 pub(crate) fn open_existing_writer(p: &Path) -> Result<File> {
     open_checked(p, true, true)
 }
+// Windows refuses to open a file while someone else writes it. On Linux both
+// sides have to ask: one writer alone, or any number of readers.
+#[cfg(not(windows))]
+pub(crate) fn hold(f: &File, alone: bool) -> std::io::Result<()> {
+    use fs2::FileExt;
+    // Another part of the app can look at the same file for a moment.
+    for wait in [0, 10, 20, 40, 80, 150] {
+        std::thread::sleep(Duration::from_millis(wait));
+        let result = if alone {
+            FileExt::try_lock_exclusive(f)
+        } else {
+            FileExt::try_lock_shared(f)
+        };
+        match result {
+            Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {}
+            // A few network folders have no locks. Reading works without one.
+            Err(_) if !alone => return Ok(()),
+            other => return other,
+        }
+    }
+    Err(std::io::ErrorKind::WouldBlock.into())
+}
 fn open_checked(p: &Path, write: bool, existing: bool) -> Result<File> {
     plain(p)?;
     let mut o = OpenOptions::new();
@@ -34,18 +56,15 @@ fn open_checked(p: &Path, write: bool, existing: bool) -> Result<File> {
         use std::os::windows::fs::OpenOptionsExt;
         o.share_mode(1);
     }
-    let f = o.open(p).with_context(|| {
+    let busy = || {
         format!(
             "Could not lock {}. Wait for any previous transfer.",
             p.display()
         )
-    })?;
+    };
+    let f = o.open(p).with_context(busy)?;
     #[cfg(not(windows))]
-    {
-        if write {
-            fs2::FileExt::try_lock_exclusive(&f)?
-        }
-    }
+    hold(&f, write).with_context(busy)?;
     ensure!(f.metadata()?.is_file());
     if write {
         #[cfg(windows)]
@@ -1070,8 +1089,8 @@ mod tests {
         fs::create_dir(d.parent().unwrap())?;
         fs::write(&t, "first")?;
         let mut handle = open(&t, true)?;
-        #[cfg(windows)]
         assert!(open(&t, true).is_err());
+        assert!(open(&t, false).is_err());
         let mut n = handle.seek(SeekFrom::End(0))?;
         assert_eq!(n, 5);
         append(&mut handle, &mut n, b"second", f.size)?;

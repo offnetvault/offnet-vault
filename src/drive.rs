@@ -1,4 +1,4 @@
-//! Local drive matching and optional Windows metadata. Do not expose PnP IDs.
+//! Local drive matching and optional details from the system. Do not expose PnP IDs.
 use crate::catalog::{Catalog, plain};
 use anyhow::{Result, ensure};
 use serde_json::{Value, json};
@@ -18,7 +18,13 @@ pub fn select(candidates: impl Iterator<Item = PathBuf>) -> Result<PathBuf> {
         valid.next().is_none(),
         "Multiple archives found. Use --root to select one."
     );
-    first.ok_or_else(|| anyhow::anyhow!(r"Use --root DRIVE:\OfflineVault"))
+    first.ok_or_else(|| {
+        anyhow::anyhow!(if cfg!(windows) {
+            r"Use --root DRIVE:\OfflineVault"
+        } else {
+            "Use --root FOLDER/OfflineVault"
+        })
+    })
 }
 pub fn info(s: &crate::runtime::Shared) -> Result<Value> {
     #[cfg(windows)]
@@ -29,12 +35,111 @@ pub fn info(s: &crate::runtime::Shared) -> Result<Value> {
         let _guard = LOCK
             .try_lock()
             .map_err(|_| anyhow::anyhow!("Drive information is already being checked."))?;
-        if let Some(report) = windows::inspect(letter) {
+        if let Some(report) = letter.chars().next().and_then(windows::inspect) {
             return Ok(report);
         }
     }
+    #[cfg(not(windows))]
+    if !s.temporary
+        && let Some(report) = linux::inspect(&s.root)
+    {
+        return Ok(report);
+    }
     let _ = s;
-    Ok(json!({"message":"Windows drive details are unavailable. File checks still work."}))
+    Ok(json!({"message":"Drive details are unavailable. File checks still work."}))
+}
+
+/// Linux describes each disk in small text files. Nothing here opens a disk.
+#[cfg(not(windows))]
+mod linux {
+    use serde_json::{Value, json};
+    use std::{fs, path::Path};
+
+    pub(super) fn inspect(root: &Path) -> Option<Value> {
+        let mut disk = crate::mounts::device(root)?;
+        // Encrypted drives lie on top of another one. Follow a single one only.
+        for _ in 0..4 {
+            let mut below = fs::read_dir(disk.join("slaves"))
+                .into_iter()
+                .flatten()
+                .flatten();
+            let Some(next) = below.next() else { break };
+            if below.next().is_some() {
+                return None;
+            }
+            disk = next.path().canonicalize().ok()?;
+        }
+        if disk.join("partition").exists() {
+            disk.pop();
+        }
+        let read = |path: &Path| {
+            let text = fs::read_to_string(path).ok()?;
+            Some(text.trim().to_owned()).filter(|t| !t.is_empty())
+        };
+        let name = disk.file_name()?.to_str()?;
+        let usb = disk
+            .ancestors()
+            .find(|p| p.join("idVendor").exists() && p.join("speed").exists());
+        let bus = if usb.is_some() {
+            "USB"
+        } else if name.starts_with("nvme") {
+            "NVMe"
+        } else if name.starts_with("mmcblk") {
+            "SD"
+        } else if disk.to_str()?.contains("/ata") {
+            "SATA"
+        } else if name.starts_with("sd") {
+            "SCSI"
+        } else if name.starts_with("vd") || name.starts_with("xvd") {
+            "Virtual"
+        } else {
+            return None;
+        };
+        let (mut link, mut limited) = ("", false);
+        if let Some(port) = usb {
+            link = match read(&port.join("speed"))?.as_str() {
+                "1.5" => "Low speed",
+                "12" => "Full speed",
+                "480" => "High speed (USB 2.0)",
+                "5000" => "SuperSpeed",
+                "10000" | "20000" | "40000" => "SuperSpeedPlus",
+                _ => "",
+            };
+            limited = link.ends_with("speed") || link.ends_with("(USB 2.0)");
+            limited &= fs::read(port.join("bos_descriptors")).is_ok_and(|b| superspeed(&b));
+        }
+        let model = read(&disk.join("device/model"));
+        Some(json!({"bus":bus,"health":null,"model":model,"link":link,"limited":limited}))
+    }
+    // The device lists what it can do. Look for 5 Gbit/s in the USB 3 entry.
+    fn superspeed(mut list: &[u8]) -> bool {
+        while let Some(&length) = list.first() {
+            let Some((entry, rest)) = list.split_at_checked(usize::from(length)) else {
+                break;
+            };
+            if entry.len() >= 6 && entry[1] == 0x10 && entry[2] == 3 {
+                return entry[4] & 8 != 0;
+            }
+            if length == 0 {
+                break;
+            }
+            list = rest;
+        }
+        false
+    }
+    #[test]
+    fn reads_the_usb_capability_list() {
+        let head = [5, 15, 22, 0, 2];
+        let usb2 = [7, 16, 2, 6, 0, 0, 0];
+        let fast = [10, 16, 3, 0, 14, 0, 1, 10, 255, 7];
+        assert!(superspeed(&[&head[..], &usb2, &fast].concat()));
+        assert!(!superspeed(&[&head[..], &usb2].concat()));
+        let slow = [10, 16, 3, 0, 6, 0, 1, 10, 255, 7];
+        assert!(!superspeed(&[&head[..], &slow].concat()));
+        for broken in [&[][..], &[0], &[9, 16, 3], &[0, 0, 0, 0]] {
+            assert!(!superspeed(broken));
+        }
+    }
 }
 
 #[cfg(windows)]

@@ -27,6 +27,31 @@ fn pictures() {
     fs::write(out.join("pictures.rs"), table + "]").unwrap();
     fs::write(out.join("pictures.json"), format!("{names:?}")).unwrap();
 }
+/// Linux links the reader into the program. maintenance/linux_reader.sh builds it.
+fn linux_reader() -> bool {
+    let base = PathBuf::from(env::var_os("CARGO_MANIFEST_DIR").unwrap()).join("local/libzim-linux");
+    println!("cargo:rerun-if-changed={}", base.display());
+    if !base.join("lib/libzim.a").exists() {
+        return false;
+    }
+    cc::Build::new()
+        .cpp(true)
+        .std("c++17")
+        .file("native/reader.cpp")
+        .include(base.join("include"))
+        .compile("reader");
+    println!(
+        "cargo:rustc-link-search=native={}",
+        base.join("lib").display()
+    );
+    for name in [
+        "zim", "xapian", "z", "lzma", "zstd", "icui18n", "icuuc", "icudata",
+    ] {
+        println!("cargo:rustc-link-lib=static={name}");
+    }
+    println!("cargo:rustc-cfg=has_zim");
+    true
+}
 fn main() {
     pictures();
     println!("cargo:rustc-check-cfg=cfg(has_zim)");
@@ -42,6 +67,9 @@ fn main() {
         println!("cargo:rustc-link-lib=dxgi");
         println!("cargo:rustc-link-lib=wintrust");
         println!("cargo:rustc-link-lib=crypt32");
+    }
+    if env::var("CARGO_CFG_TARGET_OS").is_ok_and(|os| os == "linux") && linux_reader() {
+        return;
     }
     if !cfg!(target_env = "msvc") || !std::path::Path::new("local/libzim/zim-9.dll").exists() {
         println!("cargo:warning=Native ZIM reader unavailable. See README.md.");

@@ -19,6 +19,8 @@ mod launcher;
 mod legacy;
 mod locations;
 mod model_hash;
+#[cfg(not(windows))]
+mod mounts;
 mod net;
 mod newer;
 mod notifications;
@@ -332,7 +334,7 @@ async fn command(s: Shared, input: Value) -> Result<Value> {
             };
             let (f, _) = it.files[0].paths(&locations::root(&s, &it.id)?)?;
             ensure!(f.is_file());
-            explorer()?.arg(f.parent().unwrap()).spawn()?;
+            show(f.parent().unwrap())?;
         }
         "mergePortable" => {
             ensure!(
@@ -782,6 +784,19 @@ fn router(s: Shared) -> Router {
         .with_state(s)
 }
 
+/// Show a folder or a page of this app in the program the system uses for it.
+fn show(target: impl AsRef<std::ffi::OsStr>) -> Result<()> {
+    let child = explorer()?.arg(target).spawn()?;
+    #[cfg(windows)]
+    drop(child);
+    // Linux keeps a finished program on its list until someone asks for it.
+    #[cfg(not(windows))]
+    std::thread::spawn(move || {
+        let mut child = child;
+        child.wait()
+    });
+    Ok(())
+}
 fn explorer() -> Result<Command> {
     #[cfg(windows)]
     {
@@ -796,7 +811,62 @@ fn explorer() -> Result<Command> {
         Ok(Command::new(dir.join("explorer.exe")))
     }
     #[cfg(not(windows))]
-    Ok(Command::new("explorer.exe"))
+    {
+        use std::process::Stdio;
+        let path = DiskPath::new("/usr/bin/xdg-open");
+        let mut cmd = Command::new(if path.is_file() {
+            path
+        } else {
+            DiskPath::new("xdg-open")
+        });
+        // Browsers write messages there. The app window reads our output.
+        cmd.stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null());
+        Ok(cmd)
+    }
+}
+
+/// Settings stay beside the program, so a copied folder keeps them. A program
+/// that is installed for everyone on a Linux PC uses a folder of the user.
+fn profile_folder(folder: &DiskPath) -> Result<PathBuf> {
+    #[cfg(not(windows))]
+    {
+        use rustix::fs::{Access, access};
+        let shared = ["/usr", "/opt"].iter().any(|dir| folder.starts_with(dir));
+        if shared || access(folder, Access::WRITE_OK).is_err() {
+            let data = std::env::var_os("XDG_DATA_HOME")
+                .map(PathBuf::from)
+                .filter(|path| path.is_absolute())
+                .or_else(|| Some(std::env::home_dir()?.join(".local/share")))
+                .context("Unknown home folder")?;
+            private_folder(&data)?;
+            return Ok(data.canonicalize()?.join("offnet-vault"));
+        }
+    }
+    Ok(folder.to_owned())
+}
+fn private_folder(path: &DiskPath) -> Result<()> {
+    let mut folder = fs::DirBuilder::new();
+    folder.recursive(true);
+    #[cfg(not(windows))]
+    std::os::unix::fs::DirBuilderExt::mode(&mut folder, 0o700);
+    Ok(folder.create(path)?)
+}
+/// Ctrl+C. On Linux also a closed terminal, or a PC that shuts down.
+async fn interrupted() {
+    #[cfg(not(windows))]
+    {
+        use tokio::signal::unix::{SignalKind, signal};
+        if let (Ok(mut end), Ok(mut gone)) = (
+            signal(SignalKind::terminate()),
+            signal(SignalKind::hangup()),
+        ) {
+            tokio::select! {_=tokio::signal::ctrl_c()=>{},_=end.recv()=>{},_=gone.recv()=>{}}
+            return;
+        }
+    }
+    let _ = tokio::signal::ctrl_c().await;
 }
 
 fn locate(exe: &DiskPath, explicit: Option<String>) -> Result<(PathBuf, bool)> {
@@ -820,7 +890,7 @@ fn locate(exe: &DiskPath, explicit: Option<String>) -> Result<(PathBuf, bool)> {
     let root = drive::select(
         backup::drives()
             .into_iter()
-            .map(|letter| PathBuf::from(format!(r"{letter}:\OfflineVault")))
+            .map(|drive| backup::drive_path(&drive).join("OfflineVault"))
             .filter(|p| legacy(p)),
     )?;
     // Always compare auto-detected legacy locations with this profile's last
@@ -893,14 +963,15 @@ async fn main() -> Result<ExitCode> {
     let scratch = temporary
         .then(|| tempfile::Builder::new().prefix("ov-reader-").tempdir())
         .transpose()?;
+    let settings = profile_folder(folder)?;
     let standalone_preview = preview
         && !temporary
         && dir.is_none()
         && location.is_none()
-        && !folder.join("State/vault.sqlite").try_exists()?;
+        && !settings.join("State/vault.sqlite").try_exists()?;
     let state = location
         .or_else(|| scratch.as_ref().map(|d| d.path().to_owned()))
-        .unwrap_or_else(|| folder.join(if preview { "PreviewState" } else { "State" }));
+        .unwrap_or_else(|| settings.join(if preview { "PreviewState" } else { "State" }));
     #[cfg(windows)]
     let profile = reconnect::Profile::new(&state, dir.as_deref(), preview, setup_requested)?;
     let addr = (Ipv4Addr::LOCALHOST, port);
@@ -909,9 +980,7 @@ async fn main() -> Result<ExitCode> {
         Err(e) if e.kind() == std::io::ErrorKind::AddrInUse && (open || default_open) => {
             #[cfg(windows)]
             if let Ok(_owner) = profile.verify(port) {
-                explorer()?
-                    .arg(format!("http://127.0.0.1:{port}"))
-                    .spawn()?;
+                show(format!("http://127.0.0.1:{port}"))?;
                 return Ok(ExitCode::SUCCESS);
             }
             eprintln!(
@@ -925,7 +994,7 @@ async fn main() -> Result<ExitCode> {
         browser_access::check_output()?;
     }
     let origin = format!("http://{}", listener.local_addr()?);
-    fs::create_dir_all(&state)?;
+    private_folder(&state)?;
     let instance = fs::OpenOptions::new()
         .write(true)
         .create(true)
@@ -934,7 +1003,7 @@ async fn main() -> Result<ExitCode> {
     fs2::FileExt::try_lock_exclusive(&instance).context("This library state is already open")?;
     let session = Arc::new(setup::Session::new(state, origin.clone()));
     let app = if standalone_preview {
-        let regular = setup::Session::new(folder.join("State"), origin.clone());
+        let regular = setup::Session::new(settings.join("State"), origin.clone());
         let (root, subdir) = regular.preview_path()?;
         let profile = session.state.join(subdir);
         catalog::plain(&session.state.join("Vaults"))?;
@@ -995,11 +1064,11 @@ async fn main() -> Result<ExitCode> {
         browser_access::wrap(browser_session::wrap(app), &origin)?
     };
     if open || default_open {
-        explorer()?.arg(&origin).spawn()?;
+        show(&origin)?;
     }
     axum::serve(listener, app)
         .with_graceful_shutdown(async move {
-            tokio::select! {_=session.exit.notified()=>{},_=tokio::signal::ctrl_c()=>{}}
+            tokio::select! {_=session.exit.notified()=>{},_=interrupted()=>{}}
             #[cfg(windows)]
             drop(registration);
             *session.closing.lock().unwrap() = true;
