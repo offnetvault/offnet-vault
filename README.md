@@ -47,6 +47,7 @@ The window needs WebKitGTK 4.1. The `.deb` file brings it along. Otherwise the a
 ## First steps
 
 1. **Windows:** extract the whole ZIP, then open **OffNet Vault.exe**. With the Setup file, choose **Install**, then **Open now**.
+
    **Linux:** open the `.deb` file and choose **Install**, then open OffNet Vault from the app menu. With the `.tar.gz` file, unpack the whole folder and open **offnet-vault** in it.
 2. Choose **Create a Vault** and pick a new folder for your library.
 3. Open **Help me choose** and start with something small.
