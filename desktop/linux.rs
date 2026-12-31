@@ -24,6 +24,8 @@ mod library;
 mod tests;
 
 const LIMIT: Duration = Duration::from_secs(5);
+const DARK: Color = Color(5.0 / 255.0, 6.0 / 255.0, 7.0 / 255.0, 1.0);
+const WHITE: Color = Color(1.0, 1.0, 1.0, 1.0);
 const NO_DESKTOP: &str = "OffNet Vault could not open a window here. For the browser edition, open a terminal in this folder and enter  ./offnet-vault --browser";
 const MISSING: &str = "OffNet Vault needs WebKitGTK 4.1 for its window. This system does not have it yet. Enter one of these lines in a terminal, then open Vault again.\n\nUbuntu, Mint, Debian:  sudo apt install libwebkit2gtk-4.1-0\nFedora:  sudo dnf install webkit2gtk4.1\nArch:  sudo pacman -S webkit2gtk-4.1\nopenSUSE:  sudo zypper install libwebkit2gtk-4_1-0\n\nYou can also use the browser edition without it. Open a terminal in the Vault folder and enter  ./offnet-vault --browser";
 
@@ -141,8 +143,13 @@ unsafe extern "C" fn decide(_: Object, decision: Object, kind: c_int, data: Obje
 }
 // WebKit does not say above whether a book opens in its frame. It never
 // replaces the app itself.
-unsafe extern "C" fn loading(view: Object, _: c_int, data: Object) {
+unsafe extern "C" fn loading(view: Object, step: c_int, data: Object) {
     let w = window(data);
+    // 3 is WEBKIT_LOAD_FINISHED. The app has painted itself now. Many books
+    // have black text and no color behind it, so from here on that is white.
+    if step == 3 {
+        w.paper(&WHITE);
+    }
     let uri = read(unsafe { (w.webkit.webkit_web_view_get_uri)(view) });
     if !uri.is_empty() && !navigation_allowed(&w.root, &uri, false) {
         let root = text(&w.root);
@@ -389,7 +396,13 @@ impl Window {
         }
         Ok(())
     }
+    // What a page without a background of its own is painted on.
+    fn paper(&self, color: &Color) {
+        unsafe { (self.webkit.webkit_web_view_set_background_color)(self.view, color) };
+    }
     fn open(&self) {
+        // No white flash while the app loads.
+        self.paper(&DARK);
         let root = text(&self.root);
         unsafe { (self.webkit.webkit_web_view_load_uri)(self.view, root.as_ptr()) };
     }
@@ -490,12 +503,15 @@ pub fn explain(e: &anyhow::Error) {
 }
 
 // WebKit can lock its page process into a sandbox. Some systems do not let
-// programs do that, and then WebKit would only stop. Try a harmless one first.
+// programs do that, and then WebKit would only stop. Try a harmless one first,
+// with the device folders that WebKit needs in it.
 fn sandbox() -> bool {
+    let devices = ["block", "bus", "class", "dev", "devices"].map(|name| format!("/sys/{name}"));
     std::env::var("DISPLAY").map_or(true, |name| screen_file(&name).is_some_and(|f| f.exists()))
         && Path::new("/usr/bin/xdg-dbus-proxy").is_file()
         && Command::new("/usr/bin/bwrap")
             .args(["--ro-bind", "/", "/", "--dev", "/dev", "--proc", "/proc"])
+            .args(devices.iter().flat_map(|path| ["--ro-bind", path, path]))
             .args(["--unshare-all", "--die-with-parent", "/usr/bin/true"])
             .stdin(Stdio::null())
             .stdout(Stdio::null())
@@ -543,8 +559,6 @@ unsafe fn create_view(gtk: &Gtk, kit: &WebKit) -> Result<(Object, Object)> {
         // Graphics drivers are the usual reason for an empty WebKit window on
         // Linux. The app has no 3D or video, so it draws without them.
         (kit.webkit_settings_set_hardware_acceleration_policy)(settings, 2);
-        let dark = Color(5.0 / 255.0, 6.0 / 255.0, 7.0 / 255.0, 1.0);
-        (kit.webkit_web_view_set_background_color)(view, &dark);
         (gtk.gtk_widget_set_size_request)(view, 400, 440);
         Ok((context, view))
     }

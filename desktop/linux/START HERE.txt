@@ -1,0 +1,89 @@
+OFFNET VAULT {version}  /  START HERE  /  LINUX
+
+OffNet Vault helps you find, save and use AI models, books and tools
+without the internet. It starts Offline. Nothing downloads until you
+review it and approve it.
+
+WHAT YOU NEED
+- A 64-bit PC (x86-64) with Ubuntu 22.04, Linux Mint 21, Debian 12,
+  Fedora 36 or newer. Other systems of the same age should work too.
+- WebKitGTK 4.1 for the window. Many systems already have it. If it is
+  missing, Vault shows the line that installs it.
+- Space for what you save. Books and models can be many gigabytes.
+
+THE FIRST TIME
+1. The .deb file, for Ubuntu, Mint and Debian: open it with the software
+   app and choose Install. Or enter this in a terminal in the folder with
+   the file:
+     sudo apt install ./OffNet-Vault-{version}-Linux-x64.deb
+   Then open OffNet Vault from the app menu.
+   The .tar.gz file, for every system: unpack the whole folder somewhere
+   in your home folder and open offnet-vault in it. Keep the App folder
+   beside it. To add Vault to your app menu, open a terminal in the folder
+   and enter  ./add-to-menu.sh
+2. Choose Create a Vault and pick a new folder for your library. Keep
+   it outside the program folder. Already have a Vault? Pick its folder
+   and Vault offers to open it. Nothing in it has to be deleted.
+3. Your library starts empty. Open Download & Store or Help me choose.
+4. Pick something small first. Read where it comes from and its size.
+5. To download, switch from Offline to Online, then approve the files.
+6. Switch back to Offline when it finishes. Your items stay available.
+Changed your mind? Pause the download, then choose Cancel in Downloads. It
+asks first, then deletes what was saved so far.
+
+SEE WHAT IS NEWER
+Open Settings, then Newer versions. Switch to Online and choose Check for
+newer versions.
+Green means there is a newer version of something you saved. A thumbs up
+means yours is up to date. Get new version shows the source, size and
+folder before you approve. The copy you have stays where it is.
+
+WHERE TO GET IT
+Get Vault only from the project's own GitHub page and compare the SHA-256
+value there. If a friend gave you this copy, ask for the link to that page.
+If anything does not match, or you are unsure, do not run it.
+To see the value of a file, enter  sha256sum  and the file name.
+
+MOVING TO A NEWER VERSION OF VAULT
+Your library is a separate folder and stays where it is.
+1. Finish or pause downloads, then close Vault.
+2. The .deb file: install the new one the same way. Your settings stay.
+   The .tar.gz file: unpack the new version beside the old one. Before you
+   open it, copy the App/State folder, and App/PreviewState if there is
+   one, from the old version into the App folder of the new one.
+   This brings your settings, favorites, queue and the items you added.
+   Then enter  ./add-to-menu.sh  again if you use the app menu.
+   Opened the new version first? Close it, rename its App/State folder
+   and copy the old App/State there. Items you added are listed again.
+3. Open the new version and check your library. Use only one version at a
+   time.
+
+REMOVING IT
+Close Vault first. Your library folder is never removed for you.
+The .deb file:  sudo apt remove offnet-vault
+The .tar.gz file: enter  ./add-to-menu.sh --remove  if you added it to the
+app menu, then move the program folder away.
+Your settings stay in ~/.local/share/offnet-vault for the .deb file, and
+in App/State for the .tar.gz file. Keep them if you may come back.
+
+GOOD TO KNOW
+- No account is needed. Vault does not send usage reports.
+- Never start Vault with sudo. It does not need administrator rights.
+- A checksum shows a file arrived intact. It does not prove it is safe.
+- Vault is not a backup. Keep a second copy of anything important.
+- Downloaded models and books have their own licenses.
+- To choose a different library, right-click Vault in the app menu and
+  pick Choose another library, or enter  ./offnet-vault --setup
+- To look around without downloads, enter  ./offnet-vault --preview
+- If the window will not open, enter  ./offnet-vault --browser  in a
+  terminal. It uses your browser and shows a temporary password. Never
+  type the password of your Linux account there.
+- Installed the .deb file? Leave out the  ./  in these lines.
+- On Linux, Vault does not show drive health and does not scan for
+  viruses.
+
+OffNet Vault is free software under the GNU GPL, version 3 or any later
+version. It comes with no warranty. The full text is in LICENSE.txt.
+Included software is listed in App/COPYING and App/THIRD-PARTY-NOTICES.txt.
+
+The full guide is in the app. Choose the question mark at the top.

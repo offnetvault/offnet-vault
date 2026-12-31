@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-20 -20 40 40" width="256" height="256">
+  <!-- The same shape and colors as ring() in desktop/build.rs. -->
+  <rect x="-19.48" y="-19.48" width="38.96" height="38.96" rx="6.48" fill="#151311"/>
+  <circle r="10.5" fill="none" stroke="#f3b26d" stroke-width="5.8"/>
+  <path d="M-7.53 12.39 7.53-12.39" stroke="#151311" stroke-width="2.5"/>
+</svg>

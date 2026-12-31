@@ -8,10 +8,18 @@ import sqlite3
 import stat
 import sys
 import tempfile
-import _winapi
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from setup import EXE, PROJECT, choice, confirm, service
+from program import EXE, KIT, PROJECT, SERVICE, WINDOWS
+from setup import choice, confirm, service
+
+
+def redirect(name, folder):
+    if WINDOWS:
+        import _winapi
+        _winapi.CreateJunction(str(folder), str(name))
+    else:
+        name.symlink_to(folder)
 
 
 def forget_location(temp, exe):
@@ -62,7 +70,7 @@ def forget_location(temp, exe):
         moved.rename(record)
         token = ask()
         record.rename(moved)
-        shutil.copy2(moved, record)  # Same bytes and timestamp, different Windows file ID.
+        shutil.copy2(moved, record)  # Same bytes and timestamp, but another file.
         call('setup', approve(token), key, 400)
         assert record.read_bytes() == original
         moved.replace(record)
@@ -76,12 +84,13 @@ def forget_location(temp, exe):
             assert not call('setup')['canForget']
             call('setup', review, key, 400)
         finally:
-            record.chmod(stat.S_IWRITE)
-        token = ask()
-        with record.open('rb') as locked:
+            record.chmod(stat.S_IREAD | stat.S_IWRITE)
+        if WINDOWS:
+            token = ask()
+            with record.open('rb') as locked:
+                call('setup', approve(token), key, 400)
+                assert locked.read() == original
             call('setup', approve(token), key, 400)
-            assert locked.read() == original
-        call('setup', approve(token), key, 400)
         token = ask()
         os.link(record, moved)
         assert not call('setup')['canForget']
@@ -90,14 +99,14 @@ def forget_location(temp, exe):
         moved.unlink()
         token = ask()
         record.rename(moved)
-        _winapi.CreateJunction(str(vault),str(record))
+        redirect(record, vault)
         try:
             assert not call('setup')['canForget']
             call('setup', approve(token), key, 400)
-            assert record.is_junction()
+            assert record.is_dir() and record.resolve() == vault
             assert (record/'unfinished.part').read_bytes()==b'partial'
         finally:
-            record.rmdir()
+            record.rmdir() if WINDOWS else record.unlink()
             moved.rename(record)
         for bad in [b'broken',original+b' '*4096,json.dumps(dict(entry,id='../invalid')).encode(),
                     json.dumps(dict(entry,path=r'\\invalid\share')).encode(),
@@ -255,9 +264,9 @@ def legacy_location(temp, exe):
     shutil.copyfile(PROJECT/'assets/catalog.json', library/'Kit/catalog.json')
     app = library/'App'
     app.mkdir()
-    binary = app/'OffNetVault.exe'
-    shutil.copyfile(exe, binary)
-    for line in (PROJECT/'native/runtime.sha256').read_text().splitlines():
+    binary = app/SERVICE
+    shutil.copy(exe, binary)
+    for line in (PROJECT/'native/runtime.sha256').read_text().splitlines() if WINDOWS else ():
         name = line.split()[1]
         shutil.copyfile(exe.with_name(name), app/name)
     with service(library, '--root', library, exe=binary) as (call, _):
@@ -290,9 +299,7 @@ def legacy_location(temp, exe):
 if __name__ == '__main__':
     source = EXE
     if sys.argv[1:] == ['--kit']:
-        import tomllib
-        version = tomllib.loads((PROJECT/'Cargo.toml').read_text())['package']['version']
-        source = PROJECT/'dist'/f'OffNet-Vault-{version}-Windows-x64/App/OffNetVault.exe'
+        source = KIT/SERVICE
     with tempfile.TemporaryDirectory(prefix='vault-privacy-') as folder:
         root = Path(folder).resolve()
         first_start(root, source)

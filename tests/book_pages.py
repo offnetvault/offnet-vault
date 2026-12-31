@@ -4,13 +4,16 @@ The real service reads the book and prepares its pages. A hidden browser shows
 them with the page rules of the service. The "website" is a listener on
 127.0.0.2, so nothing leaves this PC. The desktop window has a second lock
 against outside addresses. This test uses an ordinary browser without it.
+On Linux the book opens in the real window. `tests/linux_windows.py` starts that.
 
 usage: python tests/book_pages.py [--kit]
+       python tests/book_pages.py --window PROGRAM   the window tests on Linux
 """
 from collections import defaultdict
 import hashlib
 import http.server
 import json
+import os
 from pathlib import Path
 import shutil
 import socket
@@ -32,9 +35,6 @@ BOOK = 'Library/devdocs_en_git_2026-10.zim'
 PROGRAM = PROJECT/'target/release/offnet-vault.exe'
 if '--kit' in sys.argv:
     PROGRAM, = (PROJECT/'dist').glob('OffNet-Vault-*-Windows-x64/App/OffNetVault.exe')
-BROWSER = next(p for p in (Path(folder)/name for folder in (r'C:\Program Files (x86)', r'C:\Program Files')
-                           for name in (r'Microsoft\Edge\Application\msedge.exe', r'Google\Chrome\Application\chrome.exe'))
-               if p.is_file())
 PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/>{}</svg>'
 
 
@@ -177,7 +177,13 @@ all.forEach((f,i)=>{const d=f.contentDocument,w=f.contentWindow;if(!d){seen[name
 const p=d.querySelector('#text');seen[names[i]]={kind:d.contentType,text:d.contentType==='image/svg+xml'||d.documentElement.textContent.includes('Some text'),
 body:d.body&&w.getComputedStyle(d.body).color,paragraph:p&&w.getComputedStyle(p).color,pictures:[...d.images].map(i=>i.naturalWidth),
 drawn:[...d.querySelectorAll('image')].map(i=>i.getAttribute('href'))}});
-await fetch('/seen',{method:'POST',body:JSON.stringify(seen)})})'''
+%s})'''
+
+
+def browser():
+    return next(p for p in (Path(folder)/name for folder in (r'C:\Program Files (x86)', r'C:\Program Files')
+                            for name in (r'Microsoft\Edge\Application\msedge.exe', r'Google\Chrome\Application\chrome.exe'))
+                if p.is_file())
 
 
 def show(names, book, fetch):
@@ -204,7 +210,8 @@ def show(names, book, fetch):
         def do_GET(self):
             origin = f'http://127.0.0.1:{self.server.server_address[1]}'
             if self.path == '/look.js':
-                return self.reply(200, [('Content-Type', 'text/javascript')], (LOOK % (json.dumps(names), book)).encode())
+                return self.reply(200, [('Content-Type', 'text/javascript')], (LOOK % (
+                    json.dumps(names), book, "await fetch('/seen',{method:'POST',body:JSON.stringify(seen)})")).encode())
             asked.append((self.headers['Sec-Fetch-Dest'], self.path))
             code, headers, body = fetch(self.path, self.headers['Sec-Fetch-Dest'], origin)
             if self.path == '/':
@@ -215,7 +222,7 @@ def show(names, book, fetch):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory(prefix='offnet-vault-browser-', ignore_cleanup_errors=True) as profile:
         child = subprocess.Popen(
-            f'"{BROWSER}" --headless=new --mute-audio --no-first-run --disable-component-update --disable-sync --disable-default-apps '
+            f'"{browser()}" --headless=new --mute-audio --no-first-run --disable-component-update --disable-sync --disable-default-apps '
             f'--disable-extensions "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1, EXCLUDE 127.0.0.2" "--user-data-dir={profile}" '
             f'http://127.0.0.1:{server.server_address[1]}/',
             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
@@ -229,17 +236,43 @@ def show(names, book, fetch):
     return seen, asked
 
 
+def library(root, hostile):
+    (root/'Kit').mkdir(parents=True)
+    shutil.copyfile(PROJECT/'assets/catalog.json', root/'Kit/catalog.json')
+    size = next(f['size'] for item in json.loads((root/'Kit/catalog.json').read_text(encoding='utf8'))['items']
+                for f in item['files'] if f['path'] == BOOK)
+    write_book(root/BOOK, size, {**NORMAL, **{'pages/'+name: page for name, page in hostile.items()}})
+
+
+def window(program):
+    websites = defaultdict(Website)
+    hostile = tricks(lambda name: websites[name].open())
+    names = ['normal.html', *(name for name in hostile if name != 'list.m3u8')]
+    with tempfile.TemporaryDirectory(prefix='offnet-vault-book-') as folder:
+        library(Path(folder), hostile)
+        steps = [
+            "(()=>{const book=catalog.items.find(i=>i.files[0].path===%s).id;%s;return true})()" % (
+                json.dumps(BOOK), LOOK.replace("'/book/%s/", "'/book/'+book+'/") % (json.dumps(names), 'window.seen=seen')),
+            '''(()=>{if(!window.seen)return false;const n=seen['normal.html'],d=seen['drawing & more.svg'];
+if(n.body!=='rgb(1, 2, 3)'||n.paragraph!=='rgb(4, 5, 6)'||n.pictures.join()!=='3,40')return 'The normal page '+JSON.stringify(n);
+const empty=Object.keys(seen).filter(name=>name!=='frames.html'&&!seen[name]?.text);
+return empty.length?'No text in '+empty:d.kind==='image/svg+xml'&&d.drawn.length===1||'The drawing '+JSON.stringify(d)})()''',
+        ]
+        (Path(folder)/'steps.json').write_text(json.dumps(steps))
+        subprocess.run([program, '--ignored', '--exact', 'linux::tests::follow_prepared_steps'], check=True, timeout=90,
+                       env={**os.environ, 'OFFNET_VAULT_STEPS': folder})
+    found = {name: sorted(set(website.visits)) for name, website in websites.items() if website.visits}
+    assert not found, ('Book pages contacted a website', found)
+    print(len(names), 'book pages opened in the window. Nothing contacted the website')
+
+
 def main():
     websites, control = defaultdict(Website), Website()
     hostile = tricks(lambda name: websites[name].open())
     with tempfile.TemporaryDirectory(prefix='offnet-vault-book-', ignore_cleanup_errors=True) as folder:
         temp = Path(folder)
         root = temp/'library'
-        (root/'Kit').mkdir(parents=True)
-        shutil.copyfile(PROJECT/'assets/catalog.json', root/'Kit/catalog.json')
-        size = next(f['size'] for item in json.loads((PROJECT/'assets/catalog.json').read_text(encoding='utf8'))['items']
-                    for f in item['files'] if f['path'] == BOOK)
-        write_book(root/BOOK, size, {**NORMAL, **{'pages/'+name: page for name, page in hostile.items()}})
+        library(root, hostile)
         with socket.socket() as free:
             free.bind(('127.0.0.1', 0))
             port = free.getsockname()[1]
@@ -299,4 +332,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:2] == ['--window']:
+        window(sys.argv[2])
+    else:
+        main()

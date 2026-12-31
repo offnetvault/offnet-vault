@@ -2,6 +2,7 @@
 //! Here a drive is a folder where people keep files. Its number comes from the
 //! ID of the file system, so it stays the same after a restart or in another
 //! USB port. Device numbers do not.
+use anyhow::{Context, Result, ensure};
 use std::{
     ffi::OsString,
     fs::{self, File},
@@ -246,20 +247,28 @@ const REMOTE: &[&str] = &[
     "smb3",
     "smbfs",
 ];
-/// False for folders of another computer. The folder does not have to exist.
-pub(crate) fn local(path: &Path) -> bool {
+/// A folder of this PC that is still there after a restart. It does not have to
+/// exist yet.
+pub(crate) fn check(path: &Path) -> Result<()> {
     let table = mounts();
-    let mount = table
+    let kind = table
         .iter()
         .filter(|m| path.starts_with(&m.path))
-        .max_by_key(|m| m.path.components().count());
-    mount.is_some_and(|m| {
-        let kind = m.kind.strip_prefix("fuse.").unwrap_or(&m.kind);
+        .max_by_key(|m| m.path.components().count())
+        .map(|m| m.kind.strip_prefix("fuse.").unwrap_or(&m.kind))
+        .context("Choose a connected local drive.")?;
+    ensure!(
         !REMOTE.contains(&kind)
             && !["sshfs", "rclone", "gvfs", "s3fs", "curlftpfs"]
                 .iter()
-                .any(|name| kind.starts_with(name))
-    })
+                .any(|name| kind.starts_with(name)),
+        "Choose a drive of this PC. Network folders are not supported."
+    );
+    ensure!(
+        !["tmpfs", "ramfs", "devtmpfs", "proc", "sysfs"].contains(&kind),
+        "Choose another folder. This one is only kept in memory and is empty after a restart."
+    );
+    Ok(())
 }
 /// These answer from memory even when a program asks for the disk itself.
 pub(crate) fn reads_directly(file: &File) -> bool {
@@ -354,9 +363,12 @@ broken line\n";
         }
     }
     #[test]
-    fn temporary_folder_is_local() {
-        assert!(local(&std::env::temp_dir().join("not there yet")));
-        assert!(!local(Path::new("relative")));
+    fn only_folders_that_stay() {
+        let here = Path::new(env!("CARGO_MANIFEST_DIR"));
+        check(&here.join("not there yet")).unwrap();
+        for path in ["relative", "/proc/new", "/sys/new", "/dev/shm/new"] {
+            assert!(check(Path::new(path)).is_err(), "{path}");
+        }
     }
     #[test]
     fn odd_bytes_in_names_survive() {

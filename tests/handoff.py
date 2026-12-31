@@ -11,18 +11,17 @@ import urllib.request
 import sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from browser_access import browser_client
+from program import EXE, PROJECT as project, QUIET
 
-project=pathlib.Path(__file__).resolve().parents[1]
-exe=project/'target'/'release'/'offnet-vault.exe'
 client=None
 
 def run(folder, check):
     with socket.socket() as port:
         port.bind(('127.0.0.1',0))
         origin='http://127.0.0.1:'+str(port.getsockname()[1])
-    proc=subprocess.Popen([exe,'--preview','--port',origin.rsplit(':',1)[1],
+    proc=subprocess.Popen([EXE,'--preview','--port',origin.rsplit(':',1)[1],
         '--root',folder/'root','--state',folder/'settings'],
-        stdout=subprocess.PIPE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        stdout=subprocess.PIPE,**QUIET)
     client=browser_client(proc,origin)
     def get(name):
         with client.open(origin+'/api/'+name,timeout=5) as r:

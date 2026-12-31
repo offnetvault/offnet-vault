@@ -1,4 +1,4 @@
-"""Two fresh Windows Vaults under one app. Only disposable data and loopback."""
+"""Two fresh Vaults under one app. Only disposable data and loopback."""
 from pathlib import Path
 import sys
 import tempfile

@@ -1,0 +1,20 @@
+[Desktop Entry]
+Type=Application
+Name=OffNet Vault
+GenericName=Offline library
+Comment=Find, save and use AI models, books and tools without the internet
+Exec=offnet-vault
+Icon=offnet-vault
+Terminal=false
+Categories=Utility;
+Keywords=offline;library;AI;models;books;Wikipedia;maps;
+StartupWMClass=offnet-vault
+Actions=setup;preview;
+
+[Desktop Action setup]
+Name=Choose another library
+Exec=offnet-vault --setup
+
+[Desktop Action preview]
+Name=Offline preview
+Exec=offnet-vault --preview

@@ -12,10 +12,11 @@ import urllib.request
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from desktop_session import local_client
 from browser_access import read_prompt, credential
-from setup import EXE, PROJECT, choice, confirm
+from program import EXE, KIT, PROJECT, QUIET, SERVICE
+from setup import choice, confirm
 
 HEADER = "X-Vault-Session"
-PROGRAM = PROJECT/"dist/OffNet-Vault-0.49.1-Windows-x64/App/OffNetVault.exe" if "--kit" in sys.argv else EXE
+PROGRAM = KIT/SERVICE if "--kit" in sys.argv else EXE
 
 
 def reader_boundaries(client, origin):
@@ -44,8 +45,7 @@ def reader_boundaries(client, origin):
 @contextmanager
 def browser(temp, *args, port=0):
     with subprocess.Popen([PROGRAM, "--state", temp/"state", "--port", str(port), *args],
-                          cwd=temp, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                          creationflags=subprocess.CREATE_NO_WINDOW) as child:
+                          cwd=temp, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, **QUIET) as child:
         try:
             origin, password = read_prompt(child)
             assert re.fullmatch(r"http://127\.0\.0\.1:[0-9]+",origin)
@@ -113,14 +113,13 @@ def exercise(temp):
         result, reply_marker = send(route, quit, key=key, session=marker)
         assert result["ok"] and reply_marker == marker
 
-    # Windows must refuse file output before creating a profile or printing a password.
+    # The service must refuse file output before creating a profile or printing a password.
     redirected = temp/"output.txt"
     state = temp/"redirected-state"
     with redirected.open("xb") as out:
         failed = subprocess.run([PROGRAM, "--setup", "--port", "0", "--state", state],
                                 cwd=temp, stdin=subprocess.DEVNULL, stdout=out,
-                                stderr=subprocess.PIPE, timeout=12,
-                                creationflags=subprocess.CREATE_NO_WINDOW)
+                                stderr=subprocess.PIPE, timeout=12, **QUIET)
     assert failed.returncode and b"without redirecting output" in failed.stderr
     assert not redirected.stat().st_size and not state.exists()
     with browser(temp, "--setup") as (send, port, first):

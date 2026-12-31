@@ -5,7 +5,7 @@ import sys
 import tomllib
 
 PROJECT = Path(__file__).resolve().parents[1]
-TESTS = ['tests/setup.py', 'tests/browser_session.py', 'tests/welcome_ui.py', 'tests/window_access.py']
+TESTS = ['tests/welcome_ui.py']
 WRITTEN = ['desktop/START HERE.txt', 'QUICKSTART.txt', 'CHANGELOG.md', 'frontend/releases.js']
 
 

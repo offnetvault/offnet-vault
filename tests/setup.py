@@ -9,19 +9,18 @@ import urllib.request
 from contextlib import contextmanager
 from pathlib import Path
 
-PROJECT = Path(__file__).resolve().parents[1]
-EXE = PROJECT / "target/release/offnet-vault.exe"
-if str(PROJECT/"tests") not in sys.path:
-    sys.path.insert(0, str(PROJECT/"tests"))
+TESTS = str(Path(__file__).resolve().parent)
+if TESTS not in sys.path:
+    sys.path.insert(0, TESTS)
 from desktop_session import begin, local_client
+from program import EXE, KIT, PROJECT, QUIET, SERVICE, VERSION, WINDOWS
 
 
 @contextmanager
-def service(temp, *extra, exe=EXE, default=False, errors=None, expected="0.49.1"):
+def service(temp, *extra, exe=EXE, default=False, errors=None, expected=VERSION):
     state=[] if default else ["--state",temp/"profiles"]
     with subprocess.Popen([exe, "--desktop-host", *state, *extra],
-            cwd=temp, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True,
-            creationflags=subprocess.CREATE_NO_WINDOW) as proc:
+            cwd=temp, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=errors, text=True, **QUIET) as proc:
         try:
             access = begin(proc, expected)
             ready = proc.stdout.readline().strip().split()
@@ -80,9 +79,14 @@ def run(temp,exe=EXE):
         call("setup",choice(first),status=403)
         assert not first.exists()
         assert other.name in call("setup",dict(action="browse",path=str(temp)),key)["folders"]
+        if WINDOWS:
+            unusual=[temp.drive+"\\",r"\\invalid\share\bad",str(temp)+"\\bad.",temp/"nested:stream"]
+        else:
+            (temp/"elsewhere").symlink_to(temp/"Taken")
+            unusual=["/","relative/folder","//"+str(temp)+"/bad",f"{temp}/./bad",f"{temp}/bad/",f"{temp}/bad\nname",
+                     temp/"elsewhere"/"new","/proc/bad","/dev/shm/bad","/var/../bad"]
         for path in [other, temp/"profiles"/"new",temp/"OffNetVault-Backup",temp/"OfflineVault-Backup",
-                     temp/".."/"unsafe",temp.drive+"\\",r"\\invalid\share\bad",str(temp)+"\\bad.",
-                     temp/"nonexistent"/"new",temp/"nested:stream"]:
+                     temp/".."/"unsafe",temp/"nonexistent"/"new",*unusual]:
             call("setup",choice(path),key,400)
         call("setup",choice(other,"open"),key,400)
         # Nobody should empty a folder because of this message.
@@ -196,9 +200,8 @@ if __name__=="__main__":
     with tempfile.TemporaryDirectory(prefix="vault-first-") as folder:
         temp=Path(folder).resolve()
         if "--kit" in sys.argv:
-            folder=PROJECT/"dist/OffNet-Vault-0.49.1-Windows-x64/App"
-            shutil.copytree(folder,temp/"App")
-            exe=temp/"App/OffNetVault.exe"
+            shutil.copytree(KIT,temp/"App")
+            exe=temp/"App"/SERVICE
             vault=temp/"OffNetVault"
             with service(temp,exe=exe,default=True) as (call,_):
                 key=call("setup")["key"]

@@ -1,10 +1,15 @@
 """Run the local test suites side by side. No downloads, real libraries or settings.
 
+Windows runs everything. The pages, the notices and most rules are the same files
+on Linux, so Linux runs the parts that depend on the system: the Rust code, the
+service and the window.
+
 usage: python tests/run_all.py          tests for the source and release build
        python tests/run_all.py --kit    tests for the finished files in dist
 """
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+import os
 import shlex
 import subprocess
 import sys
@@ -21,11 +26,12 @@ def python(*names):
     return ['python -I -B '+name for name in names]
 
 
+# Cargo holds a build lock, so these run one after another.
+RUST = (1, ['cargo fmt --check', 'cargo fmt --check '+DESKTOP, CARGO.format('test'), CARGO.format('test')+DESKTOP,
+            CARGO.format('clippy')+'--all-targets -- -D warnings',
+            CARGO.format('clippy')+DESKTOP+'--all-targets -- -D warnings'])
 SOURCE = [
-    # Cargo holds a build lock, so these run one after another.
-    (1, ['cargo fmt --check', 'cargo fmt --check '+DESKTOP, CARGO.format('test'), CARGO.format('test')+DESKTOP,
-         CARGO.format('clippy')+'--all-targets -- -D warnings',
-         CARGO.format('clippy')+DESKTOP+'--all-targets -- -D warnings']),
+    RUST,
     (6, ['node --check '+p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'frontend').glob('*.js'))]
         + ['node '+p.relative_to(ROOT).as_posix() for p in sorted((ROOT/'tests').glob('*.cjs'))
            if p.name != 'page_system.cjs']
@@ -48,13 +54,27 @@ KIT = [
         + ['node tests/releases.cjs --kit']),
     (1, python('tests/browser_start.py --kit')),
 ]
+LINUX = [
+    RUST,
+    (6, python(*('tests/'+n+'.py' for n in ('smoke', 'privacy', 'setup', 'window_access', 'browser_session',
+                                           'vault_isolation', 'handoff')))),
+    (1, python('tests/linux_windows.py')),
+]
+LINUX_KIT = [
+    (5, python('tests/privacy.py --kit', 'tests/setup.py --kit', 'tests/window_access.py --kit',
+               'tests/browser_session.py --kit')),
+    (1, python('tests/linux_windows.py --kit')),
+]
 
 
 def run(command):
     start = time.monotonic()
     log = LOGS/(''.join(c if c.isalnum() else '_' for c in command)[-70:]+'.log')
     with log.open('wb') as out:
-        code = subprocess.run(shlex.split(command), cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out,
+        words = shlex.split(command)
+        if words[0] == 'python':
+            words[0] = sys.executable
+        code = subprocess.run(words, cwd=ROOT, stdin=subprocess.DEVNULL, stdout=out,
                               stderr=subprocess.STDOUT).returncode
     return command, code, time.monotonic()-start, log
 
@@ -62,11 +82,13 @@ def run(command):
 if __name__ == '__main__':
     if sys.argv[1:] not in ([], ['--kit']):
         raise SystemExit(__doc__)
-    if not (ROOT/'desktop/target/release/vault-desktop.exe').is_file():
-        raise SystemExit('Build first with .\\build-windows.ps1')
+    windows = os.name == 'nt'
+    if not (ROOT/'desktop/target/release'/('vault-desktop.exe' if windows else 'vault-desktop')).is_file():
+        raise SystemExit('Build first with '+('.\\build-windows.ps1' if windows else './build-linux.sh'))
+    plan = (KIT if windows else LINUX_KIT) if sys.argv[1:] else SOURCE if windows else LINUX
     LOGS.mkdir(parents=True, exist_ok=True)
     total = failed = 0
-    for workers, commands in KIT if sys.argv[1:] else SOURCE:
+    for workers, commands in plan:
         with ThreadPoolExecutor(workers) as pool:
             for command, code, seconds, log in pool.map(run, commands):
                 total += 1

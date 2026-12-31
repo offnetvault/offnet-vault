@@ -1,5 +1,5 @@
-//! The real window with the real service and a temporary folder. They need a
-//! screen, for example Xvfb, so `tests/linux.sh` starts them one by one.
+//! The real window with the real service and a temporary folder. Each test needs
+//! a screen and a process of its own, so `tests/linux_windows.py` starts them.
 use super::*;
 
 const READY: &str = "typeof catalog!=='undefined' && catalog?.desktop && state?.mode==='offline' && !!document.querySelector('#shelf .card, #shelf .empty')";
@@ -184,6 +184,23 @@ fn pages_speak_of_this_system() -> Result<()> {
         return !walk.done?false:walk.found.length?walk.found.join('\n'):true
     })()"#;
     play(&folder()?, true, &[READY, walk])
+}
+
+// `tests/book_pages.py` prepares a library and says what to do in it.
+#[test]
+#[ignore = "Needs a screen and a prepared folder"]
+fn follow_prepared_steps() -> Result<()> {
+    let root = std::env::var_os("OFFNET_VAULT_STEPS").context("No prepared folder")?;
+    let dir = tempfile::Builder::new()
+        .prefix("ov-steps-")
+        .tempdir_in(root)?;
+    let mut steps: Vec<String> =
+        serde_json::from_slice(&std::fs::read(dir.path().join("../steps.json"))?)?;
+    steps.insert(0, READY.into());
+    for name in ["Kit", "Library"] {
+        std::fs::rename(dir.path().join("..").join(name), dir.path().join(name))?;
+    }
+    show(false, Some(steps), || Service::fixture(&dir, false, false))
 }
 
 #[test]

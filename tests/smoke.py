@@ -5,9 +5,9 @@ The temporary root intentionally contains only a fixture and a catalog.
 import hashlib, json, sqlite3, pathlib, shutil, socket, subprocess, sys, tempfile, time, urllib.error, urllib.request
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from browser_access import browser_client
+from program import EXE, PROJECT as project, QUIET, VERSION, WINDOWS, drive
 
-project = pathlib.Path(__file__).resolve().parents[1]
-binpath = project / "target" / ("debug" if "--debug" in sys.argv else "release") / "offnet-vault.exe"
+binpath = project/"target/debug"/EXE.name if "--debug" in sys.argv else EXE
 live = "--live" in sys.argv
 with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
     tmp = pathlib.Path(folder)
@@ -36,7 +36,7 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
         return post(action,**fields,approved=True,token=token)
     def start(preview=False):
         global proc,cat,client
-        proc=subprocess.Popen([binpath,"--state",tmp/"db","--root",root,"--port",str(port)]+(["--preview"] if preview else []),stdout=subprocess.PIPE,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        proc=subprocess.Popen([binpath,"--state",tmp/"db","--root",root,"--port",str(port)]+(["--preview"] if preview else []),stdout=subprocess.PIPE,**QUIET)
         client=browser_client(proc,base)
         for _ in range(100):
             assert proc.poll() is None
@@ -116,7 +116,7 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
         assert len(preview['files'])==325 and sum(f['asset']['size'] for f in preview['files'])==1_360_806_523_973
         assert all(f['asset']['url'].startswith('https://') for f in preview['files'])
         exe=next(f for f in preview['files'] if f['asset']['path'].endswith('.exe'))
-        assert exe['authenticode'] and not exe['complete']
+        assert exe['authenticode']==WINDOWS and not exe['complete']
         source=exe['asset']
         entry=next(x for x in cat['items'] if x['id']==exe['item'])
         index=entry['files'].index(source)
@@ -128,7 +128,8 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
             blocked(lambda:post('verifySigner',**dict(args,source=source['url']+'changed')),400)
             blocked(lambda:post('verifySigner',**dict(args,digest='0'*64)),400)
             blocked(lambda:post('verifySigner',**dict(args,path='other.exe')),400)
-            assert post('verifySigner',**args)['status']=='wrong-file'
+            if WINDOWS:assert post('verifySigner',**args)['status']=='wrong-file'
+            else:blocked(lambda:post('verifySigner',**args),400)
             assert not request('/api/status')['diagnosing']
             assert not request('/api/jobs')
         finally:dest.unlink()
@@ -181,10 +182,9 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
         post("dailyLimit",bytes=120_000_000)
         assert request("/api/status")["planner"]["ceiling"]==120_000_000
         if "--fixture-drive" in sys.argv:
-            assert root.drive.upper() in ("C:", "H:")
             report=post("driveInfo")
             assert set(report)=={"bus","model","health","link","limited"} and report["bus"],set(report)
-            print("Read-only Windows fixture volume report excludes device IDs and hub paths",flush=True)
+            print("Read-only report about the drive of this folder excludes device IDs and hub paths",flush=True)
         assert b"function libraryScreen" in request("/study.js")
         assert request('/launch.js')==(project/'frontend'/'launch.js').read_bytes()
         assert 'tiny' in cat['launchable'] and 'embed' not in cat['launchable']
@@ -537,7 +537,7 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
         leftover.write_bytes(bytes(70_001))
         neighbor=leftover.with_name('my own file.txt');neighbor.write_bytes(b'keep')
         db=sqlite3.connect(tmp/'db'/'vault.sqlite')
-        seq=db.execute("INSERT INTO transfers(created,kind,ids,state) VALUES(unixepoch(),'fetch','[\"gem26\"]','paused')").lastrowid
+        seq=db.execute("INSERT INTO transfers(created,kind,ids,state) VALUES(CAST(strftime('%s','now') AS INTEGER),'fetch','[\"gem26\"]','paused')").lastrowid
         db.execute("INSERT INTO queue_files(seq,pos,item,path,size,state,note,retries) VALUES(?,0,'gem26',?,?,'paused','',0)",[seq,f['path'],f['size']])
         db.commit();db.close()
         # Persist an isolated folder across service restarts. No drive or live profile is modified.
@@ -595,7 +595,7 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
         blocked(lambda:plan_action('forgetPlan',approved=True),400)
         before_app_check=request('/api/catalog')['ui']
         components=post('appFiles')
-        assert components['version']==cat['version'] and len(components['files'])==7
+        assert components['version']==cat['version'] and len(components['files'])==(7 if WINDOWS else 1)
         assert 'sample' not in components and all('path' not in row for row in components['files'])
         assert request('/api/catalog')['ui']==before_app_check
         assert post('locations')['readOnly']
@@ -607,8 +607,7 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
         blocked(lambda:post('save',key='notificationSettings',value={}),400)
         blocked(lambda:post('save',key='firstTour',value='completed'),400)
         blocked(lambda:post('mergePortable',approved=True,catalog=cat['fingerprint'],value={'light':True}),400)
-        import tomllib
-        expected=tomllib.loads((project/'Cargo.toml').read_text(encoding='utf-8'))['package']['version']
+        expected=VERSION
         assert request('/api/catalog')['version']==expected
         assert request('/semantic.js')==(project/'frontend'/'semantic.js').read_bytes()
         for action in ['semanticInfo','semanticBatch','semanticSearch','semanticClear']:
@@ -639,19 +638,20 @@ with tempfile.TemporaryDirectory(prefix="offnet-vault-smoke-") as folder:
         blocked(lambda:post('release',source='github',repo='owner/project'),400)
         blocked(lambda:post('addRelease',key='extra-invalid',review='stale'),400)
         assert request('/backup.js')==(project/'frontend'/'backup.js').read_bytes()
-        assert root.drive[0].upper() not in post('restoreDrives')['drives']
+        own=drive(root)
+        assert own not in post('restoreDrives')['drives']
         blocked(lambda:post('restoreSets',drive='../outside'),400)
-        blocked(lambda:post('restoreSets',drive=root.drive[0].upper()),400)
+        blocked(lambda:post('restoreSets',drive=own),400)
         blocked(lambda:post('restorePreview',drive='../outside',id='broken',serial=2),400)
         blocked(lambda:post('restoreDrives',path='drive'),400)
-        blocked(lambda:post('planRestore',selection={'drive':'Z','serial':0,'groups':[0],'fresh':False,'id':'a'*64}),400)
-        blocked(lambda:post('applyRestore',selection={'drive':'Z','serial':0,'groups':[0],'fresh':False,'id':'a'*64},approved=True,token='no'),400)
+        blocked(lambda:post('planRestore',selection={'drive':'Z' if WINDOWS else '/not/connected','serial':0,'groups':[0],'fresh':False,'id':'a'*64}),400)
+        blocked(lambda:post('applyRestore',selection={'drive':'Z' if WINDOWS else '/not/connected','serial':0,'groups':[0],'fresh':False,'id':'a'*64},approved=True,token='no'),400)
         assert request('/restore.js')==(project/'frontend'/'restore.js').read_bytes()
         options=post('backupInfo')
-        assert options['history']==[] and isinstance(options['additions'],list) and root.drive[0].upper() not in options['drives']
+        assert options['history']==[] and isinstance(options['additions'],list) and own not in options['drives']
         invalid={'drive':'../outside','indices':[0],'reader':False}
         blocked(lambda:post('backupReview',selection=invalid),400)
-        blocked(lambda:post('backupReview',selection=dict(invalid,drive=root.drive[0].upper())),400)
+        blocked(lambda:post('backupReview',selection=dict(invalid,drive=own)),400)
         blocked(lambda:post('backupStart',selection=invalid,token='blocked'),400)
         assert not (root/"OffNetVault-Backup").exists()
         print('Backup preview rejects arbitrary paths, same-volume destinations and writes',flush=True)

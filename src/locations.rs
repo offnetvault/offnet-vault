@@ -125,10 +125,7 @@ pub(crate) fn path_check(path: &Path) -> Result<()> {
         "Choose a connected local drive."
     );
     #[cfg(not(windows))]
-    ensure!(
-        crate::mounts::local(path),
-        "Choose a drive of this PC. Network folders are not supported."
-    );
+    crate::mounts::check(path)?;
     for p in path.ancestors().collect::<Vec<_>>().into_iter().rev() {
         catalog::plain(p)?;
     }

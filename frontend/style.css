@@ -6,6 +6,11 @@ body.light{color-scheme:light;--bg:#f6f1ea;--side:#fffbf5;--panel:#fffdfa;--soft
 button,input,select{font:inherit;color:inherit}
 button,select{border:1px solid var(--line);display:inline-flex;justify-content:center;align-items:center;gap:9px;cursor:pointer;background:var(--soft);border-radius:10px;min-height:40px;padding:0 15px;font-size:14px;font-weight:550;transition:background .16s,color .16s,border-color .16s}
 button:hover,select:hover{background:var(--hover)}
+/* WebKitGTK would paint its own gray box over these colors. The two halves of
+   the arrow are gradients, so it has the color of the text. */
+[data-system=linux] select{appearance:none;padding-right:27px!important;
+ background-image:linear-gradient(45deg,#0000 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,#0000 50%)!important;
+ background-position:right 14px top 54%,right 9px top 54%!important;background-size:5px 5px!important;background-repeat:no-repeat!important}
 button:disabled{opacity:.5;cursor:default}
 /* Like other Windows programs, words don't turn blue when you click or drag.
    What people may want to copy still can be selected: folder names, addresses,
