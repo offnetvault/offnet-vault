@@ -7,6 +7,7 @@ const releaseKinds=onLinux?[['.tar.gz',[31,139]],['.deb',[33,60,97,114,99,104,62
 const releaseWord=onLinux?'file':'ZIP';
 const maxReleaseBytes=128*1024*1024;
 const releaseHistory=[
+ ['0.50.0','Vault on Linux too','OffNet Vault now also runs on Linux, in its own window with the same look. If you use Vault in Firefox, the start picture leaves right away, and the tabs of My library are easy to read in the light theme.'],
  ['0.49.1','Report a problem','Report a problem and Donate are now at the bottom of the side menu. Write what went wrong, check the text, then copy it or save it as a file. Vault sends nothing by itself. Donations are not set up yet.'],
  ['0.49.0','Every cover is a picture','AI models are sculptures, books are places and old things, and programs are technical objects. Vault opens with a round vault door. The pictures come with the app, so nothing is loaded from the internet.'],
  ['0.48.1','Pictures fit every screen','On wide and 4K screens the whole window is used, and the sunset and the road stay in view. Pictures on the cards are brighter, details show the whole picture, and the tabs in the light theme are easier to read.'],

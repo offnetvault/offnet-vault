@@ -1,8 +1,17 @@
 # What changed
 
-## 0.49.1
+## 0.50.0
 
 The first version made for sharing.
+
+- OffNet Vault now also runs on Linux, in its own window and with the same look. There is a `.deb` file for Ubuntu, Mint and Debian, and a `.tar.gz` file for any other system. You need a 64-bit PC with Ubuntu 22.04, Linux Mint 21, Debian 12, Fedora 36 or newer. It was tested on Ubuntu 22.04.
+- On Linux, Vault does not show drive health and does not scan for viruses.
+- Browser edition in Firefox: the start picture leaves as soon as Vault is ready. Before, it stayed for 12 seconds.
+- Browser edition in the light theme: the tabs of My library are easy to read.
+
+## 0.49.1
+
+Not published.
 
 - Report a problem is at the bottom of the side menu and opens the form directly. You can copy the finished text, not only save it as a file. Vault still sends nothing by itself.
 - Donate is beside it. It replaces the heart at the top. There is no donation page yet.

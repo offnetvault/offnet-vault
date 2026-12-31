@@ -4,7 +4,7 @@ Follow these steps each time. Everything up to step 5 stays on your PC. Allow ab
 
 ## 1. Choose the number
 
-Small fixes: raise the last number, for example 0.49.1 to 0.49.2. Never reuse a number.
+Small fixes: raise the last number, for example 0.50.0 to 0.50.1. Never reuse a number.
 
 Change it in these places:
 
@@ -34,11 +34,19 @@ The last line must say that everything passed. If not, stop and fix it first.
 
 ```powershell
 git add -A
-git commit -m "Release 0.49.1"
+git commit -m "Release 0.50.0"
 .\release.ps1
 ```
 
 `release.ps1` stops if the license is missing, if license notices are incomplete, or if any check fails. When it finishes, `dist` holds five files for the version: the ZIP, the Setup file, a `.sha256` file for each and the reader source ZIP.
+
+Then make the Linux files from the same commit on Ubuntu 22.04, for example in WSL. [Build it yourself](docs/BUILDING.md#on-linux) says how to set that up.
+
+```sh
+./release-linux.sh
+```
+
+Copy the four new files from its `dist` folder into this one: the `.tar.gz` and `.deb` files and a `.sha256` file for each. That makes nine.
 
 ## 4. Try it like a friend
 
@@ -61,15 +69,15 @@ This is the public step.
 
 1. Open GitHub Desktop and choose **Push origin**.
 2. On the project page, choose **Releases**, then **Draft a new release**.
-3. Choose **Select tag**, type `v0.49.1` and choose **Create new tag**. Use the same text as the title.
+3. Choose **Select tag**, type `v0.50.0` and choose **Create new tag**. Use the same text as the title.
 4. Paste the new section from `CHANGELOG.md`.
-5. Drag in all five files for this version from `dist`. The reader source ZIP must be there every time, because its license asks for it.
+5. Drag in all nine files for this version from `dist`. The reader source ZIP must be there every time, because its license asks for it.
 6. Tick **Set as a pre-release** if you want only a few friends to try it first.
 7. Choose **Publish release**.
 
 ## 6. Check it
 
-Open the release page in a private browser window. Download the ZIP, compare its SHA-256 and start it once.
+Open the release page in a private browser window. Download the ZIP, compare its SHA-256 and start it once. If you have a Linux PC or a virtual machine, do the same with the `.deb` file.
 
 ## If something is wrong
 
