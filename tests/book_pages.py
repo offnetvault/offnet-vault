@@ -7,6 +7,7 @@ against outside addresses. This test uses an ordinary browser without it.
 On Linux the book opens in the real window. `tests/linux_windows.py` starts that.
 
 usage: python tests/book_pages.py [--kit]
+       python tests/book_pages.py --firefox PROGRAM  the same in Firefox, on Windows or Linux
        python tests/book_pages.py --window PROGRAM   the window tests on Linux
 """
 from collections import defaultdict
@@ -29,12 +30,11 @@ import zlib
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from browser_access import browser_client
+from program import EXE, KIT, PROJECT, QUIET, SERVICE, WINDOWS
 
-PROJECT = Path(__file__).resolve().parents[1]
 BOOK = 'Library/devdocs_en_git_2026-10.zim'
-PROGRAM = PROJECT/'target/release/offnet-vault.exe'
-if '--kit' in sys.argv:
-    PROGRAM, = (PROJECT/'dist').glob('OffNet-Vault-*-Windows-x64/App/OffNetVault.exe')
+PROGRAM = KIT/SERVICE if '--kit' in sys.argv else EXE
+FIREFOX = sys.argv[sys.argv.index('--firefox')+1] if '--firefox' in sys.argv else None
 PICTURE = '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20" fill="red"/>{}</svg>'
 
 
@@ -186,6 +186,14 @@ def browser():
                 if p.is_file())
 
 
+def command(profile, address):
+    if FIREFOX:
+        return [FIREFOX, '--headless', '--no-remote', '--profile', profile, address]
+    return (f'"{browser()}" --headless=new --mute-audio --no-first-run --disable-component-update --disable-sync --disable-default-apps '
+            f'--disable-extensions "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1, EXCLUDE 127.0.0.2" "--user-data-dir={profile}" '
+            +address)
+
+
 def show(names, book, fetch):
     """Open the pages in a hidden browser and return what the outer page saw."""
     seen, ready, asked = {}, threading.Event(), []
@@ -221,16 +229,17 @@ def show(names, book, fetch):
     server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), Front)
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with tempfile.TemporaryDirectory(prefix='offnet-vault-browser-', ignore_cleanup_errors=True) as profile:
-        child = subprocess.Popen(
-            f'"{browser()}" --headless=new --mute-audio --no-first-run --disable-component-update --disable-sync --disable-default-apps '
-            f'--disable-extensions "--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1, EXCLUDE 127.0.0.2" "--user-data-dir={profile}" '
-            f'http://127.0.0.1:{server.server_address[1]}/',
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+        child = subprocess.Popen(command(profile, f'http://127.0.0.1:{server.server_address[1]}/'),
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                                 **(dict(creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS) if WINDOWS else {}))
         try:
             assert ready.wait(45), ('The browser did not show the pages', asked)
             time.sleep(1)
         finally:
-            subprocess.run(['taskkill', '/PID', str(child.pid), '/T', '/F'], capture_output=True)
+            if WINDOWS:
+                subprocess.run(['taskkill', '/PID', str(child.pid), '/T', '/F'], capture_output=True)
+            else:
+                child.terminate()
             child.wait(20)
     server.shutdown()
     return seen, asked
@@ -278,7 +287,7 @@ def main():
             port = free.getsockname()[1]
         origin = f'http://127.0.0.1:{port}'
         service = subprocess.Popen([PROGRAM, '--state', temp/'state', '--root', root, '--port', str(port)],
-                                   stdout=subprocess.PIPE, creationflags=subprocess.CREATE_NO_WINDOW)
+                                   stdout=subprocess.PIPE, **QUIET)
         try:
             client = browser_client(service, origin)
             with client.open(origin+'/api/catalog', timeout=20) as answer:

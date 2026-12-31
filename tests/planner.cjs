@@ -14,6 +14,10 @@ for(const file of scripts.filter(f=>f!=='releases.js'))assert(!/vault pick/i.tes
 for(const file of scripts)for(const [,name] of source(file).matchAll(/^(?:async )?function (\w+)/gm)){
  assert(!named.has(name),name+' is in both '+named.get(name)+' and '+file);named.set(name,file)
 }
+// The service marks these exact words on Linux.
+for(const page of ['index.html','welcome.html'])assert.equal(source(page).split('<html lang="en">').length,2,page);
+// Firefox kept the start picture for 12 seconds while its animation was still waiting.
+assert.match(source('scene.css'),/body\.ready::after\{[^}]*animation:none/);
 const elements=new Map();
 const document={
   addEventListener(){},

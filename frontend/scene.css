@@ -16,7 +16,8 @@ body.scene::before{background:none}
 /* Start screen, until the library is there */
 body::after{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 28 28'%3E%3Cpath fill='%23f3b26d' d='M28.00 9.25A13.4 13.4 0 0 1 14.14 32.05L17.17 27.05A7.6 7.6 0 0 0 24.96 14.24zM25.86 7.95A13.4 13.4 0 0 0 12.00 30.75L15.04 25.76A7.6 7.6 0 0 1 22.83 12.95z'/%3E%3C/svg%3E") 50% 49.9%/max(9vw,16vh) no-repeat,url(/pictures/splash.webp) center/cover no-repeat,#050607;transition:opacity .3s,visibility .3s;animation:startEnd 0s 12s forwards}
 @keyframes startEnd{to{opacity:0;visibility:hidden}}
-body.ready::after{opacity:0;visibility:hidden}
+/* Firefox would show it until a waiting animation is over. */
+body.ready::after{opacity:0;visibility:hidden;animation:none}
 
 /* Side menu */
 aside{border-right-color:var(--rim);padding-inline:0 0;padding-bottom:0}
@@ -94,8 +95,10 @@ body.light :is(.hubBar,.storeTabs) button[aria-pressed=true]{box-shadow:inset 0 
 .viewPanel>button{justify-content:flex-start;gap:12px;min-height:38px;padding:0 8px;border:0;background:none;font-weight:480}
 .viewPanel>button:hover{background:var(--hover)}
 
-/* My library */
-body.scene main::before{content:"";position:absolute;z-index:-1;top:0;left:var(--w);right:0;height:var(--hero);pointer-events:none;
+/* My library. The browser edition has one more bar above the tabs. */
+main:has(>#sessionStrip){--bar:80px;--tall:calc(var(--hero) + var(--bar));--scene:max(min(100%,calc(var(--tall)*3.45)),calc(var(--tall)*3))}
+@media(max-width:520px){main:has(>#sessionStrip){--bar:140px}}
+body.scene main::before{content:"";position:absolute;z-index:-1;top:0;left:var(--w);right:0;height:var(--tall,var(--hero));pointer-events:none;
  background:linear-gradient(0deg,var(--bg) 0,color-mix(in srgb,var(--bg) 62%,transparent) 15%,transparent 42%),linear-gradient(90deg,#050607e8,#05060794 30%,transparent 58%),linear-gradient(90deg,#050607,transparent 18%) 100% 0/var(--scene) 100% no-repeat,url(/pictures/library-header.webp) 100% 42%/var(--scene) auto no-repeat,#050607}
 /* In the light theme the landscape stays dark behind the tabs and only its last edge fades. */
 body.light.scene main::before{background-image:linear-gradient(0deg,var(--bg),transparent 11%),linear-gradient(0deg,#05060794,transparent 42%),linear-gradient(90deg,#050607e8,#05060794 30%,transparent 58%),linear-gradient(90deg,#050607,transparent 18%),url(/pictures/library-header.webp);background-size:auto,auto,auto,var(--scene) 100%,var(--scene) auto;background-position:0 0,0 0,0 0,100% 0,100% 42%;background-repeat:no-repeat}
